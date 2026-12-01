@@ -80,6 +80,7 @@ function priceOf(rows) {
   return null;
 }
 const out = [], zoneJb = [], failKapt = [], failJbZone = [], swapReport = [];
+const ZPOOL = {};   // 생활권 id → 후보 전체
 for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
   if (!fs.existsSync(path.join(ROOT, `docs/data/${code}.js`))) continue;
   const w = {}; runInto(w, `docs/data/${code}.js`);
@@ -148,7 +149,11 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
   }
 
   zones.forEach((z, zi) => {
-    if (zoneShared[zi]) { out.push(...legacyZoneItems(z)); return; }   // 동이 다른 생활권과 겹침 → 강의자료 목록 그대로
+    if (zoneShared[zi]) {   // 동이 다른 생활권과 겹침 → 강의자료 목록 그대로
+      const li = legacyZoneItems(z); out.push(...li);
+      ZPOOL[z.id || gu + "|" + z.name] = { 구: gu, 이름: z.name, 범위: "대표 단지만(동이 다른 생활권과 겹침)", 단지: li.map(x => ({ id: x.id, 이름: x.이름, 세대수: x.세대수, 대표: true, 실거래: (x.실거래 || []).map(r => [r.이름, r.동]) })) };
+      return;
+    }
     // 1) 생활권의 동네 범위 = 강의자료 목록에 적힌 단지들이 있는 동 전체 (경계는 안 바꿈)
     const 범위동 = dongSets[zi];
     const handNames = new Set(z.complexes.map(n => (z.short && z.short[n]) || n.split("|")[0].split("@")[0]));
@@ -190,6 +195,15 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
     // 3) 가격 높은 순으로 N곳(N = 강의자료에 지금 적힌 단지 수) 선정
     cands.sort((a, b) => b.p.값 - a.p.값 || ((b.세대수 || 0) - (a.세대수 || 0)));
     const picked = cands.slice(0, z.complexes.length);
+    // 생활권 후보 전체(동네 범위 안, 80세대 이상, 최근 12개월 거래 있음) — '하락기에도 잘 팔린 단지'는 대표 단지가 아니라 이 전체에서 고름
+    // 실거래 단지 하나가 이름이 비슷한 K-apt 여러 곳에 붙은 경우(예: 고덕아이파크·고덕숲아이파크) 가장 잘 맞는 한 곳에만 남김
+    const best = new Map();
+    cands.forEach(c => c.matched.forEach(x => { const sc = c.k ? pairScore(x.name, c.k.name, gu, x.dong) : 59; const b0 = best.get(x.i); if (!b0 || sc > b0.sc) best.set(x.i, { sc, c }); }));
+    ZPOOL[z.id || gu + "|" + z.name] = { 구: gu, 이름: z.name, 범위: "생활권 전체", 단지: cands.map(c => ({ c, own: c.matched.filter(x => best.get(x.i).c === c) })).filter(o => o.own.length).map(({ c, own }) => {
+      const tn = [...new Set(own.map(x => x.name))];
+      const nm = c.k ? c.k.name.replace(/\s*아파트\s*$/, "").replace(/\s+/g, " ").trim() : tn.slice().sort((a, b) => b.length - a.length)[0];
+      return { id: c.k ? c.k.code : `R-${code}-${kclean(nm, gu, (own[0] || {}).dong) || norm(nm)}`, 이름: nm, 세대수: c.세대수, 대표: picked.includes(c), 실거래: own.map(x => [x.name, x.dong]) };
+    }) };
     picked.forEach(c => globalClaim.add(c.k ? "K:" + c.k.code : c.okey));
     const pickedNames = new Set();
 
@@ -275,6 +289,7 @@ const meta = (설명) => ({
 });
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, "complexes.json"), JSON.stringify({ ...meta("생활권 대표 단지 마스터. id = K-apt 단지코드(없으면 R-구코드-이름). 선정가·선정가면적 = 가격순 선정 때 쓴 시세(4층 이상 최근 12개월 최근 3건 중간값, 84㎡ 우선·분양권·입주권 포함). 세대수출처로 어디서 온 값인지 표시."), 단지: out }));
+fs.writeFileSync(path.join(OUT, "zone_pool.json"), JSON.stringify({ ...meta("생활권별 후보 전체(동네 범위 = 강의자료 단지들이 있는 법정동, 80세대 이상, 최근 12개월 거래 있음). 대표 = 가격순 선정된 대표 단지. 동이 다른 생활권과 겹치는 생활권은 대표 단지만."), 생활권: ZPOOL }));
 fs.writeFileSync(path.join(OUT, "jb_zones.json"), JSON.stringify({ ...meta("정비구역 → 생활권 연결표 (사이트 정비사업 탭과 같은 규칙). 생활권이 null이면 연결 못 한 구역."), 구역: zoneJb }));
 fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify({ ...meta("매칭 실패 목록·강의자료 대비 바뀐 곳 (사람이 확인할 것)"), K_apt_못찾음: failKapt, 생활권_못붙인_정비구역: failJbZone, ID_겹침: dups, 생활권_단지_교체: swapReport }, null, 1));
 

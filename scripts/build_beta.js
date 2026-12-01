@@ -187,6 +187,11 @@ function seoulWindow() {
   return pt ? [pt.전고점월, pt.전저점월] : null;
 }
 const SEOUL_WIN = seoulWindow();
+// 생활권 후보 전체(build_master.js → zone_pool.json) — '하락기에도 잘 팔린 단지'를 대표 단지가 아니라 생활권 안 모든 단지에서 고름
+const POOL_FILE = path.join(ROOT, "docs/beta/data/master/zone_pool.json");
+const ZPOOL = USE_PATCH && fs.existsSync(POOL_FILE) ? JSON.parse(fs.readFileSync(POOL_FILE, "utf8")).생활권 : {};
+const MIN_SOLD = 3;   // 하락기 거래가 이보다 적으면 '잘 팔린 단지' 후보에서 뺌 (1~2건으로 순위가 튀는 것 방지)
+const POOLCY = {};    // 생활권 키 → { 범위, 후보수, 84: [...], 59: [...] }
 function buildData() {
   const GU = {}, CX = {}, ZONES = [];
   for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
@@ -235,6 +240,28 @@ function buildData() {
         top = Math.max(top, t); if (a.시세) mids.push(a.시세);
       });
       ZONES.push({ id: z.id || null, 구: gu, 이름: z.name, 설명: z.note || "", 대장: top || null, 중간: median(mids) });
+      // 생활권 후보 전체의 하락기 성적
+      const zk = z.id || gu + "|" + z.name, P = ZPOOL[zk];
+      if (P) {
+        const res = { 범위: P.범위, 후보수: P.단지.length };
+        ["84", "59"].forEach(A => {
+          const [lo, hi] = AREAS[A], L = [];
+          P.단지.forEach(pc => {
+            const cxs = (pc.실거래 || []).map(([n, d]) => CXS.find(x => x.name === n && x.dong === d)).filter(Boolean);
+            if (!cxs.length) return;
+            const sale = []; cxs.forEach(x => (byIdx.get(x.i) || []).forEach(r => sale.push(r)));
+            const built = cxs.map(x => D.complexes[x.i][4]).filter(Boolean).sort()[0] || null;
+            const a = cxArea(sale, [], lo, hi, built, SEOUL_WIN, pc.id && USE_YM[pc.id] && USE_YM[pc.id].연월);
+            if (!a || !a.사이클 || a.사이클.판정 !== "가능" || !a.하락기 || !a.시세) return;
+            L.push({ id: pc.id, 이름: pc.이름, 세대수: pc.세대수, 대표: !!pc.대표, 거래: a.하락기.거래, 회전율: pc.세대수 ? Math.round(a.하락기.거래 / pc.세대수 * 1000) / 10 : null, 낙폭: a.낙폭, 상승률: a.상승률 });
+          });
+          const E = L.filter(x => x.거래 >= MIN_SOLD);
+          const rk = (key) => { const s = E.slice().sort((x, y) => y[key] - x[key]); E.forEach(x => x[key + "순위"] = s.findIndex(y => y[key] === x[key]) + 1); };
+          rk("거래"); rk("낙폭");
+          res[A] = { 판단가능: L.length, 후보: E.length, 잘팔린: E.slice().sort((x, y) => (x.거래순위 + x.낙폭순위) - (y.거래순위 + y.낙폭순위) || y.거래 - x.거래).slice(0, 5) };
+        });
+        POOLCY[zk] = res;
+      }
     });
   }
   const rankBy = k => ZONES.filter(z => z[k]).sort((a, b) => b[k] - a[k]).forEach((z, i) => z[k + "순위"] = i + 1);
@@ -266,8 +293,9 @@ ZONES.forEach(z => {
     const best = L.length >= 2 ? L.slice().sort((x, y) => (x.거래순위 + x.낙폭순위) - (y.거래순위 + y.낙폭순위) || y.거래 - x.거래).slice(0, 3).map(x => x.id) : [];
     one[A] = { 단지: L, 평균: { 거래: avg("거래"), 낙폭: avg("낙폭"), 상승률: avg("상승률"), 회복률: avg("회복률") }, 잘팔린: best };
   });
-  if (Object.keys(one).length) CY[z.id || z.구 + "|" + z.이름] = { 구: z.구, 이름: z.이름, ...one };
+  const pk = POOLCY[z.id || z.구 + "|" + z.이름];
+  if (Object.keys(one).length || pk) CY[z.id || z.구 + "|" + z.이름] = { 구: z.구, 이름: z.이름, ...one, 생활권전체: pk || null };
 });
-fs.writeFileSync(path.join(OUT, "cycle.json"), JSON.stringify({ ...meta, 월: undefined, 하락기: SEOUL_WIN, 설명: "생활권별 사이클 성적. 하락기 = 서울 84㎡ 시세(25개 구 3개월 이동 중간값의 중간값)의 2021~22 전고점 달 ~ 그 뒤 전저점 달. 거래 = 그 구간 일반 매매 건수. 낙폭 = 단지 전고점→전저점(%), 상승률 = 전저점→지금 시세(%), 회복률 = (지금-저)/(고-저). 잘팔린 = 거래 순위 + 낙폭 순위 합이 작은 상위 3(단지 2곳 이상일 때).", 생활권: CY }));
+fs.writeFileSync(path.join(OUT, "cycle.json"), JSON.stringify({ ...meta, 월: undefined, 하락기: SEOUL_WIN, 설명: "생활권별 사이클 성적. 하락기 = 서울 84㎡ 시세(25개 구 3개월 이동 중간값의 중간값)의 2021~22 전고점 달 ~ 그 뒤 전저점 달. 거래 = 그 구간 일반 매매 건수. 낙폭 = 단지 전고점→전저점(%), 상승률 = 전저점→지금 시세(%), 회복률 = (지금-저)/(고-저). 잘팔린 = 대표 단지 안 거래 순위 + 낙폭 순위 합이 작은 상위 3(단지 2곳 이상일 때, 성적표용). 생활권전체.84/59.잘팔린 = 생활권 동네 범위 안 모든 단지(80세대 이상) 중 사이클 판단 가능하고 하락기 거래 3건 이상인 단지에서 같은 기준 상위 5 (생활권 화면 카드).", 생활권: CY }));
 fs.writeFileSync(path.join(OUT, "cx.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "생활권 대표 단지 59·84㎡ 지표 (scripts/build_beta.js 머리말 참고). 가격 만원, 날짜 YYYYMMDD.", 생활권: ZONES, 단지: CX }));
 console.log(`→ ${path.relative(ROOT, OUT)} (기준월 ${lastYm}) 생활권 ${ZONES.length}곳`);

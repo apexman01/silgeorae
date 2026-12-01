@@ -304,7 +304,13 @@
   a.sold .sn b{display:block;font-size:14.5px}
   a.sold .sn small{display:block;font-size:12px;color:var(--sub,#5b616b);margin-top:1px}
   a.sold .sv{flex:none;text-align:right;font-size:11px;color:var(--sub,#5b616b)}
-  a.sold .sv b{display:block;font-size:15px;color:#d9443a}
+  a.sold .sv b,div.sold .sv b{display:block;font-size:16px;color:var(--ink,#1d1f23)}
+  div.sold{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  div.sold .sk{flex:none;width:24px;height:24px;border-radius:50%;background:#1f9d6b;color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center}
+  div.sold .sn{flex:1;min-width:0}
+  div.sold .sn b{display:block;font-size:14.5px}
+  div.sold .sn small{display:block;font-size:12px;color:var(--sub,#5b616b);margin-top:1px}
+  div.sold .sv{flex:none;text-align:right;font-size:11px;color:var(--sub,#5b616b)}
   .lzsum{margin:10px 0 2px;padding:10px 12px;border-radius:10px;background:#f6f8fb;font-size:13.5px;line-height:1.55;color:var(--ink)}
   .lzsum b{display:block;font-size:13px;margin-bottom:2px}
   .lzsum span{display:block}
@@ -587,20 +593,24 @@ $("shareBtn").onclick = shareLink;
 /* 하락기에도 잘 팔린 단지 (data/x/cycle.json, build_beta.js) — 생활권 보기 탭 카드 */
 let CYC = null;
 fetch("data/x/cycle.json", { cache: "no-cache" }).then(r => r.json()).then(j => { CYC = j; if (state.tab === "view" && typeof DATA !== "undefined" && DATA) renderSold(zonesFor(state.sido, state.gu)[state.zone]); }).catch(() => {});
-function renderSold(z) {
+function renderSold(z) {   // 생활권 동네 범위 안 모든 아파트(대표 단지만이 아님)에서 고른 상위 5
   const el = $("soldCard"), Z = CYC && z && z.kind === "base" && CYC.생활권[z.id || state.gu + "|" + z.name];
-  const A = state.area === "59" ? "59" : "84", d = Z && (Z[A] || Z[A === "84" ? "59" : "84"]);
-  if (!d || d.잘팔린.length < 1 || d.단지.length < 2) { el.style.display = "none"; return; }
-  const AA = Z[A] ? A : (A === "84" ? "59" : "84"), n = d.단지.length, w = CYC.하락기, ym = v => `${String(v).slice(2, 4)}.${String(v).slice(4, 6)}`;
-  const pc = v => (v > 0 ? "+" : "") + Math.round(v) + "%";
+  const P = Z && Z.생활권전체, A0 = state.area === "59" ? "59" : "84";
+  const AA = P && P[A0] && P[A0].잘팔린.length ? A0 : (A0 === "84" ? "59" : "84"), d = P && P[AA];
+  if (!d || !d.잘팔린.length) { el.style.display = "none"; return; }
+  const w = CYC.하락기, ym = v => `${String(v).slice(2, 4)}.${String(v).slice(4, 6)}`, pc = v => (v > 0 ? "+" : "") + Math.round(v) + "%";
+  const all = P.범위 === "생활권 전체";
   el.style.display = "";
   el.innerHTML = `<h2 style="font-size:17px;margin:0 0 2px">하락기에도 잘 팔린 단지</h2>
-    <div class="hint" style="margin-bottom:6px">${z.name} · ${AA}㎡ · 서울 하락기 ${ym(w[0])}~${ym(w[1])} · 대표 단지 ${n}곳 중</div>` +
-    d.잘팔린.map((id, k) => { const x = d.단지.find(y => y.id === id); return `<a class="sold" href="cycle.html?cx=${encodeURIComponent(id)}"><span class="sk">${k + 1}</span><span class="sn"><b>${x.이름}</b><small>하락기 거래 ${x.거래}건 (${x.거래순위}위)${x.회전율 != null ? ` <span style="color:var(--sub,#888)">세대수 대비 ${x.회전율}%</span>` : ""} · 낙폭 ${pc(x.낙폭)} (${x.낙폭순위}위)</small></span><span class="sv">저점 뒤<b>${pc(x.상승률)}</b></span></a>`; }).join("") +
+    <div class="hint" style="margin-bottom:6px">${z.name} · ${AA}㎡ · 서울 하락기 ${ym(w[0])}~${ym(w[1])} · ${all ? `생활권 아파트 ${P.후보수}곳 중 하락기 거래 3건 이상 ${d.후보}곳에서` : `대표 단지 ${P.후보수}곳에서 (동이 다른 생활권과 겹쳐 대표 단지만)`}</div>` +
+    d.잘팔린.map((x, k) => { const tag = x.대표 ? ` <span class="tag" style="font-size:10.5px;padding:0 5px">대표</span>` : "";
+      const inner = `<span class="sk">${k + 1}</span><span class="sn"><b>${x.이름}${tag}</b><small>낙폭 ${pc(x.낙폭)} (${x.낙폭순위}위) · 저점 뒤 ${pc(x.상승률)}${x.세대수 ? ` · ${x.세대수.toLocaleString()}세대` : ""}${x.회전율 != null ? `, 세대수 대비 ${x.회전율}%` : ""}</small></span><span class="sv">하락기 거래<b>${x.거래}건</b><small style="display:block;font-size:10.5px">거래 ${x.거래순위}위</small></span>`;
+      return x.대표 ? `<a class="sold" href="cycle.html?cx=${encodeURIComponent(x.id)}">${inner}</a>` : `<div class="sold">${inner}</div>`; }).join("") +
     `<details class="gsrc" style="margin-top:6px"><summary><span class="gs2">ⓘ 고른 기준</span></summary><div>
+      <p><b>대상</b> ${all ? `대표 단지(대장)만이 아니라 이 생활권 동네 범위(대표 단지들이 있는 법정동) 안 아파트 전체(80세대 이상, 최근 12개월 거래 있음). '대표' 표시는 생활권 대표 단지.` : `이 생활권은 동이 다른 생활권과 겹쳐서 대표 단지만 봅니다.`}</p>
       <p><b>하락기</b> 서울 84㎡ 시세(25개 구 3개월 이동 중간값의 중간값)가 2021~22년 가장 높던 달(${ym(w[0])})부터 그 뒤 가장 낮던 달(${ym(w[1])})까지. 모든 단지를 같은 구간으로 봅니다.</p>
-      <p><b>하락기 거래</b> 그 구간 ${AA}㎡ 일반 매매 건수(분양권·입주권 제외). <b>낙폭</b> 단지 전고점→전저점 하락률. 순위는 생활권 대표 단지끼리. <b>세대수 대비</b> 하락기 거래 ÷ 단지 전체 세대수(모든 평형)×100 — 큰 단지가 거래가 많아 보이는 것을 감안해 보라는 보조 숫자(순서에는 안 씀).</p>
-      <p><b>잘 팔린 순서</b> 거래 순위 + 낙폭 순위(덜 빠진 쪽이 위)의 합이 작은 순. 신축·거래 부족 등 사이클 판단이 안 되는 단지는 뺍니다. 누르면 그 단지 사이클 성적표로 갑니다.</p></div></details>`;
+      <p><b>하락기 거래</b> 그 구간 ${AA}㎡ 일반 매매 건수(분양권·입주권 제외). 3건 미만인 단지는 순위가 튀어서 뺍니다. <b>낙폭</b> 단지 전고점→전저점 하락률. <b>세대수 대비</b> 하락기 거래 ÷ 전체 세대수 × 100(참고용, 순서에는 안 씀).</p>
+      <p><b>잘 팔린 순서</b> 거래 순위 + 낙폭 순위(덜 빠진 쪽이 위)의 합이 작은 순. 신축·거래 부족 등 사이클 판단이 안 되는 단지는 뺍니다. 대표 단지는 누르면 사이클 성적표로 갑니다.</p></div></details>`;
 }
 fetch("data/lz_summary.json", { cache: "no-cache" }).then(r => r.json()).then(j => { window.LZSUM = j; if (state.tab === "view" && typeof DATA !== "undefined" && DATA) renderGuInfo(); }).catch(() => {});
 function initZone(keep) {
