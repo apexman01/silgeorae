@@ -148,6 +148,7 @@
 | `data/master/report.json` | 매칭 실패 목록(K-apt 못 찾음 + 후보, 생활권 못 붙인 구역, ID 겹침) | build_master.js |
 | `data/jb.js` | 시험판 정비사업(자동 수집본 + 출처 칸) | build_jb_beta.py |
 | `data/lz_summary.json` | 생활권 요약(비어 있음) | 손으로 |
+| `data/history/index.json`, `{구코드}.json`, `z/{생활권id}.json` | 단지별 월별 가격 흐름(다른 프로젝트가 읽음): 구 파일 = 단지 찾기용, z 파일 = 생활권 가격 데이터. 대상 = zone_pool 후보 1,662곳, 평형 59·74·84·100+ | build_history.js |
 | `data/rules.json` | 자본 계산기 규칙(LTV·캡·DSR·취득세·중개보수, 기준일·출처·확인일) | 손으로 |
 | `cap.js` | 자본 계산 함수(mine.html이 씀) | 손으로 |
 
@@ -168,6 +169,7 @@ beta.yml "시험판 자료 갱신"   (Actions에서 직접 실행도 가능)
   → fetch_usedate_beta.py (K-apt 사용승인일 → data/master/kapt_usedate.json, 실패해도 계속)
   → build_summary.js (→ docs/beta/data/summary/)
   → build_beta.js    (→ docs/beta/data/x/)
+  → build_history.js (→ docs/beta/data/history/, 임장기록 등 다른 프로젝트용)
   → docs/beta/data/{summary,x,master,jb.js}, data/jb_auto 만 저장
 
 hh.yml: 매일 05:41 K-apt 세대수 이어 받기 / stats.yml: 구별 현황 숫자
@@ -217,3 +219,11 @@ hh.yml: 매일 05:41 K-apt 세대수 이어 받기 / stats.yml: 구별 현황 �
 - 커밋 메시지
 
 **작업 환경 메모**: 클라우드 세션에서는 github.io·data.seoul.go.kr·네이버 직접 접속이 막혀 있음 → 공개 페이지 확인은 Firecrawl, 서울 사이트는 GitHub Actions에서 실행해 로그로 확인. 커밋 끝에 세션 안내에 있는 Co-Authored-By 줄을 붙임.
+
+---
+
+## 7. 다른 프로젝트(임장기록)에서 우리 자료 읽기 (2026-12-03)
+- 임장기록 채팅이 공개 주소(`apexman01.github.io/silgeorae/beta/data/...`)를 직접 읽어 "○○ ○년 ○월 매수 → 지금 매도 차이" 같은 질문에 답하게 함. **정부 API 키는 넘기지 않음**(우리가 이미 받아 공개한 파일만 읽음).
+- 붙여 넣을 지침과 사용 순서: `dev/IMJANG_PROJECT_GUIDE.md`. 파일 구조: 구 파일(`history/{구코드}.json`)에서 단지·생활권 파일 위치를 찾고 → `history/z/{생활권id}.json`에서 평형별 월별 `[연월, 중간, 최저, 최고, 건수]`와 `지금`을 읽음.
+- 한계: 자료는 2021.01부터라 2020년 매수는 계산 불가(수집 시작월 `config.json start_ym`을 앞당기려면 정식 자료 `docs/data/`가 커지므로 사용자 확인 필요).
+- 시세 요약 파일(`summary/`) 형식은 바꾸지 않음(임장기록 기존 지침과 연결).

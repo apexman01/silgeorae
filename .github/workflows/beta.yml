@@ -61,11 +61,14 @@ jobs:
       - name: 지도·구별 시세·단지 지표
         run: node scripts/build_beta.js
 
+      - name: 단지별 월별 가격 흐름 (임장기록 등 다른 프로젝트가 읽는 파일)
+        run: node scripts/build_history.js
+
       - name: 바뀐 자료 저장 (시험판 자료만)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/beta/data/summary docs/beta/data/x docs/beta/data/jb.js docs/beta/data/master data/jb_auto data/master
+          git add docs/beta/data/summary docs/beta/data/x docs/beta/data/jb.js docs/beta/data/master docs/beta/data/history data/jb_auto data/master
           if git diff --cached --quiet; then
             echo "바뀐 것 없음"
           else
