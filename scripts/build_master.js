@@ -51,19 +51,13 @@ function kclean(s, gu, dong) {
   for (const st of stems) if (t.startsWith(st) && t.length - st.length >= 2) t = t.slice(st.length);
   return t;
 }
-function bigrams(s) { const a = []; for (let i = 0; i < s.length - 1; i++) a.push(s.slice(i, i + 2)); return a; }
-function dice(a, b) { const A = bigrams(a), B = bigrams(b); if (!A.length || !B.length) return 0; let m = 0; const bb = B.slice(); A.forEach(x => { const i = bb.indexOf(x); if (i >= 0) { m++; bb.splice(i, 1); } }); return 2 * m / (A.length + B.length); }
-// 이름 둘이 같은 단지인지 점수(0~100). t·k 둘 다 "일반 이름"(실거래명이든 K-apt명이든 상관없이 씀)
-function pairScore(t, k, gu, dong) {
-  const tt = kclean(t, gu, dong), kc = kclean(k, gu, dong);
-  const td = digits(t.replace(/\(.*?\)/g, "")), kd = digits(k.replace(/\(.*?\)/g, ""));
-  if (!tt || !kc) return 0;
-  if (td.length && kd.length && !td.every(x => kd.includes(x))) return 0;   // 1단지 ↔ 2단지 같은 오연결 막기
-  if (tt === kc) return 100;
-  if (Math.min(tt.length, kc.length) >= 2 && (kc.includes(tt) || tt.includes(kc))) return 88 - Math.abs(tt.length - kc.length) * 2 - (td.length !== kd.length ? 8 : 0);
-  const d = dice(tt, kc); return d >= 0.5 ? 45 + 40 * d - (td.length !== kd.length ? 8 : 0) : 0;
-}
-function score(tradeNames, gu, dong, k) { return Math.max(0, ...tradeNames.map(t => pairScore(t, k.name, gu, dong))); }
+// 이름 둘이 같은 단지인지 점수(0~100) — 규칙은 scripts/lib/names.js (동네 이름 전부 떼기·브랜드 비교·핵심 이름 비교)
+const NAMES = require("./lib/names.js");
+const STEMS = {};
+function stemsOf(gu) { return STEMS[gu] || (STEMS[gu] = NAMES.makeStems(gu, KLIST[gu])); }
+function pairScore(t, k, gu, ctx) { return NAMES.pairScore(t, k, stemsOf(gu), ctx); }
+const dice = NAMES.dice;
+function score(tradeNames, gu, dong, k) { return Math.max(0, ...tradeNames.map(t => pairScore(t, k.name, gu))); }
 const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
 
 const AREAS = { "84": [80, 90], "59": [55, 66] };
@@ -81,6 +75,7 @@ function priceOf(rows) {
 }
 const out = [], zoneJb = [], failKapt = [], failJbZone = [], swapReport = [];
 const ZPOOL = {};   // 생활권 id → 후보 전체
+const weakLinks = [];   // 보조 규칙으로 붙인 연결(확인용)
 for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
   if (!fs.existsSync(path.join(ROOT, `docs/data/${code}.js`))) continue;
   const w = {}; runInto(w, `docs/data/${code}.js`);
@@ -157,22 +152,66 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
     // 1) 생활권의 동네 범위 = 강의자료 목록에 적힌 단지들이 있는 동 전체 (경계는 안 바꿈)
     const 범위동 = dongSets[zi];
     const handNames = new Set(z.complexes.map(n => (z.short && z.short[n]) || n.split("|")[0].split("@")[0]));
+    // 강의자료 단지인지 비교는 띄어쓰기·대소문자·'IPARK/아이파크' 표기 차이를 무시하고 함 ('서울원 아이파크' = '서울원아이파크')
+    const handKeys = new Set();
+    z.complexes.forEach(n => { n.split("|").forEach(pp => { const nm = pp.split("@")[0]; handKeys.add(norm(nm)); handKeys.add(kclean(nm, gu, "")); }); const b0 = (z.short && z.short[n]) || n.split("|")[0].split("@")[0]; handKeys.add(norm(b0)); handKeys.add(kclean(b0, gu, "")); });
+    const inHandName = (name, dong) => handKeys.has(norm(name)) || handKeys.has(kclean(name, gu, dong));
 
     // 2) 그 동 안의 모든 단지를 후보로: K-apt 단지 + (K-apt에 없는) 실거래 단지를 이름 유사도로 묶어서
     const kPool = kl.filter(k => 범위동.has(dkey(k.dong)));
     const cxInZone = CX.filter(x => 범위동.has(dkey(x.dong)));
     const claimed = new Set();
     const cands = [];
-    kPool.forEach(k => {
-      const matched = cxInZone.filter(x => pairScore(x.name, k.name, gu, x.dong) >= 60);
-      matched.forEach(x => claimed.add(x.i));
-      if (globalClaim.has("K:" + k.code)) return;   // 동이 겹쳐서 다른 생활권이 이미 가져감
-      const 세대수 = (KBASIC[k.code] || {}).cnt || null;
-      const inHand = handNames.has(k.name) || matched.some(x => handNames.has(x.name));
+    // 실거래 단지 하나는 이름이 가장 잘 맞는 K-apt 한 곳에만 붙임(점수가 같은 K-apt가 여럿이면 그 K-apt들이 함께 한 단지).
+    // (예전에는 점수 60 넘는 K-apt마다 같은 거래를 나눠 가져서 한 단지가 두 번 뽑히거나 다른 단지 거래가 섞였음)
+    const assign = new Map();   // K-apt 코드 묶음 키 → { ks, matched }
+    cxInZone.forEach(x => {
+      let best = 0, tied = [];
+      kPool.forEach(k => { const sc = pairScore(x.name, k.name, gu, { tDong: x.dong, kDong: k.dong, tYear: +x.built || 0, kYear: +(KBASIC[k.code] || {}).use || 0 }); if (sc < 60) return; if (sc > best + 0.001) { best = sc; tied = [k]; } else if (Math.abs(sc - best) <= 0.001) tied.push(k); });
+      if (!tied.length) return;
+      claimed.add(x.i);
+      const key = tied.map(k => k.code).sort().join("+");
+      if (!assign.has(key)) assign.set(key, { ks: tied, matched: [] });
+      assign.get(key).matched.push(x);
+    });
+    // 보조 규칙: 이름이 많이 달라 못 붙은 거래 단지는 '같은 동 · 준공 연도 ±1년 · 같은 브랜드 · 아직 다른 단지가 안 가져간 K-apt가 딱 하나'일 때만 그 K-apt에 붙임
+    //  (예: 거래명 '현대아이파크'(묵동) ↔ K-apt '묵동아이파크'). 붙인 목록은 report.json의 보조규칙_연결에 남김.
+    const takenK = new Set(); assign.forEach(a => a.ks.forEach(k => takenK.add(k.code)));
+    cxInZone.forEach(x => {
+      if (claimed.has(x.i) || !+x.built) return;
+      const xb = NAMES.parts(NAMES.clean(x.name, stemsOf(gu))).brands;
+      if (!xb.length) return;
+      const cand = kPool.filter(k => !takenK.has(k.code) && NAMES.dkey(k.dong) === NAMES.dkey(x.dong) && Math.abs((+(KBASIC[k.code] || {}).use || 0) - +x.built) <= 1 &&
+        NAMES.parts(NAMES.clean(k.name, stemsOf(gu))).brands.some(b => xb.includes(b)) &&
+        !(() => { const td = digits(x.name.replace(/\(.*?\)/g, "")), kd = digits(k.name.replace(/\(.*?\)/g, "")); return td.length && kd.length && !td.every(d => kd.includes(d)); })());   // 2차 ↔ 1차 같은 숫자 다름 제외
+      if (cand.length !== 1) return;
+      claimed.add(x.i);
+      const key = cand[0].code;
+      if (!assign.has(key)) assign.set(key, { ks: cand, matched: [] });
+      assign.get(key).matched.push(x);
+      weakLinks.push({ 구: gu, 생활권: z.name, 실거래: x.name, 동: x.dong, 준공: x.built, K_apt: cand[0].name, 코드: cand[0].code, K_apt_사용승인: (KBASIC[cand[0].code] || {}).use || null });
+    });
+    // 같은 K-apt를 나눠 가진 묶음은 같은 단지(예: '대동아파트'와 '대동아파트2'가 둘 다 공릉대동2차 K-apt에 붙음) → 하나로 합침
+    const groups = [...assign.values()];
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let i = 0; i < groups.length && !changed; i++) for (let j = i + 1; j < groups.length && !changed; j++)
+        if (groups[i].ks.some(a => groups[j].ks.some(b => b.code === a.code))) {
+          groups[i].ks = [...new Map(groups[i].ks.concat(groups[j].ks).map(k => [k.code, k])).values()];
+          groups[i].matched = groups[i].matched.concat(groups[j].matched);
+          groups.splice(j, 1); changed = true;
+        }
+    }
+    groups.forEach(({ ks, matched }) => {
+      ks = ks.slice().sort((a, b) => ((KBASIC[b.code] || {}).cnt || 0) - ((KBASIC[a.code] || {}).cnt || 0));
+      const k = ks[0];
+      if (ks.some(kk => globalClaim.has("K:" + kk.code))) return;   // 동이 겹쳐서 다른 생활권이 이미 가져감
+      const 세대수 = ks.reduce((t, kk) => t + ((KBASIC[kk.code] || {}).cnt || 0), 0) || null;
+      const inHand = ks.some(kk => inHandName(kk.name, kk.dong)) || matched.some(x => inHandName(x.name, x.dong));
       if (!inHand && (!세대수 || 세대수 < MIN_HH)) return;   // 너무 작은 단지는 최고가라도 후보에서 뺌(강의자료에 이미 있던 건 예외)
       const rows = []; matched.forEach(x => (rowsByIdx.get(x.i) || []).forEach(r => rows.push(r)));
       const p = priceOf(rows); if (!p) return;   // 최근 12개월 거래 없으면 순위 후보에서 뺌(선정 못 됨)
-      cands.push({ k, matched, rows, p, 세대수, 준공: (KBASIC[k.code] || {}).use || null });
+      cands.push({ k, ks, matched, rows, p, 세대수, 준공: (KBASIC[k.code] || {}).use || null });
     });
     // K-apt로 못 묶은 나머지 실거래 단지(주로 입주권·신축): 이름 유사도로 자기들끼리 묶어서 후보에 추가
     // (K-apt 세대수로 크기를 확인할 수 없으니, 정비구역으로 이미 등록됐거나 강의자료에 있던 것만 후보로 — 작은 단지가 낀 거래 1건으로 '최고가'가 되는 것 방지)
@@ -185,25 +224,37 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
       const okey = "O:" + grp.map(y => y.i).sort((a, b) => a - b).join(",");
       if (globalClaim.has(okey)) return;
       const names = [...new Set(grp.map(y => y.name))], dongs = [...new Set(grp.map(y => y.dong))];
-      const inHand = names.some(n => handNames.has(n));
+      const inHand = names.some(n => inHandName(n, dongs[0]));
       if (!inHand && !jbHitFor(names, dongs).length) return;
       const rows = []; grp.forEach(y => (rowsByIdx.get(y.i) || []).forEach(r => rows.push(r)));
       const p = priceOf(rows); if (!p) return;
       cands.push({ k: null, okey, matched: grp, rows, p, 세대수: null, 준공: grp.map(y => y.built).filter(Boolean).sort()[0] || null });
     });
 
+    if (process.env.DEBUG_HAND) {   // 확인용: 강의자료 단지가 후보에 없을 때 이유 (DEBUG_HAND=1 node scripts/build_master.js)
+      const same = (n, x) => n.split("|").some(pp => norm(pp.split("@")[0]) === norm(x.name) || kclean(pp.split("@")[0], gu, x.dong) === kclean(x.name, gu, x.dong));
+      z.complexes.forEach(n => {
+        if (cands.some(c => c.matched.some(x => same(n, x)))) return;
+        const base = (z.short && z.short[n]) || n.split("|")[0].split("@")[0];
+        const tr = cxInZone.filter(x => same(n, x));
+        const info = tr.map(x => { const rows = rowsByIdx.get(x.i) || [], pr = priceOf(rows), g = [...assign.values()].find(a => a.matched.some(m => m.i === x.i));
+          return `${x.name}(${x.dong}, 거래 ${rows.length}건, 12개월 시세 ${pr ? pr.값 : "없음"}, ${g ? "K-apt " + g.ks.map(k => k.name + "[" + ((KBASIC[k.code] || {}).cnt || "?") + "세대]").join("+") : "K-apt 없음"})`; });
+        console.log(`  ✗ ${gu} ${z.name}: ${base} → ${tr.length ? info.join(" ; ") : "동네 범위 안에서 같은 이름의 실거래 단지를 못 찾음"}`);
+      });
+    }
     // 3) 가격 높은 순으로 N곳(N = 강의자료에 지금 적힌 단지 수) 선정
     cands.sort((a, b) => b.p.값 - a.p.값 || ((b.세대수 || 0) - (a.세대수 || 0)));
     const picked = cands.slice(0, z.complexes.length);
     // 생활권 후보 전체(동네 범위 안, 80세대 이상, 최근 12개월 거래 있음) — '하락기에도 잘 팔린 단지'는 대표 단지가 아니라 이 전체에서 고름
-    // 실거래 단지 하나가 이름이 비슷한 K-apt 여러 곳에 붙은 경우(예: 고덕아이파크·고덕숲아이파크) 가장 잘 맞는 한 곳에만 남김
-    const best = new Map();
-    cands.forEach(c => c.matched.forEach(x => { const sc = c.k ? pairScore(x.name, c.k.name, gu, x.dong) : 59; const b0 = best.get(x.i); if (!b0 || sc > b0.sc) best.set(x.i, { sc, c }); }));
-    ZPOOL[z.id || gu + "|" + z.name] = { 구: gu, 이름: z.name, 범위: "생활권 전체", 단지: cands.map(c => ({ c, own: c.matched.filter(x => best.get(x.i).c === c) })).filter(o => o.own.length).map(({ c, own }) => {
+    const poolItems = cands.map(c => ({ c, own: c.matched })).filter(o => o.own.length).map(({ c, own }) => {
       const tn = [...new Set(own.map(x => x.name))];
       const nm = c.k ? c.k.name.replace(/\s*아파트\s*$/, "").replace(/\s+/g, " ").trim() : tn.slice().sort((a, b) => b.length - a.length)[0];
-      return { id: c.k ? c.k.code : `R-${code}-${kclean(nm, gu, (own[0] || {}).dong) || norm(nm)}`, 이름: nm, 세대수: c.세대수, 대표: picked.includes(c), 실거래: own.map(x => [x.name, x.dong]) };
-    }) };
+      return { id: c.k ? c.k.code : `R-${code}-${kclean(nm, gu, (own[0] || {}).dong) || norm(nm)}`, 이름: nm, 세대수: c.세대수, 대표: picked.includes(c), 실거래: own.map(x => [x.name, x.dong]), _built: c.준공 };
+    });
+    // 같은 생활권에 이름이 같은 '다른' 단지(ID가 다름)가 있으면 이름 뒤에 준공 연도를 붙여 구분 (예: 낙성대현대(1988) / 낙성대현대(1998))
+    const nameCount = {}; poolItems.forEach(it => nameCount[norm(it.이름)] = (nameCount[norm(it.이름)] || 0) + 1);
+    poolItems.forEach(it => { if (nameCount[norm(it.이름)] > 1 && it._built) it.이름 = `${it.이름}(${it._built})`; delete it._built; });
+    ZPOOL[z.id || gu + "|" + z.name] = { 구: gu, 이름: z.name, 범위: "생활권 전체", 단지: poolItems };
     picked.forEach(c => globalClaim.add(c.k ? "K:" + c.k.code : c.okey));
     const pickedNames = new Set();
 
@@ -217,7 +268,7 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
       pickedNames.add(base);
       // K-apt 연결 손 수정(overrides.json) — 선정된 이름과 같을 때만 적용
       const ov = OVR[gu + "|" + base] || {};
-      let kapt = c.k ? [c.k] : [];
+      let kapt = c.ks || (c.k ? [c.k] : []);
       if (ov.kapt) kapt = ov.kapt.map(cc => kl.find(k => k.code === cc) || { code: cc, name: (KBASIC[cc] || {}).name || "", dong: "" });
       const kSum = kapt.reduce((s, k) => s + ((KBASIC[k.code] || {}).cnt || 0), 0) || null;
       const hh = ov.세대수 || kSum || null;
@@ -291,7 +342,7 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, "complexes.json"), JSON.stringify({ ...meta("생활권 대표 단지 마스터. id = K-apt 단지코드(없으면 R-구코드-이름). 선정가·선정가면적 = 가격순 선정 때 쓴 시세(4층 이상 최근 12개월 최근 3건 중간값, 84㎡ 우선·분양권·입주권 포함). 세대수출처로 어디서 온 값인지 표시."), 단지: out }));
 fs.writeFileSync(path.join(OUT, "zone_pool.json"), JSON.stringify({ ...meta("생활권별 후보 전체(동네 범위 = 강의자료 단지들이 있는 법정동, 80세대 이상, 최근 12개월 거래 있음). 대표 = 가격순 선정된 대표 단지. 동이 다른 생활권과 겹치는 생활권은 대표 단지만."), 생활권: ZPOOL }));
 fs.writeFileSync(path.join(OUT, "jb_zones.json"), JSON.stringify({ ...meta("정비구역 → 생활권 연결표 (사이트 정비사업 탭과 같은 규칙). 생활권이 null이면 연결 못 한 구역."), 구역: zoneJb }));
-fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify({ ...meta("매칭 실패 목록·강의자료 대비 바뀐 곳 (사람이 확인할 것)"), K_apt_못찾음: failKapt, 생활권_못붙인_정비구역: failJbZone, ID_겹침: dups, 생활권_단지_교체: swapReport }, null, 1));
+fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify({ ...meta("매칭 실패 목록·강의자료 대비 바뀐 곳 (사람이 확인할 것)"), K_apt_못찾음: failKapt, 생활권_못붙인_정비구역: failJbZone, ID_겹침: dups, 생활권_단지_교체: swapReport, 보조규칙_연결: weakLinks }, null, 1));
 
 const withK = out.filter(x => x.kapt.length).length, noHh = out.filter(x => !x.세대수).length;
 console.log(`단지 ${out.length}곳 · K-apt 연결 ${withK} · 못 찾음 ${failKapt.length} · 세대수 없음 ${noHh} · 정비사업 연결 단지 ${out.filter(x => x.정비사업).length} · ID 겹침 ${dups.length}`);
