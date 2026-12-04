@@ -266,6 +266,9 @@
   .simrow td:first-child{white-space:normal}
   .simrow td:nth-child(2),.simrow td:nth-child(4){text-align:left}
   .simrow input{width:18px;height:18px;accent-color:var(--ink);vertical-align:middle}
+  .sumflt{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 8px}
+  .sumflt span{font-size:12px;color:var(--sub);background:#f1f3f6;border-radius:999px;padding:3px 9px;line-height:1.35}
+  .sumflt span b{color:var(--ink);font-weight:600}
   .sum-view{table-layout:fixed;min-width:660px}
   .sum-view th,.sum-view td{padding-left:4px;padding-right:4px}
   .sum-view th,.sum-view td{text-align:left!important;vertical-align:top;white-space:normal}
@@ -466,6 +469,7 @@
 
   <div class="card nj" id="sumCard">
     <h3 id="sumTitle">단지별 요약</h3>
+    <div class="sumflt" id="sumFilter" hidden></div>
     <div class="scroll"><table id="summary"></table></div>
     <div class="capline" data-html2canvas-ignore><button type="button" class="capt cap" data-cap="sumCard">이미지로 저장 ↓</button></div>
   </div>
@@ -1088,7 +1092,7 @@ function oneBuild() {
   }
   if (avail.sum && o.sum) {
     const t = oneClean($("summary").cloneNode(true));
-    h += sec($("sumTitle").textContent || "단지별 요약", t.outerHTML);
+    h += sec(($("sumTitle").textContent || "단지별 요약") + (window.SUM_FLT ? ` <small style="font-weight:500;color:var(--mute);font-size:11px">${window.SUM_FLT}</small>` : ""), t.outerHTML);
     if (/\d/.test(t.textContent)) src.push("세대수 공동주택관리정보시스템(K-apt)");
   }
   if (avail.jb && o.jb) {   // 정비사업: 이 생활권에 연결된 구역 전부 (화면 카드는 6개까지만)
@@ -1447,7 +1451,22 @@ function preTag(rows, all) {
   const only = all && rows.every(r => typeof r[6] === "string");
   return ` <span class="tag pre">${only ? k + "만" : "+" + k}</span>`;
 }
+/* 단지별 요약 위 필터 표시: 위에서 고른 전용면적·매매/전세·기간 (요약 표에 실제로 적용된 조건) */
+function sumFilterParts(areaTxt) {
+  const ms = visMonths(), len = ms.length;
+  const band = AREA_BANDS[state.area], bandTxt = band ? (band[1] === 999 ? `${band[0]}㎡ 이상` : `${band[0]}~${band[1]}㎡`) : "";
+  const area = areaTxt || (state.area === "rep" ? "단지별 대표 평형" : `${state.area === "big" ? "100㎡+" : state.area + "㎡"}`);
+  const kind = state.type === "sale" ? (state.presale && PRESALE.length ? "매매 + 분양권·입주권" : "매매") : "전세";
+  return [["전용", area + (!areaTxt && state.area !== "rep" && bandTxt ? ` (${bandTxt})` : "")], ["종류", kind], ["기간", `${fmtYM(ms[0])} ~ ${fmtYM(ms[len - 1])} · ${len}개월`]];
+}
+function setSumFilter(parts) {
+  const el = $("sumFilter"); if (!el) return;
+  el.hidden = !parts;
+  el.innerHTML = parts ? parts.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join("") : "";
+  window.SUM_FLT = parts ? parts.map(([k, v]) => `${k} ${v}`).join(" · ") : "";
+}
 function renderTables(series) {
+  setSumFilter(sumFilterParts(state.view === "top5" ? "단지마다 거래 많은 평형" : null));
   const typeLabel = state.type === "sale" ? "매매" : "전세";
   // 중요한 값(최근 거래·기간 최고)을 앞으로, 숫자는 왼쪽 정렬, 칸 너비는 같게
   let s = `<colgroup><col style="width:26%">${"<col>".repeat(4)}</colgroup>
@@ -1652,7 +1671,7 @@ function renderCompare() {
     ], `국토부 실거래가 ${fmtYM(months[0])}~${fmtYM(months[months.length - 1])} · ${state.type === "sale" ? "해제·직거래 제외" : "전세 신규 계약"}`);
     card.innerHTML = html;
     bindLegend();
-    $("sumTitle").textContent = "생활권 요약"; $("summary").className = "sum-view";
+    $("sumTitle").textContent = "생활권 요약"; $("summary").className = "sum-view"; setSumFilter(sumFilterParts());
     const cell2 = o => `<b>${eok(o.r[4])}</b><small>${o.base}</small><small>${fmtYM(o.r[2])}.${o.r[3]} ${o.r[5]}층</small>${state.area === "rep" ? `<small>전용 ${Math.floor(o.r[1])}㎡</small>` : ""}`;
     let s = `<colgroup><col style="width:24%">${"<col>".repeat(5)}</colgroup>
       <tr><th>생활권</th><th>최근 상단</th><th>기간 상단</th><th>상단 대비</th><th>${state.type === "sale" ? "매매" : "전세"} 건수</th><th>대표 단지</th></tr>`;
@@ -1726,7 +1745,7 @@ function renderTop() {
     // 비슷한 생활권 표
     const bi = sorted.indexOf(base);
     const above = sorted.slice(Math.max(0, bi - 4), bi), below = sorted.slice(bi + 1, bi + 5);
-    $("sumTitle").textContent = "상단이 비슷한 생활권 (위 4개 · 기준 · 아래 4개)"; $("summary").className = "sum-view sum-top";
+    $("sumTitle").textContent = "상단이 비슷한 생활권 (위 4개 · 기준 · 아래 4개)"; $("summary").className = "sum-view sum-top"; setSumFilter(null);
     const c3 = o => `<b>${eok(o.v)}</b><small>${o.b.who}</small><small>${fmtYM(o.b.r[2])}.${o.b.r[3]} ${o.b.r[5]}층</small>`;
     let s = `<colgroup><col style="width:3.2em"><col style="width:36%"><col><col style="width:22%"></colgroup>
       <tr><th data-html2canvas-ignore>비교</th><th>생활권</th><th>상단</th><th>기준 대비</th></tr>`;
