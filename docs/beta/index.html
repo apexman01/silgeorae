@@ -266,6 +266,9 @@
   .simrow td:first-child{white-space:normal}
   .simrow td:nth-child(2),.simrow td:nth-child(4){text-align:left}
   .simrow input{width:18px;height:18px;accent-color:var(--ink);vertical-align:middle}
+  .sumnote{font-size:11.5px;color:var(--mute);line-height:1.5;margin:6px 1px 0}
+  .sum-view td b .rk{font-style:normal;font-size:10.5px;font-weight:600;color:var(--sub);margin-left:5px;vertical-align:1px;white-space:nowrap}
+  .sum-view td b .rk.top{color:#fff;background:var(--accent);border-radius:999px;padding:0 6px}
   .sumflt{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 8px}
   .sumflt span{font-size:12px;color:var(--sub);background:#f1f3f6;border-radius:999px;padding:3px 9px;line-height:1.35}
   .sumflt span b{color:var(--ink);font-weight:600}
@@ -471,6 +474,7 @@
     <h3 id="sumTitle">단지별 요약</h3>
     <div class="sumflt" id="sumFilter" hidden></div>
     <div class="scroll"><table id="summary"></table></div>
+    <div class="sumnote" id="sumNote" hidden></div>
     <div class="capline" data-html2canvas-ignore><button type="button" class="capt cap" data-cap="sumCard">이미지로 저장 ↓</button></div>
   </div>
 
@@ -1461,6 +1465,7 @@ function sumFilterParts(areaTxt) {
 }
 function setSumFilter(parts) {
   const el = $("sumFilter"); if (!el) return;
+  $("sumNote").hidden = true;   // 순위 안내는 단지별 요약(renderTables)에서만 켬
   el.hidden = !parts;
   el.innerHTML = parts ? parts.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join("") : "";
   window.SUM_FLT = parts ? parts.map(([k, v]) => `${k} ${v}`).join(" · ") : "";
@@ -1472,21 +1477,27 @@ function renderTables(series) {
   let s = `<colgroup><col style="width:26%">${"<col>".repeat(4)}</colgroup>
     <tr><th>단지</th><th>최근 거래</th><th>기간 최고</th><th>최고 대비</th><th>${typeLabel} 건수</th></tr>`;
   const best4 = se => se.rows.length ? Math.max(...se.rows.map(r => r[4])) : -1;
-  const cell = (r) => `<b>${eok(r[4])}</b>${typeof r[6] === "string" ? `<small class="pre-txt">${r[6]}</small>` : ""}<small>${fmtYM(r[2])}.${r[3]} ${r[5]}층</small>`;
+  // 순위: 이 표에 거래가 있는 단지끼리 (같은 금액은 같은 순위). 최근 거래 순위 = 마지막 1건 가격, 기간 최고 순위 = 기간 안 최고가
+  const stat = new Map();
+  series.forEach(se => { if (se.rows.length) stat.set(se, { best: se.rows.reduce((a, b) => b[4] > a[4] ? b : a), last: se.rows.reduce((a, b) => (b[2] * 100 + b[3] > a[2] * 100 + a[3] ? b : a)) }); });
+  const bestV = [...stat.values()].map(o => o.best[4]), lastV = [...stat.values()].map(o => o.last[4]);
+  const rkTag = (arr, v) => { if (stat.size < 2) return ""; const n = 1 + arr.filter(x => x > v).length; return `<i class="rk${n === 1 ? " top" : ""}">${n}위</i>`; };
+  const cell = (r, tag) => `<b>${eok(r[4])}${tag || ""}</b>${typeof r[6] === "string" ? `<small class="pre-txt">${r[6]}</small>` : ""}<small>${fmtYM(r[2])}.${r[3]} ${r[5]}층</small>`;
   const nmInfo = se => { const hh = hhOf(se), bu = se.cx ? se.cx.built : "-"; return (hh === "-" && bu === "-") ? "" : `<small class="cxinfo">${hh !== "-" ? hh + "세대" : ""}${hh !== "-" && bu !== "-" ? " · " : ""}${bu !== "-" ? bu + "년" : ""}</small>`; };
   [...series].sort((a, b) => best4(b) - best4(a)).forEach(se => {
     const rows = se.rows, off = state.hidden.has(se.name) ? ' class="off"' : "";
     const name = `<td><span class="dot" style="background:${se.color}"></span>${se.label}${nmInfo(se)}</td>`;
     if (!rows.length) { s += `<tr${off}>${name}<td>-</td><td>-</td><td>-</td><td>0</td></tr>`; return; }
-    const best = rows.reduce((a, b) => b[4] > a[4] ? b : a);
-    const last = rows.reduce((a, b) => (b[2] * 100 + b[3] > a[2] * 100 + a[3] ? b : a));
+    const { best, last } = stat.get(se);
     const diff = (last[4] - best[4]) / best[4] * 100;
-    s += `<tr${off}>${name}<td>${cell(last)}</td><td>${cell(best)}</td>
+    s += `<tr${off}>${name}<td>${cell(last, rkTag(lastV, last[4]))}</td><td>${cell(best, rkTag(bestV, best[4]))}</td>
       <td class="${diff < 0 ? "down" : ""}">${diff === 0 ? "최고가" : diff.toFixed(1) + "%"}</td>
       <td>${rows.length}</td></tr>`;
   });
   $("summary").className = "sum-view";
   $("summary").innerHTML = s;
+  $("sumNote").hidden = stat.size < 2;
+  $("sumNote").textContent = "ⓘ 순위 = 이 표에 있는 단지끼리 비교(같은 금액은 같은 순위). 최근 거래 순위는 마지막 1건 가격, 기간 최고 순위는 기간 안 최고가 기준이고, 줄은 기간 최고 순으로 놓았어요.";
 
   const all = series.flatMap(se => se.rows.map(r => ({ r, se })))
     .sort((a, b) => (b.r[2] * 100 + b.r[3]) - (a.r[2] * 100 + a.r[3])).slice(0, 15);
