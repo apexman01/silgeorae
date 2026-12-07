@@ -44,7 +44,7 @@
 
   <div class="ctl">
     <div class="r1">
-      <select id="selGu"><option>강서구</option></select>
+      <select id="selGu"></select>
       <div class="seg" id="segArea">
         <button data-v="20">20평대<small>50~70㎡</small></button>
         <button data-v="30" class="on">30평대<small>70~95㎡</small></button>
@@ -66,7 +66,7 @@
   document.write('<script src="../data/index.js?v=' + _v + '"><\/script>');
 </script>
 <script src="x.js"></script>
-<script src="nav.js"></script>
+<script src="nav.js?v=20261207"></script>
 <script>
 const $ = id => document.getElementById(id);
 const S = { gu: "강서구", area: "30", n: 5, sort: "rank", open: {} };
@@ -147,7 +147,7 @@ function render() {
     `· <b>전세</b> = 같은 구간 신규 전세 최근 3건 중간값(갱신 계약 제외). 아래 <b>~26.11</b> 같은 표시는 그 3건 중 가장 최근 계약월.<br>` +
     `· <b>전세가율</b> = 전세 ÷ 최고가. <span style="background:${rateColor(30)};padding:0 5px;border-radius:3px">30%↓ 파랑</span> <span style="background:${rateColor(50)};padding:0 5px;border-radius:3px">50% 회색</span> <span style="background:${rateColor(70)};padding:0 5px;border-radius:3px">70%↑ 빨강</span> (파랑 = 전세가율 낮음, 빨강 = 높음).<br>` +
     `· 자료 갱신: 실거래(매매·전세)는 <b>매주 월요일 새벽</b>에 국토부 신고분까지 받습니다(거래 신고는 최대 30일 늦게 들어옴). 지금 자료 기준 ${X.ym(lastYm)}.<br>` +
-    `· 세대수 80 이상, 생활권 동네 범위 안 단지만 포함합니다(시험판: 강서구만). 동 번호 = 1위 단지 최고가 기준 순위.`;
+    `· 세대수 80 이상, 생활권 동네 범위 안 단지만 포함합니다. 동 번호 = 1위 단지 최고가 기준 순위.`;
 }
 function rateColor(v) { const t = Math.max(0, Math.min(1, (v - 30) / 40)); return X.div(t * 2 - 1).replace(/^#/, "#") + "aa"; }
 
@@ -159,13 +159,23 @@ function bindSeg(id, key, num) {
 }
 bindSeg("segArea", "area"); bindSeg("segN", "n", true); bindSeg("segSort", "sort");
 
-Promise.all([X.get("data/master/zone_pool.json"), loadGu(S.gu)]).then(([pool, d]) => {
-  POOL = pool; DATA = d;
-  CX = d.complexes.map((c, i) => ({ i, name: c[0], dong: c[3] }));
-  window.__B = build();
-  $("meta").textContent = `기준 ${X.ym(lastYm)} · ${S.gu}`;
-  render();
-}).catch(e => { console.error(e); $("cards").innerHTML = `<div class="empty">자료를 불러오지 못했어요.</div>`; });
+function showGu(gu) {
+  S.gu = gu; S.open = {};
+  X.store.set("silgeorae_dong_gu", gu);
+  $("cards").innerHTML = `<div class="empty">${gu} 자료 불러오는 중…</div>`;
+  return loadGu(gu).then(d => {
+    DATA = d; CX = d.complexes.map((c, i) => ({ i, name: c[0], dong: c[3] }));
+    window.__B = build();
+    $("meta").textContent = `기준 ${X.ym(lastYm)} · ${gu}`;
+    render();
+  }).catch(e => { console.error(e); $("cards").innerHTML = `<div class="empty">${gu} 자료를 불러오지 못했어요.</div>`; });
+}
+const GUS = Object.keys(DATA_INDEX.regions["서울특별시"]);
+const q0 = X.qs().gu, g0 = GUS.includes(q0) ? q0 : X.store.get("silgeorae_dong_gu", "강서구");
+S.gu = GUS.includes(g0) ? g0 : "강서구";
+$("selGu").innerHTML = GUS.map(g => `<option${g === S.gu ? " selected" : ""}>${g}</option>`).join("");
+$("selGu").onchange = e => showGu(e.target.value);
+X.get("data/master/zone_pool.json").then(pool => { POOL = pool; return showGu(S.gu); });
 </script>
 </body>
 </html>
