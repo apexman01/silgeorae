@@ -197,6 +197,7 @@
     .c-area{width:100%}
     #segArea, .period #segPeriod{display:flex;width:100%}
     #segArea button, .period #segPeriod button{flex:1 1 auto;padding:8px 4px}
+    #segArea button small{display:block;font-size:10px;opacity:.7;margin-top:1px}
     .period .head > label{width:100%}
   }
   .period .range-txt{font-size:15px;font-weight:700;margin-left:auto}
@@ -440,7 +441,7 @@
       <div class="seg" id="segMetric"><button data-v="max" class="on">월 최고가</button><button data-v="avg">월 평균가</button></div></div>
     </div>
     <div class="ctl c-area"><label>전용면적</label>
-      <div class="seg" id="segArea"><button data-v="59">59㎡</button><button data-v="74">74㎡</button><button data-v="84" class="on">84㎡</button><button data-v="big">100㎡+</button><button data-v="rep">대표 평형</button></div></div>
+      <div class="seg" id="segArea"><button data-v="59">20평대<small>55~66㎡</small></button><button data-v="74">30평대<small>70~80㎡</small></button><button data-v="84" class="on">30평대<small>80~90㎡</small></button><button data-v="big">40평대+<small>95㎡↑</small></button><button data-v="rep">대표 평형<small>단지별</small></button></div></div>
 
     <div class="ctl period" id="periodCtl">
       <div class="head">
@@ -504,6 +505,7 @@
 const LIFEZONES = window.LIFEZONES || {};
 
 const COLORS = ["#2a6fdb", "#e8663a", "#1aaa72", "#8b5cf6", "#d4a017", "#e04f8c"];
+const AREA_NAME = { "59": "20평대 (전용 55~66㎡)", "74": "30평대 (전용 70~80㎡)", "84": "30평대 (전용 80~90㎡)", "big": "40평대 이상 (전용 95㎡↑)", "rep": "단지별 대표 평형" };
 const AREA_BANDS = { "59": [55, 66], "74": [70, 80], "84": [80, 90], "big": [95, 999] };
 const LOW_FLOOR = 3;        // 이 층 이하면 '저층'
 const MAX_PICK = 10;
@@ -883,7 +885,7 @@ function render() {
   const list = currentComplexes();
   const card = $("chartCard");
   const typeLabel = state.type === "sale" ? "실거래가" : "전세가";
-  const areaLabel = { "59": "59㎡", "74": "74㎡", "84": "84㎡", "big": "100㎡ 이상", "rep": "단지별 대표 평형" }[state.area];
+  const areaLabel = AREA_NAME[state.area];
   const metricLabel = state.metric === "max" ? "그 달 최고" : "그 달 평균";
   const isTop = state.view === "top5" || state.view === "flag";
   const title = state.view === "top5" ? `${state.gu} 거래량 TOP5` : state.view === "flag" ? `${state.gu} 생활권 대장 비교` : z.kind === "pick" ? "직접 고른 단지" : z.name;
@@ -1078,7 +1080,7 @@ function oneBuild() {
   });
   const title = isTop ? `${state.gu} 거래량 TOP5` : z.kind === "pick" ? "직접 고른 단지" : z.name;
   const G = (window.GUINFO || {})[state.gu];
-  const area = isTop ? "단지별 거래 많은 평형" : { "59": "59㎡", "74": "74㎡", "84": "84㎡", "big": "100㎡ 이상", "rep": "단지별 대표 평형" }[state.area];
+  const area = isTop ? "단지별 거래 많은 평형" : AREA_NAME[state.area];
   const typ = state.type === "sale" ? (state.presale && PRESALE.length ? "매매+분양권·입주권" : "매매") : "전세";
   const sh = $("oneSheet");
   let h = `<div class="sh-h"><div class="sh-k">비상한 아파트 생활권 · 임장 기록</div><div class="sh-t">${title}</div>
@@ -1464,9 +1466,9 @@ function preTag(rows, all) {
 function sumFilterParts(areaTxt) {
   const ms = visMonths(), len = ms.length;
   const band = AREA_BANDS[state.area], bandTxt = band ? (band[1] === 999 ? `${band[0]}㎡ 이상` : `${band[0]}~${band[1]}㎡`) : "";
-  const area = areaTxt || (state.area === "rep" ? "단지별 대표 평형" : `${state.area === "big" ? "100㎡+" : state.area + "㎡"}`);
+  const area = areaTxt || (state.area === "rep" ? "단지별 대표 평형" : AREA_NAME[state.area]);
   const kind = state.type === "sale" ? (state.presale && PRESALE.length ? "매매 + 분양권·입주권" : "매매") : "전세";
-  return [["전용", area + (!areaTxt && state.area !== "rep" && bandTxt ? ` (${bandTxt})` : "")], ["종류", kind], ["기간", `${fmtYM(ms[0])} ~ ${fmtYM(ms[len - 1])} · ${len}개월`]];
+  return [["전용", area], ["종류", kind], ["기간", `${fmtYM(ms[0])} ~ ${fmtYM(ms[len - 1])} · ${len}개월`]];
 }
 function setSumFilter(parts) {
   const el = $("sumFilter"); if (!el) return;
@@ -1656,7 +1658,7 @@ function renderSlots() {
 }
 
 function cmpUnit() {
-  const areaLabel = { "59": "59㎡", "74": "74㎡", "84": "84㎡", "big": "100㎡ 이상", "rep": "생활권별 대표 평형" }[state.area];
+  const areaLabel = { ...AREA_NAME, rep: "생활권별 대표 평형" }[state.area];
   const what = state.metric === "max" ? "생활권 상단(그 달 대표 단지 최고가)" : "대표 단지 월 최고가 평균";
   return `${areaLabel} · ${what} · ${state.type === "sale" ? "매매" : "전세"}(억)`;
 }
