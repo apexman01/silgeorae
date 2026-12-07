@@ -60,7 +60,7 @@ const dice = NAMES.dice;
 function score(tradeNames, gu, dong, k) { return Math.max(0, ...tradeNames.map(t => pairScore(t, k.name, gu))); }
 const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
 
-const AREAS = { "84": [80, 90], "59": [55, 66] };
+const AREAS = { "84": [70, 95], "59": [50, 70] };   // 단지 대표 평형 구간(넓힘): 84=전용 70~95㎡, 59=50~70㎡ (대형 95㎡↑은 제외)
 const months = INDEX.months, lastYm = months[months.length - 1], from12 = months[Math.max(0, months.length - 12)];
 // 지금 시세(84㎡ 우선, 없으면 59㎡): 4층 이상 최근 12개월 최근 3건 중간값, 분양권·입주권 포함 (docs/beta/index.html·build_beta.js와 같은 정의)
 function priceOf(rows) {

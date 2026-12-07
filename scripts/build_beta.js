@@ -32,7 +32,8 @@ const OUT = path.resolve(ROOT, argVal("--out") || "docs/beta/data/x");
 const USE_PATCH = !args.includes("--no-patch");
 const SUMMARY = path.resolve(ROOT, USE_PATCH ? "docs/beta/data/summary" : "docs/data/summary");
 
-const AREAS = { "84": [80, 90], "59": [55, 66] };
+const AREAS = { "84": [80, 90], "59": [55, 66] };   // 서울 기준선(사이클·구별)용 좁은 구간
+const AREAS_CX = { "84": [70, 95], "59": [50, 70] };   // 단지 대표 평형 구간(넓힘): 84=전용 70~95㎡, 59=50~70㎡ (대형 95㎡↑은 제외)
 const norm = s => String(s).replace(/\s+/g, "").toLowerCase();
 const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
 function runInto(win, file) { const ctx = { window: win, console }; vm.createContext(ctx); vm.runInContext(read(file), ctx); }
@@ -228,7 +229,7 @@ function buildData() {
         const item = { id: mx.id || null, 이름: base, 검색명: cxs[0].name, 준공: info.준공 || mx.준공 || null, 세대수: info.세대수 || mx.세대수 || null, 법정동: info.법정동 || cxs[0].dong };
         const uy = mx.id && USE_YM[mx.id]; if (uy) item.준공월 = uy;
         const win = SEOUL_WIN;
-        for (const [a, [lo, hi]] of Object.entries(AREAS)) { const v = cxArea(sale, jeon, lo, hi, item.준공 || mx.준공 || D.complexes[cxs[0].i][4], win, uy && uy.연월); if (v) item[a] = v; }
+        for (const [a, [lo, hi]] of Object.entries(AREAS_CX)) { const v = cxArea(sale, jeon, lo, hi, item.준공 || mx.준공 || D.complexes[cxs[0].i][4], win, uy && uy.연월); if (v) item[a] = v; }
         list.push(item);
       });
       list.sort((a, b) => (b.세대수 || 0) - (a.세대수 || 0));
@@ -245,7 +246,7 @@ function buildData() {
       if (P) {
         const res = { 범위: P.범위, 후보수: P.단지.length };
         ["84", "59"].forEach(A => {
-          const [lo, hi] = AREAS[A], L = [];
+          const [lo, hi] = AREAS_CX[A], L = [];
           P.단지.forEach(pc => {
             const cxs = (pc.실거래 || []).map(([n, d]) => CXS.find(x => x.name === n && x.dong === d)).filter(Boolean);
             if (!cxs.length) return;

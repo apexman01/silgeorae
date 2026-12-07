@@ -22,7 +22,7 @@ const argVal = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : n
 const OUT = path.resolve(ROOT, argVal("--out") || "docs/beta/data/summary");
 const USE_PATCH = !args.includes("--no-patch");   // 시험판은 lifezones_patch.js까지 적용
 
-const AREAS = { "84": [80, 90], "59": [55, 66] };
+const AREAS = { "84": [70, 95], "59": [50, 70] };   // 단지 대표 평형 구간(넓힘): 84=전용 70~95㎡, 59=50~70㎡ (대형 95㎡↑은 제외)
 const norm = s => String(s).replace(/\s+/g, "").toLowerCase();
 const dkey = d => String(d || "").replace(/\d+가$/, "");
 const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
