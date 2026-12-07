@@ -70,7 +70,8 @@ function priceOf(rows) {   // 대표 평형 = 최근 12개월 거래(분양권·
   if (!best) return null;
   const rs = r12.filter(r => Math.floor(r[1]) === +best[0]).sort((a, b) => (a[2] * 100 + a[3]) - (b[2] * 100 + b[3]));
   const up = rs.filter(r => r[5] >= 4), use = (up.length ? up : rs).slice(-3);
-  return { 값: median(use.map(r => r[4])), 면적: best[0], 건수: +best[1] };
+  const v = median(use.map(r => r[4]));
+  return { 값: v, 면적: best[0], 건수: +best[1], 환산: Math.round(v * 84 / +best[0]) };   // 환산 = 84㎡ 환산가(㎡당 가격×84). 평형이 다른 단지를 순위 매길 때만 씀
 }
 const out = [], zoneJb = [], failKapt = [], failJbZone = [], swapReport = [];
 const ZPOOL = {};   // 생활권 id → 후보 전체
@@ -241,9 +242,10 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
         console.log(`  ✗ ${gu} ${z.name}: ${base} → ${tr.length ? info.join(" ; ") : "동네 범위 안에서 같은 이름의 실거래 단지를 못 찾음"}`);
       });
     }
-    // 3) 가격 높은 순으로 N곳(N = 강의자료에 지금 적힌 단지 수) 선정
-    cands.sort((a, b) => b.p.값 - a.p.값 || ((b.세대수 || 0) - (a.세대수 || 0)));
+    // 3) 84㎡ 환산가 높은 순으로 N곳(평형이 달라도 공정하게 비교)(N = 강의자료에 지금 적힌 단지 수) 선정
+    cands.sort((a, b) => b.p.환산 - a.p.환산 || ((b.세대수 || 0) - (a.세대수 || 0)));
     const picked = cands.slice(0, z.complexes.length);
+    if (process.env.DEBUG_ZONE && (gu + "|" + z.name).includes(process.env.DEBUG_ZONE)) { console.log(`[${gu} ${z.name}] 선정 ${z.complexes.length}곳`); cands.slice(0, z.complexes.length + 4).forEach((c, i) => console.log(`  ${i < z.complexes.length ? "●" : "○"} ${(c.k ? c.k.name : c.matched[0].name)} ${c.p.면적}㎡ ${c.p.값} → 84환산 ${c.p.환산} (${c.p.건수}건)`)); }
     // 생활권 후보 전체(동네 범위 안, 80세대 이상, 최근 12개월 거래 있음) — '하락기에도 잘 팔린 단지'는 대표 단지가 아니라 이 전체에서 고름
     const poolItems = cands.map(c => ({ c, own: c.matched })).filter(o => o.own.length).map(({ c, own }) => {
       const tn = [...new Set(own.map(x => x.name))];
