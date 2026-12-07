@@ -113,8 +113,8 @@ function priceFor(it, [lo, hi]) {
   if (!rs.length) return null;
   const top = rs.reduce((a, b) => (b[4] > a[4] ? b : a));
   const js = it.jr.filter(r => r[1] >= lo && r[1] < hi && r[2] >= from12).sort((a, b) => (a[2] * 100 + a[3]) - (b[2] * 100 + b[3])).slice(-3);
-  const jeonse = js.length ? med(js.map(r => r[4])) : null;
-  return { max: top[4], area: Math.floor(top[1]), ym: top[2], jeonse, rate: jeonse ? jeonse / top[4] * 100 : null, n: rs.length };
+  const jeonse = js.length ? med(js.map(r => r[4])) : null, jym = js.length ? js[js.length - 1][2] : null;
+  return { max: top[4], area: Math.floor(top[1]), ym: top[2], jeonse, jym, rate: jeonse ? jeonse / top[4] * 100 : null, n: rs.length };
 }
 
 function render() {
@@ -134,7 +134,7 @@ function render() {
     const rows = x.L.slice(0, n).map((o, i) => `<tr${i === 0 ? ' class="first"' : ""}>
       <td><span class="rk">${i + 1}</span><span class="nm">${o.it.name}<small>${o.it.hh ? o.it.hh.toLocaleString() + "세대 · " : ""}${o.p.area}㎡ · ${o.p.n}건</small></span></td>
       <td class="p"><b>${X.eok(o.p.max).replace("억", "")}</b><small>${X.ym(o.p.ym)}</small></td>
-      <td class="p">${o.p.jeonse ? `<b>${X.eok(o.p.jeonse).replace("억", "")}</b>` : '<span class="none">-</span>'}</td>
+      <td class="p">${o.p.jeonse ? `<b>${X.eok(o.p.jeonse).replace("억", "")}</b><small>~${X.ym(o.p.jym)}</small>` : '<span class="none">-</span>'}</td>
       <td class="r" style="${RT(o.p.rate)}">${o.p.rate ? Math.round(o.p.rate) + "%" : '<span class="none">-</span>'}</td></tr>`).join("");
     const more = !all && x.L.length > n ? `<button class="dmore" type="button" data-d="${x.d}">${x.L.length - n}곳 더 보기 ▾</button>` : (S.open[x.d] && S.n < 999 ? `<button class="dmore" type="button" data-d="${x.d}" data-c="1">접기 ▴</button>` : "");
     return `<div class="dcard" id="dg-${x.d}" style="--zc:${c[0]};--zbg:${c[1]};--zfg:${c[2]}">
@@ -143,9 +143,11 @@ function render() {
       <tr><th>단지</th><th>최고가</th><th>전세</th><th>전세가율</th></tr>${rows}</table>${more}</div>`;
   }).join("") : `<div class="empty">이 평대에 거래가 있는 단지가 없어요.</div>`;
   $("cards").querySelectorAll(".dmore").forEach(b => b.onclick = () => { if (b.dataset.c) delete S.open[b.dataset.d]; else S.open[b.dataset.d] = true; render(); });
-  $("note").innerHTML = `· <b>최고가</b> = 최근 12개월(${X.ym(from12)}~${X.ym(lastYm)}) ${band[1] === 999 ? band[0] + "㎡ 이상" : "전용 " + band[0] + "~" + band[1] + "㎡"} 일반 매매(분양권·입주권·해제·직거래 제외) 중 가장 비싼 거래, 아래 작은 글씨는 그 거래의 전용면적(소수점 버림)·그 구간 거래 건수.<br>` +
-    `· <b>전세</b> = 같은 구간 신규 전세 최근 3건 중간값, <b>전세가율</b> = 전세 ÷ 최고가(색이 진할수록 높음).<br>` +
-    `· 세대수 80 이상, 생활권 동네 범위 안 단지만 포함합니다(시험판: 강서구만). 동 번호 = 최고가 1위 단지 기준 순위.`;
+  $("note").innerHTML = `· <b>최고가</b> = 최근 12개월(${X.ym(from12)}~${X.ym(lastYm)}) ${band[1] === 999 ? band[0] + "㎡ 이상" : "전용 " + band[0] + "~" + band[1] + "㎡"} 일반 매매(분양권·입주권·해제·직거래 제외) 중 가장 비싼 거래. 아래 날짜는 그 거래의 계약월, 단지명 아래 작은 글씨는 세대수·그 거래의 전용면적(소수점 버림)·그 구간 거래 건수.<br>` +
+    `· <b>전세</b> = 같은 구간 신규 전세 최근 3건 중간값(갱신 계약 제외). 아래 <b>~26.11</b> 같은 표시는 그 3건 중 가장 최근 계약월.<br>` +
+    `· <b>전세가율</b> = 전세 ÷ 최고가. <span style="background:${rateColor(30)};padding:0 5px;border-radius:3px">30%↓ 파랑</span> <span style="background:${rateColor(50)};padding:0 5px;border-radius:3px">50% 회색</span> <span style="background:${rateColor(70)};padding:0 5px;border-radius:3px">70%↑ 빨강</span> (파랑 = 전세가율 낮음, 빨강 = 높음).<br>` +
+    `· 자료 갱신: 실거래(매매·전세)는 <b>매월 3일 새벽</b>에 국토부 신고분까지 받습니다(일주일 단위 아님). 지금 자료 기준 ${X.ym(lastYm)}.<br>` +
+    `· 세대수 80 이상, 생활권 동네 범위 안 단지만 포함합니다(시험판: 강서구만). 동 번호 = 1위 단지 최고가 기준 순위.`;
 }
 function rateColor(v) { const t = Math.max(0, Math.min(1, (v - 30) / 40)); return X.div(t * 2 - 1).replace(/^#/, "#") + "aa"; }
 
