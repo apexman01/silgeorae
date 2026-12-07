@@ -158,7 +158,7 @@
 ### 자동 갱신 흐름
 
 ```
-[매월 3일 04:17 KST] update.yml "실거래가 자동 갱신"   ← 정식. 건드리지 않음
+[매주 월요일 04:17 KST] update.yml "실거래가 자동 갱신"   ← 사용자 승인으로 월 1회→주 1회로 변경(정식·시험판 자료 공통)
   fetch_molit.py → fetch_hh.py → build_stats.py → build_jb.py → docs·data/cache 저장
         │ 성공하면
         ▼

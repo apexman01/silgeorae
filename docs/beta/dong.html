@@ -146,7 +146,7 @@ function render() {
   $("note").innerHTML = `· <b>최고가</b> = 최근 12개월(${X.ym(from12)}~${X.ym(lastYm)}) ${band[1] === 999 ? band[0] + "㎡ 이상" : "전용 " + band[0] + "~" + band[1] + "㎡"} 일반 매매(분양권·입주권·해제·직거래 제외) 중 가장 비싼 거래. 아래 날짜는 그 거래의 계약월, 단지명 아래 작은 글씨는 세대수·그 거래의 전용면적(소수점 버림)·그 구간 거래 건수.<br>` +
     `· <b>전세</b> = 같은 구간 신규 전세 최근 3건 중간값(갱신 계약 제외). 아래 <b>~26.11</b> 같은 표시는 그 3건 중 가장 최근 계약월.<br>` +
     `· <b>전세가율</b> = 전세 ÷ 최고가. <span style="background:${rateColor(30)};padding:0 5px;border-radius:3px">30%↓ 파랑</span> <span style="background:${rateColor(50)};padding:0 5px;border-radius:3px">50% 회색</span> <span style="background:${rateColor(70)};padding:0 5px;border-radius:3px">70%↑ 빨강</span> (파랑 = 전세가율 낮음, 빨강 = 높음).<br>` +
-    `· 자료 갱신: 실거래(매매·전세)는 <b>매월 3일 새벽</b>에 국토부 신고분까지 받습니다(일주일 단위 아님). 지금 자료 기준 ${X.ym(lastYm)}.<br>` +
+    `· 자료 갱신: 실거래(매매·전세)는 <b>매주 월요일 새벽</b>에 국토부 신고분까지 받습니다(거래 신고는 최대 30일 늦게 들어옴). 지금 자료 기준 ${X.ym(lastYm)}.<br>` +
     `· 세대수 80 이상, 생활권 동네 범위 안 단지만 포함합니다(시험판: 강서구만). 동 번호 = 1위 단지 최고가 기준 순위.`;
 }
 function rateColor(v) { const t = Math.max(0, Math.min(1, (v - 30) / 40)); return X.div(t * 2 - 1).replace(/^#/, "#") + "aa"; }
