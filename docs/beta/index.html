@@ -441,7 +441,7 @@
       <div class="seg" id="segMetric"><button data-v="max" class="on">월 최고가</button><button data-v="avg">월 평균가</button></div></div>
     </div>
     <div class="ctl c-area"><label>전용면적</label>
-      <div class="seg" id="segArea"><button data-v="59">20평대<small>55~66㎡</small></button><button data-v="74">30평대<small>70~80㎡</small></button><button data-v="84" class="on">30평대<small>80~90㎡</small></button><button data-v="big">40평대+<small>95㎡↑</small></button><button data-v="rep">대표 평형<small>단지별</small></button></div></div>
+      <div class="seg" id="segArea"><button data-v="59">20평대<small>55~66㎡</small></button><button data-v="74">30평대<small>70~80㎡</small></button><button data-v="84">30평대<small>80~90㎡</small></button><button data-v="big">40평대+<small>95㎡↑</small></button><button data-v="rep" class="on">대표 평형<small>단지별</small></button></div></div>
 
     <div class="ctl period" id="periodCtl">
       <div class="head">
@@ -506,12 +506,13 @@ const LIFEZONES = window.LIFEZONES || {};
 
 const COLORS = ["#2a6fdb", "#e8663a", "#1aaa72", "#8b5cf6", "#d4a017", "#e04f8c"];
 const AREA_NAME = { "59": "20평대 (전용 55~66㎡)", "74": "30평대 (전용 70~80㎡)", "84": "30평대 (전용 80~90㎡)", "big": "40평대 이상 (전용 95㎡↑)", "rep": "단지별 대표 평형" };
+const BANDS_MIXED = new Set(["59", "74", "84", "big"]);   // 범위 보기: 구간 안 여러 평형이 섞임
 const AREA_BANDS = { "59": [55, 66], "74": [70, 80], "84": [80, 90], "big": [95, 999] };
 const LOW_FLOOR = 3;        // 이 층 이하면 '저층'
 const MAX_PICK = 10;
 const CUSTOM_KEY = "lifezone-custom-v1";
 
-const state = { sido: null, gu: null, zone: 0, type: "sale", area: "84", metric: "max", from: 0, to: 0, presale: true, picked: [], hidden: new Set(), view: "zone", customPeriod: false };
+const state = { sido: null, gu: null, zone: 0, type: "sale", area: "rep", metric: "max", from: 0, to: 0, presale: true, picked: [], hidden: new Set(), view: "zone", customPeriod: false };
 const INDEX = window.DATA_INDEX || { regions: {}, months: [] };
 let DATA = null, PRESALE = [], CX = [];
 let ADDPICK_ALL = [], ADDPICK_DEFAULT = [];
@@ -885,7 +886,7 @@ function render() {
   const list = currentComplexes();
   const card = $("chartCard");
   const typeLabel = state.type === "sale" ? "실거래가" : "전세가";
-  const areaLabel = AREA_NAME[state.area];
+  const areaLabel = AREA_NAME[state.area] + (BANDS_MIXED.has(state.area) ? " · 평형 섞인 값" : "");
   const metricLabel = state.metric === "max" ? "그 달 최고" : "그 달 평균";
   const isTop = state.view === "top5" || state.view === "flag";
   const title = state.view === "top5" ? `${state.gu} 거래량 TOP5` : state.view === "flag" ? `${state.gu} 생활권 대장 비교` : z.kind === "pick" ? "직접 고른 단지" : z.name;
