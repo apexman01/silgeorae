@@ -267,6 +267,8 @@
   .simrow td:first-child{white-space:normal}
   .simrow td:nth-child(2),.simrow td:nth-child(4){text-align:left}
   .simrow input{width:18px;height:18px;accent-color:var(--ink);vertical-align:middle}
+  .newc{font-size:12px;color:#8a5a00;background:#fff7e6;border-radius:8px;padding:6px 9px;margin:4px 0 6px;line-height:1.5}
+  .newc i{font-style:normal;font-weight:700;color:#c25e00}
   .sumnote{font-size:11.5px;color:var(--mute);line-height:1.5;margin:6px 1px 0}
   .sum-view td b .rk{font-style:normal;font-size:11px;font-weight:700;color:#2a6fdb;margin-left:5px;vertical-align:1px;white-space:nowrap}
   .sum-view td b .rk.top{color:#fff;background:var(--accent);border-radius:999px;padding:0 6px}
@@ -604,6 +606,13 @@ $("shareBtn").onclick = shareLink;
 /* 하락기에도 잘 팔린 단지 (data/x/cycle.json, build_beta.js) — 생활권 보기 탭 카드 */
 let CYC = null;
 fetch("data/x/cycle.json", { cache: "no-cache" }).then(r => r.json()).then(j => { CYC = j; if (state.tab === "view" && typeof DATA !== "undefined" && DATA) renderSold(zonesFor(state.sido, state.gu)[state.zone]); }).catch(() => {});
+/* 강의자료 밖 새 대장 후보 알림 (단지 마스터 새후보): 시세가 대표 단지 중 가장 낮은 단지 이상인데 강의자료에 없는 단지. 신축·입주권이 새로 올라오는 걸 놓치지 않으려고 */
+function newCandNote(z, isTop) {
+  const L = !isTop && z && z.kind === "base" && window.NEWC && window.NEWC[state.gu + "|" + z.name];
+  if (!L || !L.length) return "";
+  const t = L.map(c => `${c.이름} ${c.면적}㎡ ${eok(c.가격)}${c.태그 && c.태그.length ? ` <i>${c.태그.join("·")}</i>` : ""}`).join(" · ");
+  return `<div class="newc">ⓘ 강의자료 밖 시세 상위: ${t}</div>`;
+}
 function renderSold(z) {   // 생활권 동네 범위 안 모든 아파트(대표 단지만이 아님)에서 고른 상위 5
   const el = $("soldCard"), Z = CYC && z && z.kind === "base" && CYC.생활권[z.id || state.gu + "|" + z.name];
   const P = Z && Z.생활권전체, A0 = state.area === "59" ? "59" : "84";
@@ -902,7 +911,7 @@ function render() {
   const sub = state.view === "top5" ? `${fmtYM(visMonths()[0])}~${fmtYM(visMonths().slice(-1)[0])} ${state.type === "sale" ? (state.presale && PRESALE.length ? "매매+분양권·입주권" : "매매") : "전세"} 거래 건수 기준 · 단지+전용면적별`
     : state.view === "flag" ? "각 생활권의 대장(대표 1번째) 단지만 모아 비교" : z.note;
   const capBtns = `<span class="cbtn" data-html2canvas-ignore>${isTop ? "" : `<button type="button" class="mini${CH_ALL ? " on" : ""}" id="chAll">${CH_ALL ? "선택 생활권만" : "전체 생활권 펼치기"}</button>`}</span>`;
-  let html = `<div class="ch"><h2>${title}</h2>${capBtns}</div>${sub ? `<div class="${isTop ? "hint" : "znote"}"${isTop ? ' style="margin:2px 0 4px"' : ""}>${sub}</div>` : ""}<div class="unit">${lockArea ? "단지별 해당 평형" : areaLabel} · ${metricLabel} ${typeLabel}(억)</div>`;
+  let html = `<div class="ch"><h2>${title}</h2>${capBtns}</div>${sub ? `<div class="${isTop ? "hint" : "znote"}"${isTop ? ' style="margin:2px 0 4px"' : ""}>${sub}</div>` : ""}${newCandNote(z, isTop)}<div class="unit">${lockArea ? "단지별 해당 평형" : areaLabel} · ${metricLabel} ${typeLabel}(억)</div>`;
   html += `<div class="legend">${series.map(s => `<button type="button" data-n="${s.name}" class="${state.hidden.has(s.name) ? "off" : ""}" aria-pressed="${!state.hidden.has(s.name)}"><i style="background:${s.color}"></i>${s.label}${preTag(s.rows || [], true)}${state.type === "sale" && !state.presale && !(s.rows || []).length && s.idxs && PRESALE.some(r => s.idxs.has(r[0])) ? ` <span class="tag pre">분양권·입주권만 있음</span>` : ""}</button>`).join("")}<span class="lhint">누르면 숨김/표시</span></div>`;
 
   /* 단지 추가 버튼: 생활권 보기(base) · 거래량 TOP5 · 생활권 대장 전부에서 노출 (직접 고르기는 자체 검색 피커가 있어 제외) */
@@ -1924,6 +1933,7 @@ async function patchZonesFromMaster() {
     const r = await fetch("data/master/complexes.json", { cache: "no-cache" });
     if (!r.ok) return;
     const j = await r.json();
+    window.NEWC = j.새후보 || {};
     const byZone = {};
     j.단지.forEach(x => (byZone[x.구 + "|" + x.생활권이름] = byZone[x.구 + "|" + x.생활권이름] || []).push(x));
     for (const [gu, zs] of Object.entries((LIFEZONES["서울특별시"] || {}))) {

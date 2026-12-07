@@ -80,6 +80,7 @@ function priceOf(rows) {   // 대표 평형 = 최근 12개월 거래(분양권·
 }
 const out = [], zoneJb = [], failKapt = [], failJbZone = [], swapReport = [];
 const ZPOOL = {};   // 생활권 id → 후보 전체
+const NEWC = {};   // 생활권 → 강의자료 밖 새 대장 후보
 const weakLinks = [];   // 보조 규칙으로 붙인 연결(확인용)
 for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
   if (!fs.existsSync(path.join(ROOT, `docs/data/${code}.js`))) continue;
@@ -252,6 +253,17 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
     const picked = cands.slice(0, z.complexes.length);
     if (process.env.DEBUG_ZONE && (gu + "|" + z.name).includes(process.env.DEBUG_ZONE)) { console.log(`[${gu} ${z.name}] 선정 ${z.complexes.length}곳`); cands.slice(0, z.complexes.length + 4).forEach((c, i) => console.log(`  ${i < z.complexes.length ? "●" : "○"}${c.hand ? "[강의]" : ""} ${(c.k ? c.k.name : c.matched[0].name)} ${c.p.면적}㎡ ${c.p.값} → 84환산 ${c.p.환산} (${c.p.건수}건)`)); }
     // 생활권 후보 전체(동네 범위 안, 80세대 이상, 최근 12개월 거래 있음) — '하락기에도 잘 팔린 단지'는 대표 단지가 아니라 이 전체에서 고름
+    {   // 강의자료에 없는데 시세(84㎡ 환산)가 선정된 단지 중 가장 낮은 것 이상인 단지 → '새 대장 후보' 알림용 (신축·입주권 단지가 새로 올라올 때를 놓치지 않으려고)
+      const floor = Math.min(...picked.map(c => c.p.환산));
+      const nw = cands.filter(c => !picked.includes(c) && !c.hand && c.p.건수 >= 3 && c.p.환산 >= floor).slice(0, 3).map(c => {
+        const nm = c.k ? c.k.name.replace(/\s*아파트\s*$/, "").replace(/\s+/g, " ").trim() : c.matched[0].name;
+        const yr = +String(c.준공 || "").slice(0, 4) || null, tags = [];
+        if (yr && yr >= +String(lastYm).slice(0, 4) - 3) tags.push("준공 3년 이내");
+        if (c.rows.some(r => r[6] === "입주권" && r[2] >= from12)) tags.push("입주권 거래");
+        return { 이름: nm, 면적: +c.p.면적, 가격: c.p.값, 거래: c.p.건수, 준공: c.준공 || null, 태그: tags };
+      });
+      if (nw.length) NEWC[gu + "|" + z.name] = nw;
+    }
     const poolItems = cands.map(c => ({ c, own: c.matched })).filter(o => o.own.length).map(({ c, own }) => {
       const tn = [...new Set(own.map(x => x.name))];
       const nm = c.k ? c.k.name.replace(/\s*아파트\s*$/, "").replace(/\s+/g, " ").trim() : tn.slice().sort((a, b) => b.length - a.length)[0];
@@ -345,7 +357,7 @@ const meta = (설명) => ({
   기준일: { 자료: lastYm, 갱신: INDEX.updated, 정비사업: JB.asof || "" }, 만든곳: "scripts/build_master.js",
 });
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(path.join(OUT, "complexes.json"), JSON.stringify({ ...meta("생활권 대표 단지 마스터. id = K-apt 단지코드(없으면 R-구코드-이름). 선정가·선정가면적 = 가격순 선정 때 쓴 시세(대표 평형 = 최근 12개월 거래가 가장 많은 전용면적 정수, 그 평형의 4층 이상 최근 3건 중간값, 분양권·입주권 포함). 대표평형도 같은 기준. 세대수출처로 어디서 온 값인지 표시."), 단지: out }));
+fs.writeFileSync(path.join(OUT, "complexes.json"), JSON.stringify({ ...meta("생활권 대표 단지 마스터. id = K-apt 단지코드(없으면 R-구코드-이름). 선정가·선정가면적 = 가격순 선정 때 쓴 시세(대표 평형 = 최근 12개월 거래가 가장 많은 전용면적 정수, 그 평형의 4층 이상 최근 3건 중간값, 분양권·입주권 포함). 대표평형도 같은 기준. 세대수출처로 어디서 온 값인지 표시."), 새후보: NEWC, 단지: out }));
 fs.writeFileSync(path.join(OUT, "zone_pool.json"), JSON.stringify({ ...meta("생활권별 후보 전체(동네 범위 = 강의자료 단지들이 있는 법정동, 80세대 이상, 최근 12개월 거래 있음). 대표 = 가격순 선정된 대표 단지. 동이 다른 생활권과 겹치는 생활권은 대표 단지만."), 생활권: ZPOOL }));
 fs.writeFileSync(path.join(OUT, "jb_zones.json"), JSON.stringify({ ...meta("정비구역 → 생활권 연결표 (사이트 정비사업 탭과 같은 규칙). 생활권이 null이면 연결 못 한 구역."), 구역: zoneJb }));
 fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify({ ...meta("매칭 실패 목록·강의자료 대비 바뀐 곳 (사람이 확인할 것)"), K_apt_못찾음: failKapt, 생활권_못붙인_정비구역: failJbZone, ID_겹침: dups, 생활권_단지_교체: swapReport, 보조규칙_연결: weakLinks }, null, 1));
