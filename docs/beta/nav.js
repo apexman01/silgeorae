@@ -3,6 +3,7 @@
   const items = [
     ["home.html", "서울 지도", '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>'],
     ["./", "생활권", '<path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/>'],
+    ["dong.html", "동별 순위", '<path d="M5 20V10M12 20V4M19 20v-7"/><path d="M3 20h18"/>'],
     ["group.html", "시세 그룹", '<rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
     ["cycle.html", "상승·하락", '<path d="M3 17 9 9l4 5 8-10"/><path d="M15 4h6v6"/>'],
     ["mine.html", "내 집", '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>'],
