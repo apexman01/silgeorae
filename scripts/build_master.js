@@ -216,7 +216,7 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
       if (!inHand && (!세대수 || 세대수 < MIN_HH)) return;   // 너무 작은 단지는 최고가라도 후보에서 뺌(강의자료에 이미 있던 건 예외)
       const rows = []; matched.forEach(x => (rowsByIdx.get(x.i) || []).forEach(r => rows.push(r)));
       const p = priceOf(rows); if (!p) return;   // 최근 12개월 거래 없으면 순위 후보에서 뺌(선정 못 됨)
-      cands.push({ k, ks, matched, rows, p, 세대수, 준공: (KBASIC[k.code] || {}).use || null });
+      cands.push({ hand: inHand, k, ks, matched, rows, p, 세대수, 준공: (KBASIC[k.code] || {}).use || null });
     });
     // K-apt로 못 묶은 나머지 실거래 단지(주로 입주권·신축): 이름 유사도로 자기들끼리 묶어서 후보에 추가
     // (K-apt 세대수로 크기를 확인할 수 없으니, 정비구역으로 이미 등록됐거나 강의자료에 있던 것만 후보로 — 작은 단지가 낀 거래 1건으로 '최고가'가 되는 것 방지)
@@ -233,7 +233,7 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
       if (!inHand && !jbHitFor(names, dongs).length) return;
       const rows = []; grp.forEach(y => (rowsByIdx.get(y.i) || []).forEach(r => rows.push(r)));
       const p = priceOf(rows); if (!p) return;
-      cands.push({ k: null, okey, matched: grp, rows, p, 세대수: null, 준공: grp.map(y => y.built).filter(Boolean).sort()[0] || null });
+      cands.push({ hand: inHand, k: null, okey, matched: grp, rows, p, 세대수: null, 준공: grp.map(y => y.built).filter(Boolean).sort()[0] || null });
     });
 
     if (process.env.DEBUG_HAND) {   // 확인용: 강의자료 단지가 후보에 없을 때 이유 (DEBUG_HAND=1 node scripts/build_master.js)
@@ -247,10 +247,10 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
         console.log(`  ✗ ${gu} ${z.name}: ${base} → ${tr.length ? info.join(" ; ") : "동네 범위 안에서 같은 이름의 실거래 단지를 못 찾음"}`);
       });
     }
-    // 3) 84㎡ 환산가 높은 순으로 N곳(평형이 달라도 공정하게 비교)(N = 강의자료에 지금 적힌 단지 수) 선정
-    cands.sort((a, b) => b.p.환산 - a.p.환산 || ((b.세대수 || 0) - (a.세대수 || 0)));
+    // 3) 강의자료에 적힌 단지를 먼저, 남는 자리는 84㎡ 환산가 높은 순으로 (N = 강의자료 단지 수, 평형이 달라도 공정하게 비교)(N = 강의자료에 지금 적힌 단지 수) 선정
+    cands.sort((a, b) => (b.hand ? 1 : 0) - (a.hand ? 1 : 0) || b.p.환산 - a.p.환산 || ((b.세대수 || 0) - (a.세대수 || 0)));
     const picked = cands.slice(0, z.complexes.length);
-    if (process.env.DEBUG_ZONE && (gu + "|" + z.name).includes(process.env.DEBUG_ZONE)) { console.log(`[${gu} ${z.name}] 선정 ${z.complexes.length}곳`); cands.slice(0, z.complexes.length + 4).forEach((c, i) => console.log(`  ${i < z.complexes.length ? "●" : "○"} ${(c.k ? c.k.name : c.matched[0].name)} ${c.p.면적}㎡ ${c.p.값} → 84환산 ${c.p.환산} (${c.p.건수}건)`)); }
+    if (process.env.DEBUG_ZONE && (gu + "|" + z.name).includes(process.env.DEBUG_ZONE)) { console.log(`[${gu} ${z.name}] 선정 ${z.complexes.length}곳`); cands.slice(0, z.complexes.length + 4).forEach((c, i) => console.log(`  ${i < z.complexes.length ? "●" : "○"}${c.hand ? "[강의]" : ""} ${(c.k ? c.k.name : c.matched[0].name)} ${c.p.면적}㎡ ${c.p.값} → 84환산 ${c.p.환산} (${c.p.건수}건)`)); }
     // 생활권 후보 전체(동네 범위 안, 80세대 이상, 최근 12개월 거래 있음) — '하락기에도 잘 팔린 단지'는 대표 단지가 아니라 이 전체에서 고름
     const poolItems = cands.map(c => ({ c, own: c.matched })).filter(o => o.own.length).map(({ c, own }) => {
       const tn = [...new Set(own.map(x => x.name))];
