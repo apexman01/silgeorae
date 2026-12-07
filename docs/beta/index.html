@@ -816,15 +816,18 @@ function complexesOf(z, names) {
     return { name: n, label: (z.short && z.short[n]) || n.split("|")[0].split("@")[0], cx: cxs.length ? { ...cxs[0], built } : null, idxs: new Set(cxs.map(x => x.i)) };
   });
 }
-/* 대표 평형: 생활권 설정의 rep 값 → 없으면 그 단지에서 매매(분양권 포함) 거래가 가장 많은 전용면적(정수) */
+/* 대표 평형: 생활권 설정의 rep 값 → 없으면 그 단지에서 최근 12개월 매매(분양권 포함) 거래가 가장 많은 전용면적(정수) */
+let REP_FROM_OFF = false;
+const REP_FROM = allMonths[Math.max(0, allMonths.length - 12)];
 const REP_CACHE = {};
 function repArea(c, z) {
   if (z && z.rep && z.rep[c.name]) return +z.rep[c.name];
   const key = state.gu + "|" + c.name;
   if (REP_CACHE[key] !== undefined) return REP_CACHE[key];
   const cnt = {};
-  const add = rows => rows.forEach(r => { if (c.idxs.has(r[0])) { const a = Math.floor(r[1]); cnt[a] = (cnt[a] || 0) + 1; } });
+  const add = rows => rows.forEach(r => { if (c.idxs.has(r[0]) && (REP_FROM_OFF || r[2] >= REP_FROM)) { const a = Math.floor(r[1]); cnt[a] = (cnt[a] || 0) + 1; } });
   add(DATA.sale); add(PRESALE);
+  if (!Object.keys(cnt).length) { REP_FROM_OFF = true; add(DATA.sale); add(PRESALE); REP_FROM_OFF = false; }   // 최근 12개월 거래가 없으면 전체 기간으로 대신
   if (!Object.keys(cnt).length) add(DATA.jeonse);
   const best = Object.entries(cnt).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - 84) - Math.abs(b[0] - 84))[0];
   return (REP_CACHE[key] = best ? +best[0] : null);
@@ -945,7 +948,7 @@ function render() {
       state.type === "sale" && state.presale && PRESALE.length ? "□ 빈 네모 = 입주권(조합원 거래, 착공 전후 초기 입주권은 앞으로 낼 분담금 별도)" : "",
       `회색 글씨 = 직전 달보다 2% 넘게 떨어졌지만 거래 1건이거나 저층(${LOW_FLOOR}층 이하)이라 하락 신호가 약한 달`,
       "거래 없는 달은 건너뜀",
-      isTop ? "TOP5 = 기간 안 거래 건수가 많은 단지+전용면적(소수점 버림) 순" : state.area === "rep" ? "대표 평형 = 단지마다 거래가 가장 많은 전용면적(단지명 옆 표시)" : "",
+      isTop ? "TOP5 = 기간 안 거래 건수가 많은 단지+전용면적(소수점 버림) 순" : state.area === "rep" ? "대표 평형 = 단지마다 최근 12개월 거래가 가장 많은 전용면적(소수점 버림, 단지명 옆 표시)" : "",
       state.type === "sale" ? "" : "전세 = 신규 계약만(갱신 제외, 표에는 포함)"
     ], `국토부 실거래가 ${ym} · ${state.type === "sale" ? "해제·직거래 제외" : "전세 신규 계약"}${isTop || state.area === "rep" ? "" : ` · ${AREA_BANDS[state.area][1] === 999 ? AREA_BANDS[state.area][0] + "㎡ 이상" : AREA_BANDS[state.area][0] + "~" + AREA_BANDS[state.area][1] + "㎡ 미만"}`}`); }
   if (CH_ALL && !isTop) html += allZoneCharts(z, months, card);
@@ -1604,7 +1607,7 @@ function zoneRepArea(gu, z) {   // 생활권 대표 평형: 대표 단지 전체
   const P = prep(gu); if (!P || !z) return null;
   const all = new Set(); z.complexes.forEach(n => matchIdxs(P.cx, n).forEach(i => all.add(i)));
   const cnt = {};
-  P.d.sale.concat(P.pre).forEach(r => { if (all.has(r[0])) { const a = Math.floor(r[1]); cnt[a] = (cnt[a] || 0) + 1; } });
+  P.d.sale.concat(P.pre).forEach(r => { if (all.has(r[0]) && r[2] >= REP_FROM) { const a = Math.floor(r[1]); cnt[a] = (cnt[a] || 0) + 1; } });
   const b = Object.entries(cnt).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - 84) - Math.abs(b[0] - 84))[0];
   return b ? +b[0] : null;
 }
@@ -1674,7 +1677,7 @@ function renderCompare() {
     html += vals.length ? chartSvg(shown, vals, months, card, "생활권 비교", { notes: false })
       : `<div class="empty">이 조건에 맞는 거래가 없어요. 면적이나 기간을 바꿔보세요.</div>`;
     if (state.area === "rep") {
-      html += `<div class="replist">대표 평형 = 생활권 대표 단지 전체에서 거래가 가장 많은 전용면적 (생활권마다 하나)<br>${series.map(s => `<span class="dot" style="background:${s.color}"></span>${s.label.replace(/ (\d+㎡)$/, " <b>$1</b>")}: ${s.cs.filter(c => c.rows.length).map(c => c.base).join(" · ") || "이 평형 거래 없음"}`).join("<br>")}</div>`;
+      html += `<div class="replist">대표 평형 = 생활권 대표 단지 전체에서 최근 12개월 거래가 가장 많은 전용면적 (생활권마다 하나)<br>${series.map(s => `<span class="dot" style="background:${s.color}"></span>${s.label.replace(/ (\d+㎡)$/, " <b>$1</b>")}: ${s.cs.filter(c => c.rows.length).map(c => c.base).join(" · ") || "이 평형 거래 없음"}`).join("<br>")}</div>`;
     }
     html += chartFoot(vals.length ? html.slice(html.lastIndexOf("<svg")) : "", [
       state.metric === "max" ? "상단 = 그 달 대표 단지들 거래 중 가장 높은 값" : "평균 = 그 달 거래가 있는 대표 단지들 최고가의 평균",

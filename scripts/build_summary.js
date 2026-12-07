@@ -133,6 +133,15 @@ function buildGu(gu, code) {
         const bestAll = rs.reduce((a, b) => (b[4] > a[4] ? b : a));
         item[key + "㎡"] = { 최근: tradeOut(latest), "12개월최고": tradeOut(best12), 전체기간최고: tradeOut(bestAll), "12개월거래건수": r12.length };
       }
+      {   // 대표 평형 = 최근 12개월 거래(분양권·입주권 포함)가 가장 많은 전용면적(소수점 버림). 같으면 84에 가까운 쪽
+        const cc = {}; rows.filter(r => r[2] >= from12 && r[1] >= 40).forEach(r => { const a = Math.floor(r[1]); cc[a] = (cc[a] || 0) + 1; });
+        const bt = Object.entries(cc).sort((x, y) => y[1] - x[1] || Math.abs(x[0] - 84) - Math.abs(y[0] - 84))[0];
+        if (bt) {
+          const rs = rows.filter(r => Math.floor(r[1]) === +bt[0]), r12 = rs.filter(r => r[2] >= from12);
+          const latest = rs.reduce((x, y) => (y[2] * 100 + y[3] > x[2] * 100 + x[3] ? y : x)), best12 = r12.reduce((x, y) => (y[4] > x[4] ? y : x));
+          item["대표평형"] = { 전용: +bt[0], 기준: "최근 12개월 거래가 가장 많은 전용면적(소수점 버림)", "12개월거래건수": r12.length, 최근: tradeOut(latest), "12개월최고": tradeOut(best12) };
+        } else item["대표평형"] = null;
+      }
       // 대표평형: 59·84㎡ 거래가 없거나 다른 평형이 주력인 단지용 (매매·분양권 포함 거래가 가장 많은 전용면적, 정수)
       const cnt = {}; rows.forEach(r => { const a = Math.floor(r[1]); cnt[a] = (cnt[a] || 0) + 1; });
       const top = Object.entries(cnt).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - 84) - Math.abs(b[0] - 84))[0];
