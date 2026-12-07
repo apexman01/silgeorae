@@ -66,8 +66,13 @@ const months = INDEX.months, lastYm = months[months.length - 1], from12 = months
 function priceOf(rows) {   // 대표 평형 = 최근 12개월 거래(분양권·입주권 포함)가 가장 많은 전용면적(정수, 소수점 버림). 같으면 84에 가까운 쪽
   const r12 = rows.filter(r => r[2] >= from12 && r[1] >= 40);   // 전용 40㎡ 미만(소형·오피스텔형)은 대표 평형에서 제외
   const cc = {}; r12.forEach(r => { const a = Math.floor(r[1]); cc[a] = (cc[a] || 0) + 1; });
-  const best = Object.entries(cc).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - 84) - Math.abs(b[0] - 84))[0];
+  const sorter = (a, b) => b[1] - a[1] || Math.abs(a[0] - 84) - Math.abs(b[0] - 84);
+  let best = Object.entries(cc).sort(sorter)[0];
   if (!best) return null;
+  if (best[1] < 3) {   // 안전장치: 최다 평형도 거래가 3건 미만이면, 84㎡대(70~95) → 59㎡대(50~70) 쪽에서 가장 많은 평형으로 대신
+    const alt = [[70, 95], [50, 70]].map(([lo, hi]) => Object.entries(cc).filter(([a]) => +a >= lo && +a < hi).sort(sorter)[0]).find(Boolean);
+    if (alt) best = alt;
+  }
   const rs = r12.filter(r => Math.floor(r[1]) === +best[0]).sort((a, b) => (a[2] * 100 + a[3]) - (b[2] * 100 + b[3]));
   const up = rs.filter(r => r[5] >= 4), use = (up.length ? up : rs).slice(-3);
   const v = median(use.map(r => r[4]));
