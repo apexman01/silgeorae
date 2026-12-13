@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>동별 순위 시험판</title>
-<link rel="stylesheet" href="x.css">
+<meta name="description" content="서울 법정동별 아파트 최고가·전세가율 순위를 평형대별로 봅니다.">
+<meta name="theme-color" content="#2a6fdb">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="아파트 데이터">
+<meta property="og:title" content="동별 순위 · 아파트 데이터">
+<meta property="og:description" content="서울 법정동별 아파트 최고가·전세가율 순위를 평형대별로 봅니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a6fdb'/%3E%3Cpath d='M7 25V15l9-8 9 8v10h-6v-7h-6v7z' fill='%23fff'/%3E%3C/svg%3E">
+<title>동별 순위 · 아파트 데이터</title>
+<link rel="stylesheet" href="x.css?v=20261213">
 <style>
   .ctl{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 6px;margin:0 -16px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--line)}
   .ctl .r1{display:grid;grid-template-columns:96px 1fr;gap:8px;margin-bottom:6px}
@@ -39,7 +46,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>동별 순위 <span class="tag pre">시험판</span></h1><span class="meta" id="meta"></span></div>
+  <div class="top"><h1>동별 순위 </h1><span class="meta" id="meta"></span></div>
   <p class="lead">법정동마다 아파트를 최고가 순으로 줄 세웁니다. 같은 색 띠 = 같은 생활권.</p>
 
   <div class="ctl">
@@ -65,8 +72,8 @@
   var _v = Date.now();
   document.write('<script src="../data/index.js?v=' + _v + '"><\/script>');
 </script>
-<script src="x.js"></script>
-<script src="nav.js?v=20261207"></script>
+<script src="x.js?v=20261213"></script>
+<script src="nav.js?v=20261213"></script>
 <script>
 const $ = id => document.getElementById(id);
 const S = { gu: "강서구", area: "30", n: 5, sort: "rank", open: {} };

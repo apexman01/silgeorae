@@ -1,4 +1,4 @@
-// 시험판 공통 아래 메뉴 — 각 화면에 <script src="nav.js"></script> 한 줄로 붙임
+// 공통 아래 메뉴 — 각 화면에 <script src="nav.js"></script> 한 줄로 붙임
 (function () {
   const items = [
     ["home.html", "서울 지도", '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>'],
@@ -32,7 +32,7 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
   const off = document.createElement("p");
   off.className = "xoff";
   off.style.cssText = "max-width:720px;margin:18px auto 0;padding:10px 16px 4px;border-top:1px solid #e6e8eb;font-size:12px;line-height:1.6;color:#9aa0a8;font-family:inherit";
-  off.innerHTML = '참고용 정보이며 투자 권유가 아닙니다. 최종 판단은 직접 확인하세요. · <a href="../" style="color:#2a6fdb;font-weight:600;text-decoration:none">정식 사이트 →</a>';
+  off.innerHTML = '참고용 정보이며 투자 권유가 아닙니다. 최종 판단은 직접 확인하세요.';
   const add = () => {
     (document.querySelector(".wrap") || document.body).appendChild(off);
     document.body.appendChild(nav); document.body.classList.add("has-bnav");

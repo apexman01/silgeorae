@@ -3,10 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>비상한 아파트 생활권 시험판</title>
+<meta name="description" content="서울 생활권별 대표 단지의 시세 그래프와 요약, 하락기에도 잘 팔린 단지를 비교합니다.">
+<meta name="theme-color" content="#2a6fdb">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="아파트 데이터">
+<meta property="og:title" content="생활권 · 아파트 데이터">
+<meta property="og:description" content="서울 생활권별 대표 단지의 시세 그래프와 요약, 하락기에도 잘 팔린 단지를 비교합니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a6fdb'/%3E%3Cpath d='M7 25V15l9-8 9 8v10h-6v-7h-6v7z' fill='%23fff'/%3E%3C/svg%3E">
+<title>생활권 · 아파트 데이터</title>
 <style>
   :root{
-    --ink:#1d1f23; --sub:#5b616b; --mute:#9aa0a8; --line:#e6e8eb; --bg:#f6f7f9; --card:#fff;
+    --ink:#1d1f23; --sub:#5b616b; --mute:#747b85; --line:#e6e8eb; --bg:#f6f7f9; --card:#fff;
     --accent:#2a6fdb;
   }
   *{box-sizing:border-box}
@@ -120,9 +127,9 @@
   .ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .ch h3{margin:0;font-size:17px}
   .cbtn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .mini{font:inherit;font-size:12.5px;border:1px solid #cfd4db;background:#fff;color:var(--ink);border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+  .mini{font:inherit;font-size:12.5px;border:1px solid #cfd4db;background:#fff;color:var(--ink);border-radius:999px;padding:7px 11px;min-height:32px;cursor:pointer;white-space:nowrap}
   .capline{text-align:right;margin-top:10px}
-  .capt{font:inherit;font-size:10.5px;color:var(--ink);background:none;border:0;padding:4px 2px;cursor:pointer}
+  .capt{font:inherit;font-size:11.5px;color:var(--ink);background:none;border:0;padding:8px 4px;min-height:32px;cursor:pointer}
   .capt:hover{text-decoration:underline}
   .capt.busy{animation:capspin 1s linear infinite}
   .capb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;background:none;color:#9aa0a8;cursor:pointer;padding:0;flex:none;border-radius:6px}
@@ -389,7 +396,7 @@
 <body data-tab="view">
 <div class="wrap">
   <header>
-    <h1>비상한 아파트 생활권 <span class="tag pre">시험판</span></h1>
+    <h1>생활권 </h1>
     <a href="home.html" style="display:inline-block;margin:6px 0 2px;font-size:13.5px;font-weight:600;color:#2a6fdb;text-decoration:none;border:1px solid #cfdcf3;background:#f2f6fd;border-radius:999px;padding:5px 12px">새 기능: 서울 지도 · 시세 그룹 · 상승·하락 · 내 집 진단 →</a>
     <p id="dataInfo"></p>
   </header>
@@ -489,7 +496,7 @@
     <div class="scroll"><table id="recent"></table></div>
   </div>
 
-  <div class="sign">시험판 · 새 기능을 먼저 만들어 보는 곳 · <a href="../v1/">v1 고정판</a> · 만든이 비상</div>
+  <div class="sign">아파트 데이터 · 만든이 비상</div>
 </div>
 <div class="one" id="oneDlg" hidden role="dialog" aria-label="한 장 이미지 미리보기">
   <div class="onebar"><b>한 장 이미지 미리보기</b><button type="button" class="mini" id="oneClose">닫기</button></div>
@@ -1104,7 +1111,7 @@ function oneBuild() {
   const area = isTop ? "단지별 거래 많은 평형" : AREA_NAME[state.area];
   const typ = state.type === "sale" ? (state.presale && PRESALE.length ? "매매+분양권·입주권" : "매매") : "전세";
   const sh = $("oneSheet");
-  let h = `<div class="sh-h"><div class="sh-k">비상한 아파트 생활권 · 임장 기록</div><div class="sh-t">${title}</div>
+  let h = `<div class="sh-h"><div class="sh-k">아파트 데이터 · 생활권 임장 기록</div><div class="sh-t">${title}</div>
     <div class="sh-s"><b>${state.gu}</b>${G && G.region ? ` · ${G.region}` : ""} · 기준 <b>${String(last).slice(0, 4)}년 ${+String(last).slice(4)}월</b></div>
     <div class="sh-c">${area} · ${typ} · ${state.metric === "max" ? "월 최고가" : "월 평균가"} · ${ym}</div></div>`;
   const sec = (label, inner, cls) => `<div class="sh-sec${cls ? " " + cls : ""}"><div class="sh-l">${label}</div>${inner}</div>`;
@@ -1968,6 +1975,6 @@ setRange(Math.max(0, N - 12), N - 1);
 patchZonesFromMaster().finally(() => { initSido(); showPeriod(); });
 let _rw = 0; window.addEventListener("resize", () => { const w = $("chartCard").clientWidth; if (Math.abs(w - _rw) > 40) { _rw = w; render(); } });
 </script>
-<script src="nav.js?v=20261207"></script>
+<script src="nav.js?v=20261213"></script>
 </body>
 </html>

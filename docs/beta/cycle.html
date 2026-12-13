@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>상승·하락 시험판</title>
-<link rel="stylesheet" href="x.css">
+<meta name="description" content="2021~22 전고점에서 얼마나 떨어졌다 회복했는지 구·단지별 사이클을 봅니다.">
+<meta name="theme-color" content="#2a6fdb">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="아파트 데이터">
+<meta property="og:title" content="상승·하락 · 아파트 데이터">
+<meta property="og:description" content="2021~22 전고점에서 얼마나 떨어졌다 회복했는지 구·단지별 사이클을 봅니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a6fdb'/%3E%3Cpath d='M7 25V15l9-8 9 8v10h-6v-7h-6v7z' fill='%23fff'/%3E%3C/svg%3E">
+<title>상승·하락 · 아파트 데이터</title>
+<link rel="stylesheet" href="x.css?v=20261213">
 <style>
   .phase{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
   .phase div{border-radius:12px;padding:9px 8px;background:var(--card);border:1px solid var(--line)}
@@ -57,7 +64,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>상승·하락 <span class="tag pre">시험판</span></h1><span class="meta" id="meta"></span></div>
+  <div class="top"><h1>상승·하락 </h1><span class="meta" id="meta"></span></div>
   <p class="lead">2021~22년 전고점에서 얼마나 떨어졌다가 지금 어디까지 왔는지 봅니다. 전고점을 넘었으면 상승기, 전저점 근처면 아직 바닥권입니다.</p>
 
   <div class="phase rise" id="phase"></div>
@@ -87,8 +94,8 @@
   </div>
   <p class="foot" id="foot"></p>
 </div>
-<script src="x.js"></script>
-<script src="nav.js?v=20261207"></script>
+<script src="x.js?v=20261213"></script>
+<script src="nav.js?v=20261213"></script>
 <script>
 const $ = id => document.getElementById(id);
 const q = X.qs();

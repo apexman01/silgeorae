@@ -1,6 +1,6 @@
 /* 시험판 새 화면 공통 스타일 (home·cycle·mine·group) */
 :root{
-  --ink:#1d1f23; --sub:#5b616b; --mute:#9aa0a8; --line:#e6e8eb; --bg:#f6f7f9; --card:#fff;
+  --ink:#1d1f23; --sub:#5b616b; --mute:#747b85; --line:#e6e8eb; --bg:#f6f7f9; --card:#fff;
   --accent:#2a6fdb; --accent-soft:#e3ecfb; --up:#d9443a; --up-soft:#fdeceb; --down:#2a6fdb; --down-soft:#e7effc;
   --warm:#c2551f; --violet:#7a4fd6; --violet-soft:#efe9fb; --good:#1f9d6b;
 }

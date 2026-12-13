@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>내 집 진단 시험판</title>
-<link rel="stylesheet" href="x.css">
+<meta name="description" content="내 자본으로 갈 수 있는 곳을 진단하고, 가고 싶은 집과 비교합니다.">
+<meta name="theme-color" content="#2a6fdb">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="아파트 데이터">
+<meta property="og:title" content="내 집 진단 · 아파트 데이터">
+<meta property="og:description" content="내 자본으로 갈 수 있는 곳을 진단하고, 가고 싶은 집과 비교합니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a6fdb'/%3E%3Cpath d='M7 25V15l9-8 9 8v10h-6v-7h-6v7z' fill='%23fff'/%3E%3C/svg%3E">
+<title>내 집 진단 · 아파트 데이터</title>
+<link rel="stylesheet" href="x.css?v=20261213">
 <style>
   .search{position:relative;margin-top:12px}
   .search input{width:100%;font-size:16px;padding:11px 12px;border:1px solid #d5d9de;border-radius:12px;background:#fff}
@@ -80,16 +87,16 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>내 집 진단 <span class="tag pre">시험판</span></h1><span class="meta" id="meta"></span></div>
+  <div class="top"><h1>내 집 진단 </h1><span class="meta" id="meta"></span></div>
   <p class="lead">내 단지가 지금 어디쯤인지, 사이클·입지 서열·갈아탈 곳을 한 번에 봅니다. 고른 단지는 이 기기에 기억됩니다.</p>
   <div id="pickBox"></div>
   <div id="out"></div>
   <div id="capCard"></div>
   <p class="foot" id="foot"></p>
 </div>
-<script src="x.js"></script>
+<script src="x.js?v=20261213"></script>
 <script src="cap.js"></script>
-<script src="nav.js?v=20261207"></script>
+<script src="nav.js?v=20261213"></script>
 <script>
 const $ = id => document.getElementById(id);
 const KEY = "silgeorae_mine_v1", TKEY = "silgeorae_target_v1";   // 내 집 · 가고 싶은 집 (이 기기에만 저장)
