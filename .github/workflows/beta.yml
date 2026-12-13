@@ -64,6 +64,10 @@ jobs:
       - name: 단지별 월별 가격 흐름 (임장기록 등 다른 프로젝트가 읽는 파일)
         run: node scripts/build_history.js
 
+      - name: 단지 마스터 점검 (결과만 기록, 실패해도 갱신은 계속)
+        continue-on-error: true
+        run: node scripts/check_master.js
+
       - name: 바뀐 자료 저장 (시험판 자료만)
         run: |
           git config user.name "github-actions[bot]"

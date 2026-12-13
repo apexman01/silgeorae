@@ -99,7 +99,7 @@
   <p class="foot" id="foot"></p>
 </div>
 <script src="x.js?v=20261213c"></script>
-<script src="cap.js"></script>
+<script src="cap.js?v=20261213"></script>
 <script src="nav.js?v=20261213b"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -258,8 +258,10 @@ function capForm() {
   const D = RULES.DSR;
   $("capCard").innerHTML = `<div class="card" id="capC"><h2>갈 수 있는 곳 <small>내 자본으로 살 수 있는 가격 → 생활권</small></h2>
     <div class="cin">${CFIELDS.map(([k, t, u, w, h]) => `<label class="${w}">${t}<div class="u"><input id="ci_${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="${k === "금리" ? "기본 " + +(D.기본금리_가정 * 100).toFixed(2) : ""}" value="${CIN[k] != null ? X.esc(CIN[k]) : ""}"><span>${u}</span></div>${h ? `<small style="font-weight:400;color:var(--mute)">${h}</small>` : ""}</label>`).join("")}</div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="ci_fst" ${CIN.첫 ? "checked" : ""} style="width:20px;height:20px"> 생애최초 주택 구입 <small style="color:var(--mute)">LTV ${Math.round(RULES.LTV.생애최초 * 100)}% (6개월 안 전입)</small></label>
     <div id="capOut"></div>
     <p class="capnote">규칙 기준일 <b>${X.esc(RULES.기준일)}</b> · 참고용 · <b>최종 확인은 은행·세무사</b> · 입력값은 이 기기에만 저장</p></div>`;
+  $("ci_fst").onchange = e => { if (e.target.checked) CIN.첫 = "1"; else delete CIN.첫; X.store.set(CKEY, CIN); capRender(); };
   CFIELDS.forEach(([k]) => { $("ci_" + k).oninput = e => { const v = e.target.value.replace(/[^\d.]/g, ""); if (v) CIN[k] = v; else delete CIN[k]; X.store.set(CKEY, CIN); capRender(); }; });
 }
 const num = v => v == null || v === "" || isNaN(+v) ? null : +v;
@@ -269,10 +271,10 @@ function capRender() {
   const 자본 = num(CIN.자본), 소득 = num(CIN.소득);
   if (!자본 || !소득) { o.innerHTML = `<div class="empty" style="margin-top:12px;padding:16px">가용 자본과 부부 연소득을 넣으면<br>살 수 있는 최대 가격과 그 가격대 생활권을 보여 줍니다.</div>`; return; }
   const D = RULES.DSR, rate = num(CIN.금리) != null ? num(CIN.금리) / 100 : D.기본금리_가정;
-  const r = CAP.calc(RULES, { 자본, 연소득: 소득 / 1e4, 기타연상환: (num(CIN.기타) || 0) / 1e4, 월상환: num(CIN.월) != null ? num(CIN.월) / 1e4 : null, 금리: rate });
+  const r = CAP.calc(RULES, { 자본, 연소득: 소득 / 1e4, 기타연상환: (num(CIN.기타) || 0) / 1e4, 월상환: num(CIN.월) != null ? num(CIN.월) / 1e4 : null, 금리: rate, 생애최초: !!CIN.첫 });
   const b = r.최대;
   if (!b) { o.innerHTML = `<div class="empty" style="margin-top:12px">이 조건으로는 0.1억 이상 집을 살 현금이 부족합니다.</div>`; return; }
-  const ltvP = Math.round(CAP.make(RULES).ltv * 100), tier = (RULES.주담대캡_수도권규제.구간.find(t => t.상한가 == null || b.가격 <= t.상한가 + 1e-9) || {});
+  const ltvP = Math.round(r.ltv * 100), tier = (RULES.주담대캡_수도권규제.구간.find(t => t.상한가 == null || b.가격 <= t.상한가 + 1e-9) || {});
   const LBL = { LTV: `LTV ${ltvP}%`, 캡: `주담대 한도 ${tier.한도}억(${tier.상한가 == null ? "그 위 전부" : tier.상한가 + "억 이하"})`, DSR: `DSR ${D.은행 * 100}%(금리 ${+(rate * 100).toFixed(2)}%+스트레스 ${D.스트레스금리_수도권 * 100}%)`, 월상환: "감당 월 상환액" };
   const why = b.제약.split("·").map(k => LBL[k]).join(" = ");
   const diff = b.가격 - r.강의;

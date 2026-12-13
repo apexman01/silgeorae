@@ -28,6 +28,7 @@ const CAP = (() => {
   // inp: {자본(억), 연소득(억), 기타연상환(억), 월상환(억, 없으면 null), 금리(소수), 전용85초과(bool)}
   function calc(R, inp, opt = {}) {
     const M = make(R), D = R.DSR;
+    if (inp.생애최초 && R.LTV.생애최초 != null && M.regulated) M.ltv = R.LTV.생애최초;   // 규제지역 생애최초 구입: LTV 70%(주담대 한도는 그대로)
     const rate = inp.금리 != null ? inp.금리 : D.기본금리_가정;
     const dsrLimit = inp.연소득 != null ? Math.max(0, (inp.연소득 * D.은행 - (inp.기타연상환 || 0)) / 12 * annuity(rate + D.스트레스금리_수도권, D.만기년)) : Infinity;
     const monLimit = inp.월상환 != null ? inp.월상환 * annuity(rate, D.만기년) : Infinity;
@@ -48,7 +49,7 @@ const CAP = (() => {
       if (a.필요현금 <= inp.자본 + 1e-9) best = a;
       else if (!firstBlock && best) firstBlock = a;
     }
-    const out = { 금리: rate, DSR한도: dsrLimit, 월상환한도: monLimit, 최대: best, 강의: inp.자본 / (1 - M.ltv), at };
+    const out = { ltv: M.ltv, 금리: rate, DSR한도: dsrLimit, 월상환한도: monLimit, 최대: best, 강의: inp.자본 / (1 - M.ltv), at };
     // 절벽: 캡 구간 경계 b 바로 위가 막혀서 b에 머무는 경우 — 경계 아래 한도가 계속된다면 어디까지 갔을지
     if (best && M.regulated && !opt.capOverride) {
       for (let j = 0; j < M.tiers.length - 1; j++) {
