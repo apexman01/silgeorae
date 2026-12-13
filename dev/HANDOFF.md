@@ -278,3 +278,4 @@ hh.yml: 매일 05:41 K-apt 세대수 이어 받기 / stats.yml: 구별 현황 �
 - 이제 사이트는 하나: **아파트 데이터**. docs/index.html은 beta/home.html로 보내는 입구. 실제 화면은 docs/beta/ 에 둠(임장기록이 /beta/data/history 주소를 읽으므로 폴더 이동 금지).
 - 예전 정식 index는 git 태그 `old-official-2026-12-13`(필요하면 `git show old-official-2026-12-13:docs/index.html`). v1 폴더는 그대로.
 - 캐시 버전: nav.js·x.js·x.css 주소 뒤 `?v=20261213` — 이 파일들을 고치면 숫자를 새 날짜로 같이 바꿀 것.
+- 브랜드: 사용자 제작 로고(검정 배경, 흰 '아파트' + 형광 연두 '데이터' #d3f60b) → docs/beta/img/ (logo-512.png 시작 화면, logo-og.jpg 공유 미리보기, icon-64/180/192.png 파비콘). 시작 화면 배경 #0f1013 + mix-blend-mode:lighten 으로 로고 배경 이음새 제거. 원본 이미지는 사용자가 보유.

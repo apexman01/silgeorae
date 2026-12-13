@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="서울 25개 구의 아파트 시세·상승/하락 흐름을 지도로 한눈에 봅니다.">
-<meta name="theme-color" content="#2a6fdb">
+<meta name="theme-color" content="#0f1013">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://apexman01.github.io/silgeorae/beta/img/logo-og.jpg">
+<meta name="twitter:card" content="summary">
 <meta property="og:site_name" content="아파트 데이터">
 <meta property="og:title" content="서울 아파트 지도 · 아파트 데이터">
 <meta property="og:description" content="서울 25개 구의 아파트 시세·상승/하락 흐름을 지도로 한눈에 봅니다.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a6fdb'/%3E%3Cpath d='M7 25V15l9-8 9 8v10h-6v-7h-6v7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <title>서울 아파트 지도 · 아파트 데이터</title>
 <link rel="stylesheet" href="x.css?v=20261213">
 <style>
-  #splash{position:fixed;inset:0;z-index:100;background:#1f4aa8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:spOut .5s ease 1.5s forwards}
-  #splash .lg{width:64px;height:64px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;animation:spPop .7s cubic-bezier(.2,.8,.2,1) both}
-  #splash .lg svg{width:38px;height:38px;fill:#2a6fdb}
-  #splash b{font-size:26px;letter-spacing:-.5px;animation:spUp .7s .25s ease both}
-  #splash small{font-size:13px;opacity:.85;animation:spUp .7s .45s ease both}
-  @keyframes spPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
-  @keyframes spUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  #splash{position:fixed;inset:0;z-index:100;background:#0f1013;display:flex;align-items:center;justify-content:center;animation:spOut .5s ease 1.6s forwards}
+  #splash img{mix-blend-mode:lighten;width:min(78vw,340px);height:auto;animation:spPop .8s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes spPop{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
   @keyframes spOut{to{opacity:0;visibility:hidden}}
   @media(prefers-reduced-motion:reduce){#splash{display:none}}
   .hero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0}
@@ -86,7 +86,7 @@
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="lg"><svg viewBox="0 0 32 32"><path d="M7 25V15l9-8 9 8v10h-6v-7h-6v7z"/></svg></div><b>아파트 데이터</b><small>서울 아파트 시세를 한눈에</small></div>
+<div id="splash" aria-hidden="true"><img src="img/logo-512.png" alt="아파트 데이터" width="512" height="512"></div>
 <script>try{if(sessionStorage.getItem("apt_splash"))document.getElementById("splash").remove();else{sessionStorage.setItem("apt_splash","1");setTimeout(function(){var e=document.getElementById("splash");e&&e.remove()},2200)}}catch(e){setTimeout(function(){var e=document.getElementById("splash");e&&e.remove()},2200)}</script>
 <div class="wrap">
   <div class="top"><h1>서울 아파트 지도 </h1><span class="meta" id="meta"></span></div>
