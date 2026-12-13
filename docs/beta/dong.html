@@ -17,7 +17,7 @@
 <title>동별 순위 · 아파트 데이터</title>
 <link rel="stylesheet" href="x.css?v=20261213">
 <style>
-  .ctl{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 6px;margin:0 -16px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--line)}
+  .ctl{position:sticky;top:var(--bar,54px);z-index:20;background:var(--bg);padding:8px 0 6px;margin:0 -16px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--line)}
   .ctl .r1{display:grid;grid-template-columns:96px 1fr;gap:8px;margin-bottom:6px}
   select{font-size:14px;padding:7px 8px;border:1px solid #d5d9de;border-radius:8px;background:#fff;color:var(--ink);width:100%}
   .seg button small{display:block;font-size:10px;opacity:.7;margin-top:1px}
@@ -25,7 +25,7 @@
   .jump{margin-top:2px}
   .jump button{display:flex;align-items:center;gap:5px}
   .jump i{width:8px;height:8px;border-radius:50%;display:inline-block}
-  .dcard{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--zc,#cfd4da);border-radius:12px;padding:10px 10px 6px;margin:10px 0;scroll-margin-top:150px}
+  .dcard{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--zc,#cfd4da);border-radius:12px;padding:10px 10px 6px;margin:10px 0;scroll-margin-top:210px}
   .dh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
   .dh .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--zc,#cfd4da);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
   .dh b{font-size:17px}
@@ -77,7 +77,7 @@
   document.write('<script src="../data/index.js?v=' + _v + '"><\/script>');
 </script>
 <script src="x.js?v=20261213"></script>
-<script src="nav.js?v=20261213"></script>
+<script src="nav.js?v=20261213b"></script>
 <script>
 const $ = id => document.getElementById(id);
 const S = { gu: "강서구", area: "30", n: 5, sort: "rank", open: {} };

@@ -279,3 +279,5 @@ hh.yml: 매일 05:41 K-apt 세대수 이어 받기 / stats.yml: 구별 현황 �
 - 예전 정식 index는 git 태그 `old-official-2026-12-13`(필요하면 `git show old-official-2026-12-13:docs/index.html`). v1 폴더는 그대로.
 - 캐시 버전: nav.js·x.js·x.css 주소 뒤 `?v=20261213` — 이 파일들을 고치면 숫자를 새 날짜로 같이 바꿀 것.
 - 브랜드: 사용자 제작 로고(검정 배경, 흰 '아파트' + 형광 연두 '데이터' #d3f60b) → docs/beta/img/ (logo-512.png 시작 화면, logo-og.jpg 공유 미리보기, icon-64/180/192.png 파비콘). 시작 화면 배경 #0f1013 + mix-blend-mode:lighten 으로 로고 배경 이음새 제거. 원본 이미지는 사용자가 보유.
+- 브랜드 색 적용(사용자 승인, 지도는 파랑 유지): docs/beta/brand.css(검정+연두), nav.js가 로고 바(.brandbar, img/wordmark.png)와 brand.css를 모든 화면에 붙임. 바 높이 변수 --bar:54px (sticky 요소는 top:var(--bar)). nav.js/brand.css를 고치면 각 html의 `nav.js?v=` 숫자 갱신.
+- 색 규칙: 상승=빨강, 하락=파랑(관례). 지도의 시세 수준 파랑 계열과 의미가 겹치는지 검토 중.

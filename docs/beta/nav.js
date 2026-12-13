@@ -33,7 +33,13 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
   off.className = "xoff";
   off.style.cssText = "max-width:720px;margin:18px auto 0;padding:10px 16px 4px;border-top:1px solid #e6e8eb;font-size:12px;line-height:1.6;color:#9aa0a8;font-family:inherit";
   off.innerHTML = '참고용 정보이며 투자 권유가 아닙니다. 최종 판단은 직접 확인하세요.';
+  // 브랜드 색(brand.css) + 맨 위 로고 바
+  if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261213b"; document.head.appendChild(l); }
+  const bar = document.createElement("div");
+  bar.className = "brandbar";
+  bar.innerHTML = '<a href="home.html" aria-label="아파트 데이터 홈"><img src="img/wordmark.png" alt="아파트 데이터" height="40"></a>';
   const add = () => {
+    document.body.prepend(bar);
     (document.querySelector(".wrap") || document.body).appendChild(off);
     document.body.appendChild(nav); document.body.classList.add("has-bnav");
   };

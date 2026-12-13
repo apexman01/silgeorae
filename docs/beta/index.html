@@ -49,7 +49,7 @@
   .jb .lb span.now{color:#e8663a;font-weight:700}
   .jb .cur{font-size:13px;margin-top:4px}
   .jbg{margin-top:6px}
-  .jbh{position:sticky;top:0;z-index:1;background:#d0606e;color:#fff;border-radius:8px;padding:9px 12px;margin:22px 0 4px;font-weight:700;font-size:15.5px}
+  .jbh{position:sticky;top:var(--bar,54px);z-index:1;background:#d0606e;color:#fff;border-radius:8px;padding:9px 12px;margin:22px 0 4px;font-weight:700;font-size:15.5px}
   .jbg:first-child .jbh, .jbsum + .jbh{margin-top:10px}
   .jbh span{color:#ffe2e5;font-weight:500;font-size:13px;margin-left:6px}
   .jbh.cur{background:#a3303f}
@@ -1979,6 +1979,6 @@ setRange(Math.max(0, N - 12), N - 1);
 patchZonesFromMaster().finally(() => { initSido(); showPeriod(); });
 let _rw = 0; window.addEventListener("resize", () => { const w = $("chartCard").clientWidth; if (Math.abs(w - _rw) > 40) { _rw = w; render(); } });
 </script>
-<script src="nav.js?v=20261213"></script>
+<script src="nav.js?v=20261213b"></script>
 </body>
 </html>

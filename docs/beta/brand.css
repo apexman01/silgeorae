@@ -1,0 +1,15 @@
+/* 아파트 데이터 브랜드: 검정(#0f1013) + 형광 연두(#d3f60b). 연두는 검정과 짝으로만(흰 바탕 위 연두 글씨 금지) */
+:root{--brand:#d3f60b;--black:#0f1013;--bar:54px}
+.brandbar{position:sticky;top:0;z-index:60;background:var(--black);height:var(--bar);padding:0 16px;display:flex;align-items:center}
+.brandbar a{display:flex;align-items:center;height:100%}
+.brandbar img{height:40px;width:auto;mix-blend-mode:lighten;display:block}
+body.has-bnav .bnav{background:var(--black)!important;border-top:1px solid #23262b!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.bnav a{color:#8b9199!important}
+.bnav a.on{color:var(--brand)!important}.bnav a.on svg{stroke:var(--brand)!important}
+.seg button.on,.chips button.on,#segArea button.on,#segType button.on,.seg .on{background:var(--brand)!important;color:var(--black)!important;font-weight:700;border-color:var(--brand)!important}
+.chips button.on{box-shadow:inset 0 0 0 1.5px var(--black);border-color:var(--black)!important}
+.seg button.on small{opacity:.75}
+.onebtn{background:var(--black)!important;color:var(--brand)!important;border-color:var(--black)!important}
+.btn.primary{background:var(--black)!important;color:var(--brand)!important;border-color:var(--black)!important}
+.dh .no{background:var(--black)!important;color:var(--brand)!important}
+table.dt th{background:var(--black)!important}
