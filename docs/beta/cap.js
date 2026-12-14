@@ -66,6 +66,15 @@ const CAP = (() => {
     }
     return out;
   }
-  return { make, calc, annuity };
+  // 저장된 입력값(mine.html '갈 수 있는 곳', 키 silgeorae_cap_v1)으로 매수 가능 가격(억)만 돌려줌. 입력이 모자라면 null.
+  function budget(R, IN) {
+    const n = v => { const x = parseFloat(v); return isFinite(x) ? x : null; };
+    const 자본 = n(IN && IN.자본), 소득 = n(IN && IN.소득);
+    if (!R || !자본 || !소득) return null;
+    const rate = n(IN.금리) != null ? n(IN.금리) / 100 : R.DSR.기본금리_가정;
+    const r = calc(R, { 자본, 연소득: 소득 / 1e4, 기타연상환: (n(IN.기타) || 0) / 1e4, 월상환: n(IN.월) != null ? n(IN.월) / 1e4 : null, 금리: rate, 생애최초: !!IN.첫 });
+    return r.최대 ? r.최대.가격 : null;
+  }
+  return { make, calc, annuity, budget };
 })();
 if (typeof module !== "undefined") module.exports = CAP;

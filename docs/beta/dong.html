@@ -22,6 +22,14 @@
   select{font-size:14px;padding:7px 8px;border:1px solid #d5d9de;border-radius:8px;background:#fff;color:var(--ink);width:100%}
   .seg button small{display:block;font-size:11px;opacity:.7;margin-top:1px}
   .ctl .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+  .flt{margin:8px 0 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 12px}
+  .flt summary{font-size:13px;color:var(--sub);padding:8px 0;cursor:pointer}
+  .flt .fg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 6px}
+  .flt label{display:block;font-size:11.5px;color:var(--sub)}
+  .flt label select{margin-top:3px}
+  .flt .fn{font-size:12px;color:var(--mute);margin:4px 0 8px;line-height:1.5}
+  #fMine{margin:2px 0 6px;font-size:13px}
+  #fMine button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid #cfdcf3;background:#f2f6fd;border-radius:999px;color:var(--accent,#2a6fdb)}
   .jump{margin-top:2px}
   .jump button{display:flex;align-items:center;gap:5px}
   .jump i{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -69,6 +77,15 @@
     <div class="chips jump" id="jump"></div>
   </div>
 
+  <details class="flt" id="flt"><summary id="fltSum">ⓘ 조건으로 거르기</summary>
+    <div class="fg">
+      <label>최고가 상한<select id="fMax"><option value="">제한 없음</option><option value="5">5억</option><option value="7">7억</option><option value="9">9억</option><option value="12">12억</option><option value="15">15억</option><option value="20">20억</option><option value="30">30억</option></select></label>
+      <label>세대수 이상<select id="fHH"><option value="0">제한 없음</option><option value="300">300세대</option><option value="500">500세대</option><option value="1000">1000세대</option><option value="2000">2000세대</option></select></label>
+      <label>전세가율 이상<select id="fRate"><option value="0">제한 없음</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option></select></label>
+    </div>
+    <div id="fMine"></div>
+    <p class="fn">최고가 상한은 억 단위, 그 이하인 단지만 보여 줍니다. 조건을 넣으면 거래가 없는 평대나 전세 자료가 없는 단지는 빠집니다.</p>
+  </details>
   <div id="cards"><div class="empty">불러오는 중…</div></div>
   <p class="note" id="note"></p>
 </div>
@@ -78,9 +95,10 @@
 </script>
 <script src="x.js?v=20261214"></script>
 <script src="nav.js?v=20261214"></script>
+<script src="cap.js?v=20261214"></script>
 <script>
 const $ = id => document.getElementById(id);
-const S = { gu: "강서구", area: "30", n: 5, sort: "rank", open: {} };
+const S = { gu: "강서구", area: "30", n: 5, sort: "rank", open: {}, fmax: "", fhh: 0, frate: 0 };
 const BANDS = { "20": [50, 70], "30": [70, 95], "40": [95, 999] };
 const PAL = [["#d9443a", "#fdeceb", "#b3261e"], ["#2a6fdb", "#e3ecfb", "#1f4aa8"], ["#1f9d6b", "#e2f5ec", "#157a52"], ["#c2551f", "#fff1e8", "#9c3f10"], ["#7a4fd6", "#efe9fb", "#5a35b0"], ["#b8860b", "#fbf1d6", "#8a6508"], ["#0e8aa8", "#def3f8", "#0a6a82"], ["#c2358a", "#fbe6f2", "#962a6b"]];
 let POOL, DATA, CX, ROWS = [];
@@ -131,7 +149,9 @@ function priceFor(it, [lo, hi]) {
 function render() {
   const B = window.__B, band = BANDS[S.area];
   const byDong = {};
-  B.items.forEach(it => { const p = priceFor(it, band); if (!p) return; (byDong[it.dong] = byDong[it.dong] || []).push({ it, p }); });
+  B.items.forEach(it => { const p = priceFor(it, band); if (!p) return;
+    if (S.fmax && p.max > S.fmax * 1e4) return; if (S.fhh && !(it.hh >= S.fhh)) return; if (S.frate && !(p.rate != null && p.rate >= S.frate)) return;
+    (byDong[it.dong] = byDong[it.dong] || []).push({ it, p }); });
   let dongs = Object.entries(byDong).map(([d, L]) => { L.sort((a, b) => b.p.max - a.p.max); return { d, L, z: B.dz[d], top: L[0].p.max }; });
   dongs.sort((a, b) => b.top - a.top);
   dongs.forEach((x, i) => x.rank = i + 1);
@@ -140,6 +160,8 @@ function render() {
   $("jump").innerHTML = dongs.map(x => `<button type="button" data-d="${x.d}"><i style="background:${zcol(x.z)[0]}"></i>${x.d}</button>`).join("");
   $("jump").querySelectorAll("button").forEach(b => b.onclick = () => { const el = document.getElementById("dg-" + b.dataset.d); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
   const RT = v => v == null ? "" : `background:${rateColor(v)}`;
+  const nf = (S.fmax ? 1 : 0) + (S.fhh ? 1 : 0) + (S.frate ? 1 : 0);
+  $("fltSum").innerHTML = "ⓘ 조건으로 거르기" + (nf ? ` <b style="color:#2a6fdb">· ${nf}개 적용 중</b>` : "");
   $("cards").innerHTML = dongs.length ? dongs.map(x => {
     const c = zcol(x.z), all = S.open[x.d] || S.n >= 999, n = all ? x.L.length : Math.min(S.n, x.L.length);
     const rows = x.L.slice(0, n).map((o, i) => `<tr${i === 0 ? ' class="first"' : ""}>
@@ -152,7 +174,7 @@ function render() {
       <div class="dh"><span class="no">${S.sort === "rank" ? x.rank : ""}</span><b>${x.d}</b>${B.zoneName[x.z] && B.zoneName[x.z] !== x.d ? `<span class="zn">${B.zoneName[x.z]}</span>` : ""}<span class="cnt">${x.L.length}곳</span></div>
       <table class="dt"><colgroup><col style="width:46%"><col style="width:17%"><col style="width:17%"><col style="width:20%"></colgroup>
       <tr><th>단지</th><th>최고가</th><th>전세</th><th>전세가율</th></tr>${rows}</table>${more}</div>`;
-  }).join("") : `<div class="empty">이 평대에 거래가 있는 단지가 없어요.</div>`;
+  }).join("") : `<div class="empty">${nf ? "조건에 맞는 단지가 없어요. 조건을 줄여 보세요." : "이 평대에 거래가 있는 단지가 없어요."}</div>`;
   $("cards").querySelectorAll(".dmore").forEach(b => b.onclick = () => { if (b.dataset.c) delete S.open[b.dataset.d]; else S.open[b.dataset.d] = true; render(); });
   $("note").innerHTML = `· <b>최고가</b> = 최근 12개월(${X.ym(from12)}~${X.ym(lastYm)}) ${band[1] === 999 ? band[0] + "㎡ 이상" : "전용 " + band[0] + "~" + band[1] + "㎡"} 일반 매매(분양권·입주권·해제·직거래 제외) 중 가장 비싼 거래. 아래 날짜는 그 거래의 계약월, 단지명 아래 작은 글씨는 세대수·그 거래의 전용면적(소수점 버림)·그 구간 거래 건수.<br>` +
     `· <b>전세</b> = 같은 구간 신규 전세 최근 3건 중간값(갱신 계약 제외). 아래 <b>~26.11</b> 같은 표시는 그 3건 중 가장 최근 계약월.<br>` +
@@ -168,6 +190,12 @@ function bindSeg(id, key, num) {
     S[key] = num ? +b.dataset.v : b.dataset.v; if (key === "n") S.open = {}; render();
   });
 }
+const FKEY = "silgeorae_dong_f";
+function fsave() { X.store.set(FKEY, { fmax: S.fmax, fhh: S.fhh, frate: S.frate }); }
+function fsync() { $("fMax").value = S.fmax ? String(S.fmax) : ""; $("fHH").value = String(S.fhh || 0); $("fRate").value = String(S.frate || 0); }
+$("fMax").onchange = e => { S.fmax = e.target.value ? +e.target.value : ""; fsave(); S.open = {}; render(); };
+$("fHH").onchange = e => { S.fhh = +e.target.value; fsave(); S.open = {}; render(); };
+$("fRate").onchange = e => { S.frate = +e.target.value; fsave(); S.open = {}; render(); };
 bindSeg("segArea", "area"); bindSeg("segN", "n", true); bindSeg("segSort", "sort");
 
 function showGu(gu) {
@@ -186,6 +214,24 @@ const q0 = X.qs().gu, g0 = GUS.includes(q0) ? q0 : X.store.get("silgeorae_dong_g
 S.gu = GUS.includes(g0) ? g0 : "강서구";
 $("selGu").innerHTML = GUS.map(g => `<option${g === S.gu ? " selected" : ""}>${g}</option>`).join("");
 $("selGu").onchange = e => showGu(e.target.value);
+let BUDGET = null;
+function setMax(v) {   // 최고가 상한 칸에 값을 넣음(목록에 없는 값이면 칸을 추가)
+  const sel = $("fMax"); v = v === "" ? "" : Math.round(v * 10) / 10;
+  if (v !== "" && ![...sel.options].some(o => +o.value === v)) { const o = document.createElement("option"); o.value = v; o.textContent = v + "억(내 예산)"; sel.appendChild(o); }
+  S.fmax = v; sel.value = v === "" ? "" : String(v);
+}
+(function initFilter() {
+  const f = X.store.get(FKEY, {}), q = X.qs();
+  S.fhh = +f.fhh || 0; S.frate = +f.frate || 0;
+  const qm = parseFloat(q.max);
+  if (isFinite(qm) && qm > 0) { setMax(qm); document.getElementById("flt").open = true; } else if (f.fmax) setMax(+f.fmax);
+  fsync();
+  if (S.fmax || S.fhh || S.frate) document.getElementById("flt").open = true;
+})();
+X.get("data/rules.json").then(r => { BUDGET = CAP.budget(r, X.store.get("silgeorae_cap_v1", {})); if (BUDGET != null) {
+  $("fMine").innerHTML = `내 예산(매수 가능 가격) <b>${X.eok1(BUDGET * 1e4)}</b> <button type="button" id="fUse">이 금액 이하만</button> <small style="color:var(--mute)">내 집 &gt; 갈 수 있는 곳 기준</small>`;
+  $("fUse").onclick = () => { setMax(Math.floor(BUDGET * 10) / 10); fsave(); S.open = {}; render(); };
+} }).catch(() => {});
 X.get("data/master/zone_pool.json").then(pool => { POOL = pool; return showGu(S.gu); });
 </script>
 </body>

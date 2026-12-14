@@ -79,8 +79,8 @@
   .zl .z .nm{flex:1;min-width:0}
   .zl .z .nm small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .zl .z b{flex:none}
-  .acts{display:flex;gap:6px;margin-top:10px}
-  .acts a{flex:1;text-align:center;font-size:13px;font-weight:600;text-decoration:none;border:1px solid #cfdcf3;background:#f2f6fd;border-radius:10px;padding:9px 4px}
+  .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .acts a{flex:1 1 40%;text-align:center;font-size:13px;font-weight:600;text-decoration:none;border:1px solid #cfdcf3;background:#f2f6fd;border-radius:10px;padding:9px 4px}
   .rank .r{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;cursor:pointer}
   .rank .r .no{flex:none;width:20px;text-align:right;color:var(--mute);font-size:12px}
   .rank .r .nm{flex:none;width:62px}
@@ -126,6 +126,7 @@
 </div>
 <script src="x.js?v=20261214"></script>
 <script src="nav.js?v=20261214"></script>
+<script src="cap.js?v=20261214"></script>
 <script>
 const $ = id => document.getElementById(id);
 const METRICS = [
@@ -137,13 +138,15 @@ const METRICS = [
 const AL = { "59": { n: "59㎡", r: "55~66" }, "74": { n: "74㎡", r: "70~80" }, "84": { n: "84㎡", r: "80~90" }, "100": { n: "95㎡↑ 대형", r: "95 이상" } };
 const S = Object.assign({ m: "cur", gu: null, a: "84" }, X.store.get("silgeorae_home_v1", {}));
 if (!AL[S.a]) S.a = "84";
-const Q = X.qs(); if (Q.gu) S.gu = Q.gu;   // 공유 링크(?gu=)로 들어오면 그 구를 열어 둠
+const Q = X.qs(); if (Q.gu) S.gu = Q.gu; if (Q.m) S.m = Q.m;   // 공유 링크(?gu=)로 들어오면 그 구를 열어 둠
 let CONF;   // 확정월 위치 (마지막 달은 신고기한 30일이 남아 '잠정')
 const save = () => X.store.set("silgeorae_home_v1", { m: S.m, gu: S.gu, a: S.a });
-let BUILD, MAP, G, CX, MONTHS, ROWS = [], playing = false, tIdx = null, timer = null;
+let BUDGET = null, BUILD, MAP, G, CX, MONTHS, ROWS = [], playing = false, tIdx = null, timer = null;
 
-Promise.all([X.get("data/x/map.json"), X.get("data/x/gu.json"), X.get("data/x/cx_zones.json")]).then(([m, g, c]) => {
+Promise.all([X.get("data/x/map.json"), X.get("data/x/gu.json"), X.get("data/x/cx_zones.json"), X.get("data/rules.json").catch(() => null)]).then(([m, g, c, rules]) => {
   MAP = m; G = g; CX = c; MONTHS = g.월;
+  try { BUDGET = CAP.budget(rules, X.store.get("silgeorae_cap_v1", {})); } catch (e) { BUDGET = null; }   // 내 집 > 갈 수 있는 곳에 넣어 둔 값이 있으면 지도에 '내 예산 여유' 표시
+  if (BUDGET != null) METRICS.push({ k: "bud", t: "내 예산 여유", fmt: v => v == null ? "-" : (v < 0 ? "−" : "+") + X.eok1(Math.abs(v) * 1e4), kind: "seq" }); else if (S.m === "bud") S.m = "cur";
   CONF = MONTHS.indexOf(g.확정월); if (CONF < 0) CONF = MONTHS.length - 2;
   if (S.gu && !g.구[S.gu]) S.gu = null;
   $("meta").textContent = `기준 ${X.ym(g.확정월)} · ${X.ym(g.잠정월)} 잠정 · 갱신 ${g.자료갱신}`;
@@ -154,7 +157,7 @@ Promise.all([X.get("data/x/map.json"), X.get("data/x/gu.json"), X.get("data/x/cx
     let i = last; while (i >= 0 && d.매매[i] == null) i--;
     const p6 = d.매매[i - 6];
     let lastV = null; const ff = d.매매.map(v => (v == null ? lastV : (lastV = v)));   // 거래 적은 달은 앞 달 값으로 이어 보기
-    return { gu, d, ff, cur: d.매매[i], chg6: p6 ? (d.매매[i] / p6 - 1) * 100 : null, peak: d.고점대비, jr: d.전세가율 };
+    return { gu, d, ff, bud: BUDGET != null && d.매매[i] != null ? BUDGET - d.매매[i] / 1e4 : null, cur: d.매매[i], chg6: p6 ? (d.매매[i] / p6 - 1) * 100 : null, peak: d.고점대비, jr: d.전세가율 };
   });
   // 위 숫자
   const seoul = MONTHS.map((_, i) => { const v = ROWS.map(r => r.d.매매[i]).filter(x => x != null).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null; });
@@ -256,6 +259,7 @@ function renderDet() {
   const w = 600, h = 120;
   el.innerHTML = `<div class="hd"><h2>${S.gu}</h2><span style="display:flex;gap:6px;align-items:center"><span class="tag ${r.peak > 0 ? "up" : "down"}">전고점 대비 ${X.pct(r.peak)}</span><button class="shr" id="shr">링크 복사</button></span></div>` +
     `<div class="kpi"><div><small>${AL[S.a].n} 시세</small><b class="num">${X.eok1(r.cur)}</b></div><div><small>6개월 변화</small><b class="num ${r.chg6 > 0 ? "up" : "down"}">${X.pct(r.chg6)}</b></div><div><small>전세가율</small><b class="num">${r.jr == null ? "-" : r.jr.toFixed(0) + "%"}</b></div></div>` +
+    (BUDGET != null && r.cur != null ? `<div class="cyc" style="margin:6px 0 2px">내 예산(매수 가능 가격) <b>${X.eok1(BUDGET * 1e4)}</b> · 이 구 ${AL[S.a].n} 시세 ${X.eok1(r.cur)} → <b class="${r.bud >= 0 ? "up" : "down"}">${r.bud >= 0 ? "여유 " + X.eok1(r.bud * 1e4) : "부족 " + X.eok1(-r.bud * 1e4)}</b><br><span style="color:var(--mute)">구 전체 중간 시세 기준이라 단지마다 다릅니다. 내 집 &gt; 갈 수 있는 곳에 넣은 값으로 계산.</span></div>` : "") +
     `<div class="lg"><span><i style="background:#2a6fdb"></i>매매</span><span><i style="background:#1f9d6b"></i>전세(신규)</span></div>` +
     `<div style="position:relative">${X.spark(ser, { w, h, c: "#2a6fdb", fill: "#e3ecfb", extra: d.전세.filter(v => v != null), lines: [{ y: d.전고점, c: "#d9443a", t: "전고점 " + X.eok1(d.전고점) }] })}` +
     `<div style="position:absolute;inset:0">${X.spark(jser, { w, h, c: "#1f9d6b", extra: d.매매.filter(v => v != null), dot: true })}</div></div>` +
@@ -265,7 +269,7 @@ function renderDet() {
     `<div class="zl"><div class="lbl" style="margin-top:4px">생활권 서열 <small style="font-weight:400;color:var(--mute)">서울 101곳 중 · 대표 단지 84㎡ 시세 중간값 순</small></div>` +
     zones.map(z => `<a class="z" href="./?gu=${encodeURIComponent(S.gu)}&lz=${encodeURIComponent(z.id || z.이름)}&tab=view"><span class="rk">${z.중간순위 || "-"}위</span><div class="nm">${X.esc(z.이름)}<small>${X.esc(z.설명)}</small></div><b class="num">${X.eok1(z.중간)}</b><span class="go">›</span></a>`).join("") +
     `<div style="font-size:11.5px;color:var(--mute);margin-top:4px">생활권을 누르면 그 생활권 시세 그래프로 갑니다.</div></div>` +
-    `<div class="acts"><a href="group.html?gu=${encodeURIComponent(S.gu)}">시세 그룹</a><a href="cycle.html?gu=${encodeURIComponent(S.gu)}">상승·하락</a><a href="./?gu=${encodeURIComponent(S.gu)}&tab=view">생활권 그래프</a></div>`;
+    `<div class="acts"><a href="dong.html?gu=${encodeURIComponent(S.gu)}${BUDGET != null ? "&max=" + BUDGET : ""}">동별 순위${BUDGET != null ? " (내 예산 이하)" : ""}</a><a href="group.html?gu=${encodeURIComponent(S.gu)}">시세 그룹</a><a href="cycle.html?gu=${encodeURIComponent(S.gu)}">상승·하락</a><a href="./?gu=${encodeURIComponent(S.gu)}&tab=view">생활권 그래프</a></div>`;
   $("shr").onclick = shareGu;
 }
 

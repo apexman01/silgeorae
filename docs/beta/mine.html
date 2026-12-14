@@ -121,6 +121,7 @@
   .fst td:first-child{white-space:nowrap}
   .fst small{color:var(--sub);font-size:12px;display:block}
   .capnote{font-size:12px;color:var(--sub);line-height:1.6;margin:10px 0 0}
+  .acts2{display:grid;gap:6px;margin-top:12px}.acts2 a{display:block;text-align:center;font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid #cfdcf3;background:#f2f6fd;border-radius:10px;padding:10px 6px;color:#2a6fdb}
 </style>
 </head>
 <body>
@@ -361,6 +362,12 @@ function fstNote() {
     <table><tr><th>집값</th><th>일반(${pg}%)</th><th>생애최초(${pa}%)</th><th></th></tr>${rows}</table>
     <small>${cap1}억 ÷ ${a} = ${e1}억, ${cap1}억 ÷ ${g} = ${e2}억. 생애최초는 6개월 안에 전입해야 합니다.</small></div>`;
 }
+// 추천 단지 옆 '월 원리금': 그 가격에서 받을 수 있는 대출(LTV·한도·DSR 중 가장 작은 값)을 금리 가정으로 원리금균등 상환할 때
+function monthSmall(r, P, rate, D) {
+  const x = r.at(Math.round(P * 10) / 10); if (!x || !x.대출) return "";
+  const mon = x.대출 * 1e4 / CAP.annuity(rate, D.만기년);
+  return `<small style="display:block;font-size:11px;font-weight:500;color:var(--mute)">대출 ${ek(x.대출)} · 월 약 ${Math.round(mon).toLocaleString()}만</small>`;
+}
 function capRender() {
   const o = $("capOut"); if (!o || !RULES || !C) return;
   const 자본 = num(CIN.자본), 소득 = num(CIN.소득);
@@ -399,10 +406,11 @@ function capRender() {
   h += `<h2 style="font-size:15px;margin:16px 0 4px">이 가격대 생활권 <small>대표 단지 시세 ${X.eok1(lo)}~${X.eok1(hi)} (±5%) · ${groups.length}곳</small></h2>` +
     (groups.length ? groups.slice(0, REC_N).map(([z, l]) => `<div class="rz"><div class="h">${X.esc(z.이름)}<small>${z.구} · 상단 ${X.eok1(z.대장)} · 서열 ${z.중간순위 || "-"}위</small></div>` +
       l.sort((p, q) => q.a.시세 - p.a.시세).map(({ y, A, a }) => { const cy = a.사이클 && a.사이클.판정 === "가능";
-        return `<a href="${y.c.id ? "cycle.html?cx=" + encodeURIComponent(y.c.id) : "./?gu=" + encodeURIComponent(z.구) + "&lz=" + encodeURIComponent(z.id || z.이름) + "&tab=view"}"><span class="nm">${X.esc(y.c.이름)} <span class="tag">${A}㎡</span><small>${cy ? `하락기 거래 ${a.하락기 ? a.하락기.거래 : "-"}건 · 낙폭 ${a.낙폭 != null ? a.낙폭 + "%" : "-"} · 저점 뒤 ${a.상승률 != null ? "+" + Math.round(a.상승률) + "%" : "-"}` : "사이클 판단 불가 · " + (WHYS[a.사이클 && a.사이클.이유] || "-")}</small></span><b class="num">${X.eok1(a.시세)}${a.시세 > P ? `<small style="display:block;font-size:11px;font-weight:500;color:var(--warm)">가능 가격보다 ${X.eok1(a.시세 - P)} 위</small>` : ""}</b></a>`; }).join("") + `</div>`).join("") +
+        return `<a href="${y.c.id ? "cycle.html?cx=" + encodeURIComponent(y.c.id) : "./?gu=" + encodeURIComponent(z.구) + "&lz=" + encodeURIComponent(z.id || z.이름) + "&tab=view"}"><span class="nm">${X.esc(y.c.이름)} <span class="tag">${A}㎡</span><small>${cy ? `하락기 거래 ${a.하락기 ? a.하락기.거래 : "-"}건 · 낙폭 ${a.낙폭 != null ? a.낙폭 + "%" : "-"} · 저점 뒤 ${a.상승률 != null ? "+" + Math.round(a.상승률) + "%" : "-"}` : "사이클 판단 불가 · " + (WHYS[a.사이클 && a.사이클.이유] || "-")}</small></span><b class="num">${X.eok1(a.시세)}${a.시세 > P ? `<small style="display:block;font-size:11px;font-weight:500;color:var(--warm)">가능 가격보다 ${X.eok1(a.시세 - P)} 위</small>` : monthSmall(r, a.시세 / 1e4, rate, D)}</b></a>`; }).join("") + `</div>`).join("") +
       (groups.length > REC_N ? `<button class="chg" id="recMore" style="width:100%;margin-top:8px">더 보기 (${groups.length - REC_N}곳 더)</button>` : "")
     : `<div style="font-size:13.5px;color:var(--sub)">±5% 안에 생활권 대표 단지가 없습니다.</div>`) +
     `<p class="capnote">사이클 성적: ${(() => { const w = (ALL.map(y => y.c["84"] && y.c["84"].하락기).find(Boolean) || {}).구간; return w ? `서울 하락기 ${X.ym(w[0])}~${X.ym(w[1])}` : "하락기"; })()} 거래 = 서울 하락기 일반 매매 건수, 낙폭 = 전고점→전저점. <b>입주권(정비사업 진행 단지)은 총 매매가 = 초기 투자금 + 승계 이주비 + 분담금 구조라 이번 계산에서 뺐습니다(입주권은 별도 계산 예정).</b></p>`;
+  h += `<div class="acts2"><a href="dong.html?max=${Math.floor(b.가격 * 10) / 10}">동별 순위에서 ${ek(Math.floor(b.가격 * 10) / 10)} 이하 단지 보기 ›</a><a href="home.html?m=bud">지도에서 내 예산 여유 보기 ›</a></div>`;
   o.innerHTML = h;
   const m = $("recMore"); if (m) m.onclick = () => { REC_N += 10; capRender(); };
 }
