@@ -1028,7 +1028,7 @@ async function brandFrame(cv) {
   if (im) { const h = top, w = im.width * h / im.height; g.drawImage(im, pad - Math.round(8 * u), 0, w, h); }
   else { g.fillStyle = "#fff"; g.font = `800 ${Math.round(24 * u)}px sans-serif`; g.fillText("아파트 데이터", pad, top * 0.62); }
   g.textAlign = "right"; g.textBaseline = "middle";
-  g.fillStyle = LIME; g.font = `700 ${Math.round(12.5 * u)}px sans-serif`; g.fillText("데이터로 시장을 읽는 사람들", W - pad, top * 0.5);
+  g.fillStyle = LIME; g.font = `700 ${Math.round(12.5 * u)}px sans-serif`; g.fillText("데이터로 시장을 읽다", W - pad, top * 0.5);
   g.drawImage(cv, 0, top);
   g.fillStyle = BG; g.fillRect(0, top + cv.height, W, bot);
   const d = new Date(), ds = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
