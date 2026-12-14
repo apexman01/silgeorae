@@ -305,4 +305,6 @@ ZONES.forEach(z => {
 });
 fs.writeFileSync(path.join(OUT, "cycle.json"), JSON.stringify({ ...meta, 월: undefined, 하락기: SEOUL_WIN, 설명: "생활권별 사이클 성적. 하락기 = 서울 84㎡ 시세(25개 구 3개월 이동 중간값의 중간값)의 2021~22 전고점 달 ~ 그 뒤 전저점 달. 거래 = 그 구간 일반 매매 건수. 낙폭 = 단지 전고점→전저점(%), 상승률 = 전저점→지금 시세(%), 회복률 = (지금-저)/(고-저). 잘팔린 = 대표 단지 안 거래 순위 + 낙폭 순위 합이 작은 상위 3(단지 2곳 이상일 때, 성적표용). 생활권전체.84/59.잘팔린 = 생활권 동네 범위 안 모든 단지(80세대 이상) 중 사이클 판단 가능하고 하락기 거래 3건 이상인 단지에서 같은 기준 상위 5 (생활권 화면 카드).", 생활권: CY }));
 fs.writeFileSync(path.join(OUT, "cx.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "생활권 대표 단지 59·84㎡ 지표 (scripts/build_beta.js 머리말 참고). 가격 만원, 날짜 YYYYMMDD.", 생활권: ZONES, 단지: CX }));
+// 가벼운 판(첫 화면용): 생활권 목록만 (단지 상세 제외)
+fs.writeFileSync(path.join(OUT, "cx_zones.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "cx.json 중 생활권 목록만(홈 화면용 경량판).", 생활권: ZONES }));
 console.log(`→ ${path.relative(ROOT, OUT)} (기준월 ${lastYm}) 생활권 ${ZONES.length}곳`);

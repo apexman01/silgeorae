@@ -17,7 +17,7 @@
 <title>시세 그룹 · 아파트 데이터</title>
 <style>
   :root{
-    --ink:#1d1f23; --sub:#5b616b; --mute:#9aa0a8; --line:#e6e8eb; --bg:#f6f7f9; --card:#fff;
+    --ink:#1d1f23; --sub:#5b616b; --mute:#747b85; --line:#e6e8eb; --bg:#f6f7f9; --card:#fff;
     --accent:#2a6fdb; --accent-soft:#e3ecfb; --warm:#c2551f; --up:#7a4fd6; --up-soft:#efe9fb;
   }
   *{box-sizing:border-box}
@@ -91,7 +91,7 @@
 
   /* 서열 사다리 */
   .ladder{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px 8px}
-  .axis{position:relative;height:18px;margin-left:var(--lw);font-size:10.5px;color:var(--mute)}
+  .axis{position:relative;height:18px;margin-left:var(--lw);font-size:11px;color:var(--mute)}
   .axis span{position:absolute;transform:translateX(-50%);top:2px;white-space:nowrap}
   .lrow{border-top:1px solid var(--line)}
   .lrow summary{display:flex;align-items:center;gap:0;padding:7px 0;list-style:none;cursor:pointer}
@@ -144,8 +144,8 @@
   .empty{background:var(--card);border:1px dashed #cfd4da;border-radius:12px;padding:22px 14px;text-align:center;color:var(--sub);font-size:14px;line-height:1.6}
   .foot{color:var(--mute);font-size:12px;line-height:1.6;margin-top:14px}
   .hint{font-size:12px;color:var(--mute);margin:6px 0 0;line-height:1.5}
-  .acts{display:flex;gap:6px;margin-top:6px}
-  .acts a,.acts button{white-space:nowrap;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 9px;text-decoration:none;border:1px solid #d5d9de;background:#fff;color:var(--sub)}
+  .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .acts a,.acts button{white-space:nowrap;font-size:12px;font-weight:600;border-radius:999px;padding:7px 12px;min-height:32px;display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none;border:1px solid #d5d9de;background:#fff;color:var(--sub)}
   .acts a.nv{border-color:#bfe6cf;background:#eefaf3;color:#11873f}
   .acts button.has{border-color:#e9c9a8;background:#fff6ee;color:var(--warm)}
   .tag.cf{background:#f1f2f4;color:#7b828b}
@@ -197,6 +197,9 @@
   .stick .go{flex:none;font-size:11.5px;color:var(--accent);font-weight:600}
   .dl{display:block;font-size:11.5px;font-weight:700;margin-top:1px}
   .dl.pl{color:#d9443a} .dl.mi{color:#2a6fdb} .dl.eq{color:#b07a00}
+  small{font-size:max(11px,.83em)}
+  button,summary{min-height:32px}.btn-add,.legend button{min-height:32px}summary{display:list-item;padding:6px 0}
+  label:has(input[type=checkbox]),label.chk{display:flex;align-items:center;gap:6px;min-height:32px}a.jbtag{padding-top:7px;padding-bottom:7px}
 </style>
 </head>
 <body>

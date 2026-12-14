@@ -64,3 +64,6 @@ a{color:var(--accent)}
 .bnav a.on{color:var(--ink)}
 .bnav a.on svg{stroke:var(--accent)}
 body.has-bnav{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+small{font-size:max(11px,.83em)}
+button{min-height:32px}summary{padding:6px 0}
+label:has(input[type=checkbox]),label.chk{display:flex;align-items:center;gap:6px;min-height:32px}a.jbtag{padding-top:7px;padding-bottom:7px}

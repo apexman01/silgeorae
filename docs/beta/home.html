@@ -92,7 +92,7 @@
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true" onclick="this.remove()"><div class="sl"><span>데이터로 시장을 <b>읽다</b></span><i></i></div><img src="img/logo-512.png" alt="아파트 데이터" width="512" height="512"></div>
+<div id="splash" aria-hidden="true" onclick="this.remove()"><div class="sl"><span>데이터로 시장을 <b>읽다</b></span><i></i></div><img src="img/logo-512.png" alt="아파트 데이터" width="400" height="400"></div>
 <script>try{if(sessionStorage.getItem("apt_splash"))document.getElementById("splash").remove();else{sessionStorage.setItem("apt_splash","1");setTimeout(function(){var e=document.getElementById("splash");e&&e.remove()},5000)}}catch(e){setTimeout(function(){var e=document.getElementById("splash");e&&e.remove()},5000)}</script>
 <div class="wrap">
   <div class="top"><h1>서울 아파트 지도 </h1><span class="meta" id="meta"></span></div>
@@ -142,7 +142,7 @@ let CONF;   // 확정월 위치 (마지막 달은 신고기한 30일이 남아 '
 const save = () => X.store.set("silgeorae_home_v1", { m: S.m, gu: S.gu, a: S.a });
 let BUILD, MAP, G, CX, MONTHS, ROWS = [], playing = false, tIdx = null, timer = null;
 
-Promise.all([X.get("data/x/map.json"), X.get("data/x/gu.json"), X.get("data/x/cx.json")]).then(([m, g, c]) => {
+Promise.all([X.get("data/x/map.json"), X.get("data/x/gu.json"), X.get("data/x/cx_zones.json")]).then(([m, g, c]) => {
   MAP = m; G = g; CX = c; MONTHS = g.월;
   CONF = MONTHS.indexOf(g.확정월); if (CONF < 0) CONF = MONTHS.length - 2;
   if (S.gu && !g.구[S.gu]) S.gu = null;
