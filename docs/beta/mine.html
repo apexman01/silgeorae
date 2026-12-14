@@ -112,6 +112,14 @@
   .stl span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:var(--c)}
   .ans{background:#0f1013;color:#fff;border-radius:12px;padding:12px;font-size:13.5px;line-height:1.65;margin-top:10px}
   .ans b{color:#d3f60b}
+  .fst{background:#f6fdd0;border:1.5px solid #0f1013;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.6}
+  .fst p{margin:6px 0}
+  .fst table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+  .fst th,.fst td{border-top:1px solid #d9e6a0;padding:4px 4px;text-align:right}
+  .fst th:first-child,.fst td:first-child{text-align:left}
+  .fst th{font-weight:600;color:var(--sub)}
+  .fst td:first-child{white-space:nowrap}
+  .fst small{color:var(--sub);font-size:12px;display:block}
   .capnote{font-size:12px;color:var(--sub);line-height:1.6;margin:10px 0 0}
 </style>
 </head>
@@ -285,9 +293,11 @@ function capForm() {
   $("capCard").innerHTML = `<div class="card" id="capC"><h2>갈 수 있는 곳 <small>내 자본으로 살 수 있는 가격 → 생활권</small></h2>
     <div class="cin">${CFIELDS.map(([k, t, u, w, h]) => `<label class="${w}">${t}<div class="u"><input id="ci_${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="${k === "금리" ? "기본 " + +(D.기본금리_가정 * 100).toFixed(2) : ""}" value="${CIN[k] != null ? X.esc(CIN[k]) : ""}"><span>${u}</span></div>${h ? `<small style="font-weight:400;color:var(--mute)">${h}</small>` : ""}</label>`).join("")}</div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="ci_fst" ${CIN.첫 ? "checked" : ""} style="width:20px;height:20px"> 생애최초 주택 구입 <small style="color:var(--mute)">LTV ${Math.round(RULES.LTV.생애최초 * 100)}% (6개월 안 전입)</small></label>
+    <div id="fstNote"></div>
     <div id="capOut"></div>
     <p class="capnote">규칙 기준일 <b>${X.esc(RULES.기준일)}</b> · 참고용 · <b>최종 확인은 은행·세무사</b> · 입력값은 이 기기에만 저장</p></div>`;
-  $("ci_fst").onchange = e => { if (e.target.checked) CIN.첫 = "1"; else delete CIN.첫; X.store.set(CKEY, CIN); capRender(); };
+  $("ci_fst").onchange = e => { if (e.target.checked) CIN.첫 = "1"; else delete CIN.첫; X.store.set(CKEY, CIN); fstNote(); capRender(); };
+  fstNote();
   CFIELDS.forEach(([k]) => { $("ci_" + k).oninput = e => { const v = e.target.value.replace(/[^\d.]/g, ""); if (v) CIN[k] = v; else delete CIN[k]; X.store.set(CKEY, CIN); capRender(); }; });
 }
 const num = v => v == null || v === "" || isNaN(+v) ? null : +v;
@@ -310,7 +320,7 @@ function flowHtml({ b, r, 자본, 소득, rate, D, ltvP, tier }) {
     DSR: `<b>내 소득으로 감당할 수 있는 한도(DSR)</b>가 가장 먼저 걸렸어요. 소득이 늘거나 다른 대출을 갚으면 한도가 커집니다.`,
     월상환: `<b>내가 정한 월 상환액</b>이 가장 먼저 걸렸어요. 매달 더 낼 수 있다고 입력하면 한도가 커집니다.` };
   const first = [...sel][0];
-  if (CIN.첫 && sel.has("캡")) tips.캡 = `<b>생애최초라서 LTV는 70%</b>로 올라갔지만, 정부 대출 상한(${tier.한도}억)은 생애최초도 똑같이 적용돼서 <b>상한이 더 먼저 걸렸어요</b>. 그래서 집이 비싸면 일반 구입과 결과가 같아집니다. 집값이 약 ${(tier.한도 / 0.7).toFixed(1)}억 아래일 때만 70%의 효과가 나요.`;
+  if (CIN.첫 && sel.has("캡")) tips.캡 = `<b>생애최초라서 LTV는 70%</b>로 올라갔지만, 정부 대출 상한(${tier.한도}억)은 생애최초도 똑같이 적용돼서 <b>상한이 더 먼저 걸렸어요</b>. 그래서 집이 비싸면 일반 구입과 결과가 같아집니다. 집값이 약 ${(tier.한도 / 0.7).toFixed(1)}억 아래면 70%가 그대로 적용되고, 그 위에서는 상한까지만 받아요(집값이 ${(tier.한도 / 0.4).toFixed(0)}억 이상이면 일반 구입과 같아져요).`;
   return `<div class="flow"><h3>쉽게 풀어보기 <small style="font-weight:400;color:var(--mute);font-size:12px">내가 넣은 돈이 어디에 쓰이는지</small></h3>
   <p class="sub">집은 <b>내 돈 + 은행에서 빌린 돈</b>으로 삽니다. 은행은 무한정 빌려주지 않고, 아래 기준 중 <b>가장 작은 금액</b>까지만 빌려 줍니다. 순서대로 따라와 보세요.</p>
   <div class="fs"><div class="sh"><i>1</i>내가 넣은 것</div>
@@ -330,6 +340,26 @@ function flowHtml({ b, r, 자본, 소득, rate, D, ltvP, tier }) {
    <div class="ans">최대 <b>${e2(b.가격)}</b> 집까지 살 수 있어요.<br>은행에서 <b>${e2(b.대출)}</b> 빌리고, 내 돈 <b>${e2(b.필요현금)}</b>을 쓰고, <b>${e2(left)}</b>이 남아요.<br>가정 금리 ${+(rate * 100).toFixed(2)}%로 ${D.만기년}년 갚으면 <b>매달 약 ${man(monthly)}</b>이에요. <span style="opacity:.7;font-size:12px">(스트레스 금리는 한도 계산에만 쓰고 실제 이자는 아니에요)</span></div>
    <p>${tips[first] || ""}</p>
    <p class="g">참고용이에요. 실제 한도는 은행 심사에 따라 달라질 수 있습니다.</p></div></div>`;
+}
+
+/* 생애최초를 켰을 때: LTV 70%가 어디까지 효과 있는지 설명 */
+function fstNote() {
+  const o = $("fstNote"); if (!o) return;
+  if (!CIN.첫) { o.innerHTML = ""; return; }
+  const M = CAP.make(RULES), a = RULES.LTV.생애최초, g = M.ltv, cap1 = RULES.주담대캡_수도권규제.구간[0].한도;
+  const e1 = Math.round(cap1 / a * 10) / 10, e2 = cap1 / g, pa = Math.round(a * 100), pg = Math.round(g * 100);
+  const rows = [5, e1, 10, 15].map(P => {
+    const c = M.capOf(P), L1 = Math.min(P * g, c), L2 = Math.min(P * a, c), r2 = v => Math.round(v * 100) / 100;
+    const why = L2 > L1 + 1e-9 ? (P * a <= c + 1e-9 ? pa + "% 그대로" : "상한에서 멈춤") : "차이 없음";
+    return `<tr><td>${P}억</td><td>${r2(L1)}억</td><td><b>${r2(L2)}억</b></td><td>${why}</td></tr>`;
+  }).join("");
+  o.innerHTML = `<div class="fst"><b>생애최초를 켰어요</b> · 빌릴 수 있는 비율(LTV)이 ${pg}% → <b>${pa}%</b>로 올라갑니다.
+    <p>대출은 <b>"비율로 계산한 금액"과 "정부 상한(${cap1}억)" 중 작은 쪽</b>만 받아요. 생애최초는 비율만 올려 주고, <b>상한은 일반 구입과 똑같습니다.</b></p>
+    <p>① 집값 <b>${e1}억 이하</b>: ${pa}%가 그대로 적용돼 일반보다 훨씬 많이 빌려요.<br>
+    ② 집값 <b>${e1}억 ~ ${e2}억</b>: ${pa}%로 계산하면 ${cap1}억을 넘으니 <b>${cap1}억에서 멈춰요</b>. 그래도 일반(${pg}%)보다는 더 빌려요.<br>
+    ③ 집값 <b>${e2}억 이상</b>: 일반 구입도 ${pg}%가 ${cap1}억 이상이라 상한에 걸려요. <b>둘의 차이가 없어집니다.</b></p>
+    <table><tr><th>집값</th><th>일반(${pg}%)</th><th>생애최초(${pa}%)</th><th></th></tr>${rows}</table>
+    <small>${cap1}억 ÷ ${a} = ${e1}억, ${cap1}억 ÷ ${g} = ${e2}억. 생애최초는 6개월 안에 전입해야 합니다.</small></div>`;
 }
 function capRender() {
   const o = $("capOut"); if (!o || !RULES || !C) return;
