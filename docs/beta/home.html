@@ -17,8 +17,16 @@
 <title>서울 아파트 지도 · 아파트 데이터</title>
 <link rel="stylesheet" href="x.css?v=20261213">
 <style>
-  #splash{position:fixed;inset:0;z-index:100;background:#0f1013;display:flex;align-items:center;justify-content:center;animation:spOut .5s ease 1.6s forwards}
-  #splash img{mix-blend-mode:lighten;width:min(78vw,340px);height:auto;animation:spPop .8s cubic-bezier(.2,.8,.2,1) both}
+  #splash{position:fixed;inset:0;z-index:100;background:#0f1013;display:flex;align-items:center;justify-content:center;animation:spOut .5s ease 3.5s forwards}
+  #splash .sl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:800;font-size:clamp(30px,9.5vw,44px);letter-spacing:-1px;line-height:1.25;animation:slOut .45s ease 2.25s forwards}
+  #splash .sl span{display:block;opacity:0;transform:translateY(14px);animation:wIn .6s cubic-bezier(.2,.8,.2,1) forwards}
+  #splash .sl span:nth-child(1){animation-delay:.25s}
+  #splash .sl span:nth-child(2){animation-delay:.7s}
+  #splash .sl span:nth-child(3){animation-delay:1.15s;color:#d3f60b}
+  #splash .sl span:nth-child(4){animation-delay:1.6s}
+  #splash img{position:relative;mix-blend-mode:lighten;width:min(78vw,340px);height:auto;opacity:0;animation:spPop .8s cubic-bezier(.2,.8,.2,1) 2.5s both}
+  @keyframes wIn{to{opacity:1;transform:none}}
+  @keyframes slOut{to{opacity:0;transform:translateY(-10px);visibility:hidden}}
   @keyframes spPop{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
   @keyframes spOut{to{opacity:0;visibility:hidden}}
   @media(prefers-reduced-motion:reduce){#splash{display:none}}
@@ -86,8 +94,8 @@
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="img/logo-512.png" alt="아파트 데이터" width="512" height="512"></div>
-<script>try{if(sessionStorage.getItem("apt_splash"))document.getElementById("splash").remove();else{sessionStorage.setItem("apt_splash","1");setTimeout(function(){var e=document.getElementById("splash");e&&e.remove()},2200)}}catch(e){setTimeout(function(){var e=document.getElementById("splash");e&&e.remove()},2200)}</script>
+<div id="splash" aria-hidden="true" onclick="this.remove()"><div class="sl"><span>데이터로</span><span>시장을</span><span>읽는</span><span>사람들</span></div><img src="img/logo-512.png" alt="아파트 데이터" width="512" height="512"></div>
+<script>try{if(sessionStorage.getItem("apt_splash"))document.getElementById("splash").remove();else{sessionStorage.setItem("apt_splash","1");setTimeout(function(){var e=document.getElementById("splash");e&&e.remove()},4100)}}catch(e){setTimeout(function(){var e=document.getElementById("splash");e&&e.remove()},4100)}</script>
 <div class="wrap">
   <div class="top"><h1>서울 아파트 지도 </h1><span class="meta" id="meta"></span></div>
   <p class="lead">25개 구의 <span id="leadA">84㎡</span> 실거래 시세를 지도로 봅니다. 위 버튼으로 평형을 바꿀 수 있습니다. ▶를 누르면 2021년부터 지금까지 시세 변화가 지도 위에서 재생됩니다.</p>
