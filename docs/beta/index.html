@@ -1019,24 +1019,25 @@ const WMI = {};
 function loadImg(k, src) { return WMI[k] || (WMI[k] = new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; })); }
 async function brandFrame(cv) {
   const W = cv.width, H = cv.height, u = W / 500;   // 폰 화면 폭(약 500px) 기준 단위
-  const out = document.createElement("canvas"); out.width = W; out.height = H;
+  const strip = Math.round(34 * u);                  // 맨 아래 흰 줄: 내용을 가리지 않게 따로 붙임
+  const out = document.createElement("canvas"); out.width = W; out.height = H + strip;
   const g = out.getContext("2d");
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H + strip);
   g.drawImage(cv, 0, 0);
-  const [tile, corner] = await Promise.all([loadImg("t", "img/wm-tile.png"), loadImg("c", "img/wm-corner.png")]);
-  if (!tile || !corner) return out;
-  // 1) 사선 반복 워터마크 (옅게)
+  const [tile] = await Promise.all([loadImg("t", "img/wm-tile.png")]);
+  if (!tile) return out;
+  // 1) 사선 반복 워터마크 (옅게, 내용 위)
   const tw = 86 * u, th = tw * tile.height / tile.width;
-  g.save(); g.rotate(-22 * Math.PI / 180); g.globalAlpha = 0.085;
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.rotate(-22 * Math.PI / 180); g.globalAlpha = 0.085;
   const sx = 190 * u, sy = 120 * u, span = Math.hypot(W, H);
   for (let y = -span, r = 0; y < span; y += sy, r++) for (let x = -span + (r % 2) * sx / 2; x < span; x += sx) g.drawImage(tile, x - tw / 2, y - th / 2, tw, th);
   g.restore();
-  // 2) 오른쪽 아래 또렷한 표시
-  const pad = 10 * u, cw = 96 * u, ch = cw * corner.height / corner.width;
-  g.globalAlpha = 0.92; g.drawImage(corner, W - pad - cw, H - pad - ch - 16 * u, cw, ch); g.globalAlpha = 1;
-  g.textAlign = "right"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
-  g.font = `700 ${Math.round(11 * u)}px "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif`;
-  g.lineWidth = 3.5 * u; g.strokeStyle = "rgba(255,255,255,0.9)"; g.strokeText("데이터로 시장을 읽다", W - pad - 4 * u, H - pad);
-  g.fillStyle = "rgba(60,80,0,0.9)"; g.fillText("데이터로 시장을 읽다", W - pad - 4 * u, H - pad);
+  // 2) 아래 흰 줄: 오른쪽에 로고 + 슬로건
+  const pad = 10 * u, lh = 24 * u, lw = lh * tile.width / tile.height, cy = H + strip / 2;
+  g.drawImage(tile, W - pad - lw, cy - lh / 2, lw, lh);
+  g.textAlign = "right"; g.textBaseline = "middle";
+  g.font = `700 ${Math.round(11.5 * u)}px "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif`;
+  g.fillStyle = "#6b7280"; g.fillText("데이터로 시장을 읽다", W - pad - lw - 8 * u, cy);
   return out;
 }
 async function shotSaveMany(items, btn) {   // items: [{ el, name, fix, jpg }] — 아이폰은 공유창 한 번에, 갤럭시·PC는 차례로 내려받기(갤러리 Download 앨범)
