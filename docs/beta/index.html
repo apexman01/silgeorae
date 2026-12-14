@@ -1014,26 +1014,28 @@ async function shotBlob(el, fixClone, jpg) {   // 화면 요소 → PNG (jpg면 
   const bc = await brandFrame(cv);
   return new Promise(r => jpg ? bc.toBlob(r, "image/jpeg", 0.9) : bc.toBlob(r, "image/png"));
 }
-/* 저장 이미지에 아파트 데이터 브랜드 띠(위: 로고, 아래: 주소·저장일)를 붙임 */
-let WMK = null;
-function loadWmk() { return WMK || (WMK = new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = "img/wordmark.png"; })); }
+/* 저장 이미지에 '아파트 데이터' 워터마크: 사선으로 옅게 깔고, 오른쪽 아래에 또렷한 표시 한 번 */
 async function brandFrame(cv) {
-  const W = cv.width, u = W / 500;   // 폰 화면 폭(약 500px) 기준 단위
-  const top = Math.round(66 * u), bot = Math.round(30 * u), pad = Math.round(16 * u), BG = "#080a0c", LIME = "#d3f60b";
-  const out = document.createElement("canvas"); out.width = W; out.height = cv.height + top + bot;
+  const W = cv.width, H = cv.height, u = W / 500;   // 폰 화면 폭(약 500px) 기준 단위
+  const out = document.createElement("canvas"); out.width = W; out.height = H;
   const g = out.getContext("2d");
-  g.fillStyle = "#ffffff"; g.fillRect(0, 0, out.width, out.height);
-  g.fillStyle = BG; g.fillRect(0, 0, W, top);
-  const im = await loadWmk();
-  if (im) { const h = top, w = im.width * h / im.height; g.drawImage(im, pad - Math.round(8 * u), 0, w, h); }
-  else { g.fillStyle = "#fff"; g.font = `800 ${Math.round(24 * u)}px sans-serif`; g.fillText("아파트 데이터", pad, top * 0.62); }
-  g.textAlign = "right"; g.textBaseline = "middle";
-  g.fillStyle = LIME; g.font = `700 ${Math.round(12.5 * u)}px sans-serif`; g.fillText("데이터로 시장을 읽다", W - pad, top * 0.5);
-  g.drawImage(cv, 0, top);
-  g.fillStyle = BG; g.fillRect(0, top + cv.height, W, bot);
-  const d = new Date(), ds = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
-  g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = LIME; g.font = `700 ${Math.round(11.5 * u)}px sans-serif`; g.fillText("아파트 데이터", pad, top + cv.height + bot / 2);
-  g.textAlign = "right"; g.fillStyle = "#aab0b8"; g.font = `${Math.round(11 * u)}px sans-serif`; g.fillText(`참고용 · ${ds} 저장`, W - pad, top + cv.height + bot / 2);
+  g.drawImage(cv, 0, 0);
+  const FONT = `800 italic ${Math.round(24 * u)}px "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif`;
+  // 1) 사선 반복 워터마크 (옅게)
+  g.save(); g.rotate(-22 * Math.PI / 180); g.font = FONT; g.textAlign = "center"; g.textBaseline = "middle";
+  const sx = 230 * u, sy = 150 * u, span = Math.hypot(W, H);
+  for (let y = -span, r = 0; y < span; y += sy, r++) for (let x = -span + (r % 2) * sx / 2; x < span; x += sx) {
+    g.fillStyle = "rgba(15,16,19,0.075)"; g.fillText("아파트", x - 26 * u, y);
+    g.fillStyle = "rgba(100,130,0,0.13)"; g.fillText("데이터", x + 44 * u, y);
+  }
+  g.restore();
+  // 2) 오른쪽 아래 또렷한 표시 (글자 아래 옅은 흰 테두리로 어느 배경에서도 보이게)
+  const pad = 12 * u; g.textAlign = "right"; g.textBaseline = "alphabetic";
+  g.font = `800 italic ${Math.round(20 * u)}px "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif`;
+  g.lineJoin = "round"; g.lineWidth = 4 * u; g.strokeStyle = "rgba(255,255,255,0.85)";
+  g.strokeText("아파트 데이터", W - pad, H - pad - 14 * u); g.fillStyle = "rgba(15,16,19,0.78)"; g.fillText("아파트 데이터", W - pad, H - pad - 14 * u);
+  g.font = `600 ${Math.round(11 * u)}px "Pretendard","Noto Sans KR",sans-serif`; g.lineWidth = 3 * u;
+  g.strokeText("데이터로 시장을 읽다", W - pad, H - pad); g.fillStyle = "rgba(60,80,0,0.85)"; g.fillText("데이터로 시장을 읽다", W - pad, H - pad);
   return out;
 }
 async function shotSaveMany(items, btn) {   // items: [{ el, name, fix, jpg }] — 아이폰은 공유창 한 번에, 갤럭시·PC는 차례로 내려받기(갤러리 Download 앨범)
