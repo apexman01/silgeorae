@@ -1011,7 +1011,31 @@ async function shotBlob(el, fixClone, jpg) {   // 화면 요소 → PNG (jpg면 
       doc.querySelectorAll(".scroll").forEach(x => { x.style.overflow = "visible"; });   // 옆으로 넘치는 표도 다 찍히게
       if (fixClone) fixClone(doc);
     } });
-  return new Promise(r => jpg ? cv.toBlob(r, "image/jpeg", 0.9) : cv.toBlob(r, "image/png"));
+  const bc = await brandFrame(cv);
+  return new Promise(r => jpg ? bc.toBlob(r, "image/jpeg", 0.9) : bc.toBlob(r, "image/png"));
+}
+/* 저장 이미지에 아파트 데이터 브랜드 띠(위: 로고, 아래: 주소·저장일)를 붙임 */
+let WMK = null;
+function loadWmk() { return WMK || (WMK = new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = "img/wordmark.png"; })); }
+async function brandFrame(cv) {
+  const W = cv.width, u = W / 500;   // 폰 화면 폭(약 500px) 기준 단위
+  const top = Math.round(66 * u), bot = Math.round(30 * u), pad = Math.round(16 * u), BG = "#080a0c", LIME = "#d3f60b";
+  const out = document.createElement("canvas"); out.width = W; out.height = cv.height + top + bot;
+  const g = out.getContext("2d");
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, out.width, out.height);
+  g.fillStyle = BG; g.fillRect(0, 0, W, top);
+  const im = await loadWmk();
+  if (im) { const h = top, w = im.width * h / im.height; g.drawImage(im, pad - Math.round(8 * u), 0, w, h); }
+  else { g.fillStyle = "#fff"; g.font = `800 ${Math.round(24 * u)}px sans-serif`; g.fillText("아파트 데이터", pad, top * 0.62); }
+  g.textAlign = "right"; g.textBaseline = "middle";
+  g.fillStyle = LIME; g.font = `700 ${Math.round(12.5 * u)}px sans-serif`; g.fillText("서울 아파트 실거래 데이터", W - pad, top * 0.40);
+  g.fillStyle = "#aab0b8"; g.font = `${Math.round(11 * u)}px sans-serif`; g.fillText("apexman01.github.io/silgeorae", W - pad, top * 0.66);
+  g.drawImage(cv, 0, top);
+  g.fillStyle = BG; g.fillRect(0, top + cv.height, W, bot);
+  const d = new Date(), ds = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+  g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = LIME; g.font = `700 ${Math.round(11.5 * u)}px sans-serif`; g.fillText("아파트 데이터", pad, top + cv.height + bot / 2);
+  g.textAlign = "right"; g.fillStyle = "#aab0b8"; g.font = `${Math.round(11 * u)}px sans-serif`; g.fillText(`참고용 · ${ds} 저장`, W - pad, top + cv.height + bot / 2);
+  return out;
 }
 async function shotSaveMany(items, btn) {   // items: [{ el, name, fix, jpg }] — 아이폰은 공유창 한 번에, 갤럭시·PC는 차례로 내려받기(갤러리 Download 앨범)
   if (btn.classList.contains("busy")) return; btn.classList.add("busy");
@@ -1152,7 +1176,7 @@ function oneBuild() {
     src.push(`정비사업 ${JB.src}${JB.asof ? ` ${JB.asof.slice(2, 4)}년 ${+JB.asof.slice(5, 7)}월말` : ""}`);
   }
   if (!isTop && z.kind === "base") src.push("생활권 구분 훨훨 강의자료");
-  h += `<div class="sh-src">출처 ${src.join(" · ")} · 참고용 · apexman01.github.io/silgeorae · 만든이 비상</div>`;
+  h += `<div class="sh-src">출처 ${src.join(" · ")} · 참고용 · 아파트 데이터</div>`;
   sh.innerHTML = h;
   oneFit();
 }
