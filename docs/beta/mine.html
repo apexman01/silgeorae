@@ -86,6 +86,32 @@
   .rz a b{flex:none;font-size:14px;text-align:right}
   .capd p{font-size:12.5px;color:var(--sub);line-height:1.6;margin:8px 0 0}
   .brk .sm{font-size:11.5px;color:var(--mute);border-top:0;padding-top:0;justify-content:flex-start}
+  .flow{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .flow h3{font-size:16px;margin:0 0 2px}
+  .flow .sub{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.55}
+  .fs{margin-top:14px}
+  .fs .sh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;flex-wrap:wrap}
+  .fs .sh i{flex:none;width:22px;height:22px;border-radius:50%;background:#0f1013;color:#d3f60b;font-style:normal;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center}
+  .fs p{font-size:13px;line-height:1.6;margin:6px 0;color:var(--ink)}
+  .fs p.g{color:var(--sub);font-size:12.5px}
+  .inp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .inp div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--sub)}
+  .inp b{display:block;font-size:16px;color:var(--ink)}
+  .lim{margin-top:8px;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff}
+  .lim.sel{border-color:#0f1013;background:#f6fdd0}
+  .lim .lt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;font-weight:700}
+  .lim .lt b{font-size:17px}
+  .lim .tg{display:inline-block;background:#0f1013;color:#d3f60b;font-size:11.5px;padding:1px 7px;border-radius:99px;margin-left:6px;font-weight:700}
+  .lim .ex{font-size:12.5px;color:var(--sub);line-height:1.55;margin-top:3px}
+  .lim .bar{height:6px;border-radius:3px;background:#e6e9ed;margin-top:6px;overflow:hidden}
+  .lim .bar i{display:block;height:100%;background:#9aa3ad}
+  .lim.sel .bar i{background:#0f1013}
+  .stk{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0 4px}
+  .stk i{display:block;height:100%}
+  .stl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub)}
+  .stl span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:var(--c)}
+  .ans{background:#0f1013;color:#fff;border-radius:12px;padding:12px;font-size:13.5px;line-height:1.65;margin-top:10px}
+  .ans b{color:#d3f60b}
   .capnote{font-size:12px;color:var(--sub);line-height:1.6;margin:10px 0 0}
 </style>
 </head>
@@ -266,6 +292,44 @@ function capForm() {
 }
 const num = v => v == null || v === "" || isNaN(+v) ? null : +v;
 const ek = v => v == null ? "-" : (Math.round(v * 100) / 100).toString() + "억";   // 억 단위 숫자 표시
+
+/* ---------- 쉽게 풀어보기: 입력한 돈이 어디에 쓰이는지 흐름으로 설명 ---------- */
+function flowHtml({ b, r, 자본, 소득, rate, D, ltvP, tier }) {
+  const man = v => Math.round(v).toLocaleString() + "만원";
+  const e2 = v => ek(Math.round(v * 100) / 100);
+  const 월소득 = 소득 / 12, 기타 = num(CIN.기타) || 0, 월감당 = num(CIN.월);
+  const sel = new Set(b.제약.split("·"));
+  const L = b.한도들, fin = v => v != null && v !== Infinity;
+  const max = Math.max(...[L.LTV, L.캡, L.DSR, L.월상환].filter(fin));
+  const yr = Math.max(0, 소득 / 1e4 * D.은행 - 기타 / 1e4), sr = rate + D.스트레스금리_수도권;
+  const lim = (k, name, ex, val) => !fin(val) ? "" : `<div class="lim ${sel.has(k) ? "sel" : ""}"><div class="lt"><span>${name}${sel.has(k) ? '<span class="tg">여기서 막힘 ✓</span>' : ""}</span><b class="num">${e2(val)}</b></div><div class="ex">${ex}</div><div class="bar"><i style="width:${Math.max(3, val / max * 100)}%"></i></div></div>`;
+  const mine = b.가격 - b.대출, tax = b.취득세, fee = b.중개보수, left = Math.max(0, 자본 - b.필요현금);
+  const monthly = b.대출 * 1e4 / CAP.annuity(rate, D.만기년);
+  const tips = { LTV: `집값의 ${ltvP}%까지만 빌려 주는 게 가장 먼저 걸렸어요. 집값이 오르면 그만큼 <b>내 돈이 더 필요</b>합니다. (생애최초면 70%까지 빌릴 수 있어요)`,
+    캡: `정부가 정한 <b>대출 상한(${tier.한도}억)</b>이 가장 먼저 걸렸어요. 집값이 15억·25억 선을 넘으면 상한이 확 줄어듭니다.`,
+    DSR: `<b>내 소득으로 감당할 수 있는 한도(DSR)</b>가 가장 먼저 걸렸어요. 소득이 늘거나 다른 대출을 갚으면 한도가 커집니다.`,
+    월상환: `<b>내가 정한 월 상환액</b>이 가장 먼저 걸렸어요. 매달 더 낼 수 있다고 입력하면 한도가 커집니다.` };
+  const first = [...sel][0];
+  return `<div class="flow"><h3>쉽게 풀어보기 <small style="font-weight:400;color:var(--mute);font-size:12px">내가 넣은 돈이 어디에 쓰이는지</small></h3>
+  <p class="sub">집은 <b>내 돈 + 은행에서 빌린 돈</b>으로 삽니다. 은행은 무한정 빌려주지 않고, 아래 기준 중 <b>가장 작은 금액</b>까지만 빌려 줍니다. 순서대로 따라와 보세요.</p>
+  <div class="fs"><div class="sh"><i>1</i>내가 넣은 것</div>
+   <div class="inp"><div>가용 자본<b class="num">${ek(자본)}</b>지금 쓸 수 있는 현금</div><div>연소득<b class="num">${man(소득)}</b>월 약 ${man(월소득)}</div>${기타 ? `<div>기타 대출 상환<b class="num">${man(기타)}/년</b>이미 갚는 돈</div>` : ""}${월감당 != null ? `<div>감당 월 상환액<b class="num">${man(월감당)}</b>매달 갚을 수 있는 돈</div>` : ""}</div>
+   <p class="g">자본은 <b>집값의 일부 + 세금 + 수수료</b>를 내는 데 쓰입니다(3단계). 소득은 은행이 <b>"이 사람이 매달 갚을 수 있나?"</b>를 따질 때 쓰입니다(2단계).</p></div>
+  <div class="fs"><div class="sh"><i>2</i>은행이 빌려줄 수 있는 돈 <small style="font-weight:400;color:var(--mute)">${e2(b.가격)} 집 기준 · 가장 작은 값이 최종</small></div>
+   ${lim("LTV", `집값 기준 · LTV ${ltvP}%`, `집을 담보로 잡으니 <b>집값의 ${ltvP}%까지만</b> 빌려 줘요. ${e2(b.가격)} × ${ltvP}%`, L.LTV)}
+   ${lim("캡", `정부 대출 상한`, `서울은 집값 구간마다 상한이 달라요. ${tier.상한가 == null ? "25억 초과" : tier.상한가 + "억 이하"} 집은 최대 ${tier.한도}억`, L.캡)}
+   ${lim("DSR", `내 소득 기준 · DSR ${D.은행 * 100}%`, `1년에 갚는 원리금(원금+이자)이 <b>연소득의 ${D.은행 * 100}%</b>를 넘으면 안 돼요. 연 ${man(yr * 1e4)}까지 → 월 약 ${man(yr * 1e4 / 12)}. 금리가 오를 때를 대비해 <b>${+(rate * 100).toFixed(2)}% + 스트레스 ${D.스트레스금리_수도권 * 100}% = ${+(sr * 100).toFixed(2)}%</b>로 ${D.만기년}년 갚는다고 보고 계산(스트레스 DSR)`, L.DSR)}
+   ${lim("월상환", `내가 감당할 월 상환액`, `매달 ${man(월감당 || 0)}씩 ${D.만기년}년 갚을 수 있는 대출 크기 (금리 ${+(rate * 100).toFixed(2)}%)`, L.월상환)}
+   <p>→ 이 중 가장 작은 <b>${e2(b.대출)}</b>이 실제 대출 금액이에요.</p></div>
+  <div class="fs"><div class="sh"><i>3</i>내 돈 ${ek(자본)}은 어디로 갈까</div>
+   <div class="stk"><i style="width:${mine / 자본 * 100}%;background:#0f1013"></i><i style="width:${tax / 자본 * 100}%;background:#d3f60b"></i><i style="width:${fee / 자본 * 100}%;background:#7db144"></i><i style="width:${left / 자본 * 100}%;background:#d5d9de"></i></div>
+   <div class="stl"><span style="--c:#0f1013">집값 중 내 몫 ${e2(mine)}</span><span style="--c:#d3f60b">취득세 ${e2(tax)}</span><span style="--c:#7db144">중개보수 ${e2(fee)}</span><span style="--c:#d5d9de">남는 돈 ${e2(left)}</span></div>
+   <p class="g">집값 ${e2(b.가격)} = 은행 대출 ${e2(b.대출)} + 내 돈 ${e2(mine)}. 여기에 집 살 때 한 번 내는 <b>취득세</b>(나라에 내는 세금)와 <b>중개보수</b>(부동산 수수료)가 따로 붙어요.</p></div>
+  <div class="fs"><div class="sh"><i>4</i>그래서 결론</div>
+   <div class="ans">최대 <b>${e2(b.가격)}</b> 집까지 살 수 있어요.<br>은행에서 <b>${e2(b.대출)}</b> 빌리고, 내 돈 <b>${e2(b.필요현금)}</b>을 쓰고, <b>${e2(left)}</b>이 남아요.<br>가정 금리 ${+(rate * 100).toFixed(2)}%로 ${D.만기년}년 갚으면 <b>매달 약 ${man(monthly)}</b>이에요. <span style="opacity:.7;font-size:12px">(스트레스 금리는 한도 계산에만 쓰고 실제 이자는 아니에요)</span></div>
+   <p>${tips[first] || ""}</p>
+   <p class="g">참고용이에요. 실제 한도는 은행 심사에 따라 달라질 수 있습니다.</p></div></div>`;
+}
 function capRender() {
   const o = $("capOut"); if (!o || !RULES || !C) return;
   const 자본 = num(CIN.자본), 소득 = num(CIN.소득);
@@ -282,6 +346,7 @@ function capRender() {
     <div><small>강의 공식 (자본 ÷ ${+(1 - ltvP / 100).toFixed(2)})</small><b class="num">${ek(Math.round(r.강의 * 10) / 10)}</b><em>규제지역 어림셈</em></div>
     <div><small>차이</small><b class="num ${diff < 0 ? "down" : "up"}">${diff < 0 ? "−" : "+"}${ek(Math.abs(Math.round(diff * 10) / 10))}</b><em>정밀 − 강의</em></div></div>
     <div class="why">한도를 정한 것: <b>${why}</b> → 대출 ${ek(b.대출)}</div>`;
+  h += flowHtml({ b, r, 자본, 소득, rate, D, ltvP, tier });
   if (r.절벽) { const c = r.절벽; h += `<div class="cliff"><b>⚠ ${c.경계}억 절벽에 걸렸어요</b><br>${c.경계}억을 넘으면 주담대 한도가 <b>${c.한도전}억 → ${c.한도후}억</b>으로 줄어, ${ek(c.위.가격)} 집은 현금 <b>${ek(c.위.필요현금)}</b>이 필요합니다(지금보다 ${ek(c.부족)} 더). 한도가 그대로라면 ${ek(c.절벽없으면)}까지 갈 수 있는 자본입니다.</div>`; }
   h += `<details class="gsrc capd" style="margin-top:8px"><summary><span class="gs2">ⓘ 계산 내역 (${ek(b.가격)} 기준)</span></summary><div class="brk" style="margin-top:6px">
     <div><span>집값</span><b>${ek(b.가격)}</b></div>
