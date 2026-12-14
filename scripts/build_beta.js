@@ -33,6 +33,7 @@ const USE_PATCH = !args.includes("--no-patch");
 const SUMMARY = path.resolve(ROOT, USE_PATCH ? "docs/beta/data/summary" : "docs/data/summary");
 
 const AREAS = { "84": [80, 90], "59": [55, 66] };   // 서울 기준선(사이클·구별)용 좁은 구간
+const AREAS_GU = { "59": [55, 66], "74": [70, 80], "100": [95, 999] };   // 구별 지도의 다른 평형(84는 AREAS["84"]=80~90)
 const AREAS_CX = { "84": [70, 95], "59": [50, 70] };   // 단지 대표 평형 구간(넓힘): 84=전용 70~95㎡, 59=50~70㎡ (대형 95㎡↑은 제외)
 const norm = s => String(s).replace(/\s+/g, "").toLowerCase();
 const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -205,7 +206,12 @@ function buildData() {
     const pt = peakTrough(s) || {};
     let ci = LAST_OK; while (ci >= 0 && (s[ci] == null || j[ci] == null)) ci--;
     const n6 = D.sale.filter(r => r[1] >= 80 && r[1] < 90 && r[2] >= from6).length;
-    GU[gu] = { 코드: code, 매매: s, 전세: j, ...pt, 전세가율: ci >= 0 ? Math.round(j[ci] / s[ci] * 1000) / 10 : null, 거래6개월: n6 };
+    GU[gu] = { 코드: code, 매매: s, 전세: j, ...pt, 전세가율: ci >= 0 ? Math.round(j[ci] / s[ci] * 1000) / 10 : null, 거래6개월: n6, 평형: {} };
+    for (const [A, ar] of Object.entries(AREAS_GU)) {   // 다른 평형(59·74·95㎡↑)도 같은 방식으로
+      const s2 = rolling(D.sale, ar), j2 = rolling(D.jeonse.filter(r => !r[6]), ar), pt2 = peakTrough(s2) || {};
+      let c2 = LAST_OK; while (c2 >= 0 && (s2[c2] == null || j2[c2] == null)) c2--;
+      GU[gu].평형[A] = { 매매: s2, 전세: j2, ...pt2, 전세가율: c2 >= 0 ? Math.round(j2[c2] / s2[c2] * 1000) / 10 : null, 거래6개월: D.sale.filter(r => r[1] >= ar[0] && r[1] < ar[1] && r[2] >= from6).length };
+    }
 
     // 생활권 대표 단지 (시세 요약 파일에서 단지 목록·세대수·준공을 그대로 씀)
     const SUM = JSON.parse(fs.readFileSync(path.join(SUMMARY, `${code}.json`), "utf8"));
@@ -276,7 +282,7 @@ const meta = { 기준월: lastYm, 확정월: months[LAST_OK], 잠정월: lastYm,
   기준일: { 자료: lastYm, 확정: months[LAST_OK], 잠정: lastYm, 갱신: INDEX.updated }, 만든곳: "scripts/build_beta.js" };
 fs.writeFileSync(path.join(OUT, "map.json"), JSON.stringify(buildMap()));
 const { GU, CX, ZONES } = buildData();
-fs.writeFileSync(path.join(OUT, "gu.json"), JSON.stringify({ ...meta, 설명: "구별 84㎡ 3개월 이동 중간값(만원). 매매=해제·직거래 제외, 전세=신규 계약. 전고점=2021~22년 최고, 전저점=그 뒤 최저.", 구: GU }));
+fs.writeFileSync(path.join(OUT, "gu.json"), JSON.stringify({ ...meta, 설명: "구별 84㎡(전용 80~90㎡) 3개월 이동 중간값(만원). 구.평형 = 다른 평형(59=55~66㎡, 74=70~80㎡, 100=95㎡↑) 같은 방식. 매매=해제·직거래 제외, 전세=신규 계약. 전고점=2021~22년 최고, 전저점=그 뒤 최저.", 구: GU }));
 // 생활권 화면용 작은 파일: 생활권마다 사이클 성적(하락기 거래·낙폭·상승률·회복률)과 '하락기에도 잘 팔린 단지' 상위 3
 const CY = {};
 ZONES.forEach(z => {
