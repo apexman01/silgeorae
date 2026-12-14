@@ -31,10 +31,11 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
   // 화면 맨 아래 안내 줄: 참고용 문구 + 정식 사이트 링크 (메뉴는 5칸 유지)
   const off = document.createElement("p");
   off.className = "xoff";
-  off.style.cssText = "max-width:720px;margin:18px auto 0;padding:10px 16px 4px;border-top:1px solid #e6e8eb;font-size:12px;line-height:1.6;color:#9aa0a8;font-family:inherit";
-  off.innerHTML = '참고용 정보이며 투자 권유가 아닙니다. 최종 판단은 직접 확인하세요.';
+  off.style.cssText = "max-width:720px;margin:18px auto 0;padding:10px 16px 4px;border-top:1px solid #e6e8eb;font-size:12px;line-height:1.6;color:#6b7280;font-family:inherit";
+  const VER = "2026-12-14";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
+  off.innerHTML = '참고용 정보이며 투자 권유가 아닙니다. 최종 판단은 직접 확인하세요.<br><a href="terms.html" style="color:inherit">이용 안내·개인정보</a> · 화면 버전 ' + VER;
   // 브랜드 색(brand.css) + 맨 위 로고 바
-  if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261213b"; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261214"; document.head.appendChild(l); }
   const bar = document.createElement("div");
   bar.className = "brandbar";
   bar.innerHTML = '<a href="home.html" aria-label="아파트 데이터 홈"><img src="img/wordmark.png" alt="아파트 데이터" height="40"></a>';
