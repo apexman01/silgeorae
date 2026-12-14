@@ -1024,7 +1024,7 @@ async function brandFrame(cv) {
   const g = out.getContext("2d");
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H + strip);
   g.drawImage(cv, 0, 0);
-  const [tile] = await Promise.all([loadImg("t", "img/wm-tile.png")]);
+  const [tile, logo] = await Promise.all([loadImg("t", "img/wm-tile.png"), loadImg("l", "img/wm-logo.png")]);
   if (!tile) return out;
   // 1) 사선 반복 워터마크 (옅게, 내용 위)
   const tw = 86 * u, th = tw * tile.height / tile.width;
@@ -1033,8 +1033,8 @@ async function brandFrame(cv) {
   for (let y = -span, r = 0; y < span; y += sy, r++) for (let x = -span + (r % 2) * sx / 2; x < span; x += sx) g.drawImage(tile, x - tw / 2, y - th / 2, tw, th);
   g.restore();
   // 2) 아래 흰 줄: 오른쪽에 로고 + 슬로건
-  const pad = 10 * u, lh = 24 * u, lw = lh * tile.width / tile.height, cy = H + strip / 2;
-  g.drawImage(tile, W - pad - lw, cy - lh / 2, lw, lh);
+  const L = logo || tile, pad = 10 * u, lh = 26 * u, lw = lh * L.width / L.height, cy = H + strip / 2;
+  g.drawImage(L, W - pad - lw, cy - lh / 2, lw, lh);
   g.textAlign = "right"; g.textBaseline = "middle";
   g.font = `700 ${Math.round(11.5 * u)}px "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif`;
   g.fillStyle = "#6b7280"; g.fillText("데이터로 시장을 읽다", W - pad - lw - 8 * u, cy);
