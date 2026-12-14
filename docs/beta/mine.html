@@ -310,6 +310,7 @@ function flowHtml({ b, r, 자본, 소득, rate, D, ltvP, tier }) {
     DSR: `<b>내 소득으로 감당할 수 있는 한도(DSR)</b>가 가장 먼저 걸렸어요. 소득이 늘거나 다른 대출을 갚으면 한도가 커집니다.`,
     월상환: `<b>내가 정한 월 상환액</b>이 가장 먼저 걸렸어요. 매달 더 낼 수 있다고 입력하면 한도가 커집니다.` };
   const first = [...sel][0];
+  if (CIN.첫 && sel.has("캡")) tips.캡 = `<b>생애최초라서 LTV는 70%</b>로 올라갔지만, 정부 대출 상한(${tier.한도}억)은 생애최초도 똑같이 적용돼서 <b>상한이 더 먼저 걸렸어요</b>. 그래서 집이 비싸면 일반 구입과 결과가 같아집니다. 집값이 약 ${(tier.한도 / 0.7).toFixed(1)}억 아래일 때만 70%의 효과가 나요.`;
   return `<div class="flow"><h3>쉽게 풀어보기 <small style="font-weight:400;color:var(--mute);font-size:12px">내가 넣은 돈이 어디에 쓰이는지</small></h3>
   <p class="sub">집은 <b>내 돈 + 은행에서 빌린 돈</b>으로 삽니다. 은행은 무한정 빌려주지 않고, 아래 기준 중 <b>가장 작은 금액</b>까지만 빌려 줍니다. 순서대로 따라와 보세요.</p>
   <div class="fs"><div class="sh"><i>1</i>내가 넣은 것</div>
