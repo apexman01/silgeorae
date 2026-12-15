@@ -1,0 +1,15 @@
+{
+  "name": "아파트 데이터",
+  "short_name": "아파트데이터",
+  "description": "데이터로 시장을 읽다 — 서울 아파트 시세·생활권·동별 순위",
+  "lang": "ko",
+  "start_url": "home.html?from=app",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1013",
+  "theme_color": "#0f1013",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

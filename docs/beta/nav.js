@@ -32,15 +32,37 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
   const off = document.createElement("p");
   off.className = "xoff";
   off.style.cssText = "max-width:720px;margin:18px auto 0;padding:10px 16px 4px;border-top:1px solid #e6e8eb;font-size:12px;line-height:1.6;color:#6b7280;font-family:inherit";
-  const VER = "2026-12-14";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
+  const VER = "2026-12-15";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
   off.innerHTML = '참고용 정보이며 투자 권유가 아닙니다. 최종 판단은 직접 확인하세요.<br><a href="terms.html" style="color:inherit">이용 안내·개인정보</a> · 화면 버전 ' + VER;
   // 브랜드 색(brand.css) + 맨 위 로고 바
   if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261214"; document.head.appendChild(l); }
   const bar = document.createElement("div");
   bar.className = "brandbar";
   bar.innerHTML = '<a href="home.html" aria-label="아파트 데이터 홈"><img src="img/wordmark.png" alt="아파트 데이터" height="40"></a>';
+  // 앱 설치(PWA) 등록 + 안내 줄: 인스타·카톡 등 앱 안에서 열었을 때 / 아이폰 사파리에서 홈 화면에 추가하는 법
+  try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+  const hint = (() => {
+    const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    const ua = navigator.userAgent || "", now = Date.now();
+    const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+    if (standalone) return null;
+    let kind = null, msg = "";
+    if (/Instagram|FBAN|FBAV|KAKAOTALK|NAVER\(inapp|; wv\)|Line\//i.test(ua)) { kind = "inapp"; msg = "지금은 앱 안의 임시 화면입니다. 오른쪽 위 <b>⋯</b> → <b>기본 브라우저로 열기</b>를 하면 앱 설치·로그인을 쓸 수 있어요."; }
+    else if (/iPhone|iPad/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS/.test(ua)) {
+      const n = (+ls.get("apt_visits") || 0) + 1; ls.set("apt_visits", String(n));
+      if (n >= 3) { kind = "ios"; msg = "홈 화면에 앱처럼 추가: 아래 <b>공유(□↑)</b> → <b>홈 화면에 추가</b>"; }
+    }
+    if (!kind) return null;
+    const until = +ls.get("apt_hint_" + kind) || 0; if (until > now) return null;
+    const el = document.createElement("div"); el.className = "xhint";
+    el.style.cssText = "background:#f3f9d2;color:#2a2f10;font-size:12.5px;line-height:1.5;padding:8px 40px 8px 16px;position:relative;border-bottom:1px solid #d9e58a;font-family:inherit";
+    el.innerHTML = msg + '<button type="button" aria-label="닫기" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;width:36px;height:36px;color:#2a2f10;cursor:pointer">×</button>';
+    el.querySelector("button").onclick = () => { ls.set("apt_hint_" + kind, String(now + (kind === "ios" ? 30 : 3) * 864e5)); el.remove(); };
+    return el;
+  })();
   const add = () => {
     document.body.prepend(bar);
+    if (hint) bar.after(hint);
     (document.querySelector(".wrap") || document.body).appendChild(off);
     document.body.appendChild(nav); document.body.classList.add("has-bnav");
   };
