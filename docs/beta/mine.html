@@ -188,7 +188,7 @@ function searchBox(box, ph, onPick) {   // 단지 검색 (이름·초성)
 function pick() {
   $("out").innerHTML = "";
   $("pickBox").innerHTML = `<div id="pb"></div><div class="empty" style="margin-top:12px">내 단지(또는 관심 단지)를 검색해서 고르세요.</div>`;
-  searchBox($("pb"), "단지 이름·초성 (예: 고덕그라시움, ㄱㄷㄱㄹ)", x => { ME = { id: x.id, area: x.c["84"] ? "84" : "59" }; X.store.set(KEY, ME); show(); });
+  searchBox($("pb"), "단지 이름·초성 (예: 고덕그라시움, ㄱㄷㄱㄹ)", x => { ME = { id: x.id, area: x.c["84"] ? "84" : "59" }; X.store.set(KEY, ME), window.AptSync && AptSync.push(); show(); });
 }
 // 순위: 같은 평형 시세가 높은 순 (생활권 안 / 서울 전체 대표 단지)
 function ranks(x, A) {
@@ -294,9 +294,9 @@ function show() {
   }, 50));
   $("chg").onclick = pick;
   const am = $("altMore"); if (am) am.onclick = () => { ALT_N += 10; show(); };
-  if ($("tgBox")) searchBox($("tgBox"), "가고 싶은 단지 이름·초성", y => { TG = { id: y.id }; TPICK = false; X.store.set(TKEY, TG); show(); setTimeout(() => $("tgCard").scrollIntoView({ behavior: "smooth", block: "start" }), 50); });
+  if ($("tgBox")) searchBox($("tgBox"), "가고 싶은 단지 이름·초성", y => { TG = { id: y.id }; TPICK = false; X.store.set(TKEY, TG), window.AptSync && AptSync.push(); show(); setTimeout(() => $("tgCard").scrollIntoView({ behavior: "smooth", block: "start" }), 50); });
   const tc = $("tgChg"); if (tc) tc.onclick = () => { TPICK = true; show(); $("tgCard").scrollIntoView({ block: "start" }); };
-  const sa = $("segA"); if (sa) sa.onclick = e => { const b = e.target.closest("button"); if (!b) return; ME.area = b.dataset.v; X.store.set(KEY, ME); show(); };
+  const sa = $("segA"); if (sa) sa.onclick = e => { const b = e.target.closest("button"); if (!b) return; ME.area = b.dataset.v; X.store.set(KEY, ME), window.AptSync && AptSync.push(); show(); };
 }
 
 /* ---------- 갈 수 있는 곳: 자본 계산기 → 생활권 추천 (규칙 data/rules.json, 계산 cap.js) ---------- */

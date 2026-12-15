@@ -65,6 +65,8 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
     if (hint) bar.after(hint);
     (document.querySelector(".wrap") || document.body).appendChild(off);
     document.body.appendChild(nav); document.body.classList.add("has-bnav");
+    // 로그인·계정 저장(sync.js): 설정값 파일을 먼저 읽고 이어서 불러옴
+    const sj = document.createElement("script"); sj.src = "firebase-config.js?v=20261215"; sj.onload = () => { const s2 = document.createElement("script"); s2.src = "sync.js?v=20261215"; document.head.appendChild(s2); }; document.head.appendChild(sj);
   };
   if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
 })();

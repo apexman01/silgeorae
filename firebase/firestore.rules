@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 사용자 한 명 = 문서 하나(users/{uid}). 본인만 읽고 쓸 수 있고, 다른 곳은 모두 막는다.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      // 새로 만들 때는 무료 등급(free)만 가능. 등급(plan)은 사용자가 바꿀 수 없다(나중에 결제 서버만 변경).
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['fav','mine','target','plan','notify','t','created'])
+        && request.resource.data.plan == 'free';
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['fav','mine','target','plan','notify','t','created'])
+        && request.resource.data.plan == resource.data.plan;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
