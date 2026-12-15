@@ -15,7 +15,7 @@ const X = (() => {
   // 색: 순차(파랑) / 발산(파랑-흰-빨강, 오르면 빨강)
   const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return "#" + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, "0")).join(""); };
   const ramp = (stops, t) => { t = Math.max(0, Math.min(1, t)); const n = stops.length - 1, i = Math.min(n - 1, Math.floor(t * n)); return mix(stops[i], stops[i + 1], t * n - i); };
-  const SEQ = ["#f1f6e9", "#d9e8c2", "#b0d283", "#7db144", "#43882a", "#1c5a22"];   // 시세 높낮이는 초록 계열(파랑은 하락 전용)
+  const SEQ = ["#2f5fc4", "#8fb1ec", "#e6ebf4", "#f4bcb5", "#e0574c", "#b02a20"];   // 높낮이도 낮음=파랑 ~ 높음=빨강(지도 이질감 제거)
   const DIV = ["#1f4aa8", "#7ea5e6", "#dfe6f2", "#f2b5ae", "#d9443a", "#9e231a"];
   const seq = t => ramp(SEQ, t), div = t => ramp(DIV, (t + 1) / 2);   // div: -1 ~ 1
   const inkOn = hex => { const p = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return (p[0] * .299 + p[1] * .587 + p[2] * .114) > 150 ? "#1d1f23" : "#fff"; };
