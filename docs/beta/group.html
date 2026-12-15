@@ -251,6 +251,7 @@
 </div>
 
 <script src="x.js?v=20261214"></script>
+<script src="fav.js?v=20261215"></script>
 <script src="nav.js?v=20261215"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -359,7 +360,7 @@ function render() {
     : `<div class="best"><h3><b>${areaTxt} ${what} ${rngTxt}</b>으로 갈 수 있는 최상위 생활권</h3>`;
   zs.slice(0, 3).forEach(z => {
     const r = rows.filter(x => x.zone === z).sort((a, b) => b.v - a.v)[0];
-    h += `<div class="pick"><span class="rk">${rk(z) || "-"}위</span><div class="nm"><b>${z.구} ${X.esc(z.이름)}</b><small>${X.esc(r.c.이름)}${AREA() === "all" ? " " + r.a + "㎡" : ""}${B && r.id === B.id ? ' <span class="tag me">기준</span>' : ""}</small></div>` +
+    h += `<div class="pick"><span class="rk">${rk(z) || "-"}위</span><div class="nm"><b>${z.구} ${X.esc(z.이름)}</b>${Fav.star("zone", { id: z.구 + "|" + z.이름, gu: z.구, name: z.이름 })}<small>${X.esc(r.c.이름)}${AREA() === "all" ? " " + r.a + "㎡" : ""}${B && r.id === B.id ? ' <span class="tag me">기준</span>' : ""}</small></div>` +
       `<div class="v"><b>${eok(r.v)}</b>${useGap() ? `매매 ${eok(r.p)} · 전세 ${eok(r.d.전세[0])}` : r.kind === "호가" ? "내 호가" : `${X.ym(Math.floor(r.date / 100))} 기준`}</div></div>`;
   });
   const ups = ZONES.filter(z => rk(z) && rk(z) < bestRank).map(z => {
@@ -384,7 +385,7 @@ function render() {
   else if (S.view === "zone") {
     zs.forEach(z => {
       const rs = rows.filter(r => r.zone === z).sort((a, b) => b.v - a.v);
-      h += `<div class="zone"><div class="zh"><span class="rk">${rk(z) ? rk(z) + "위" : "-"}</span><div class="zn"><b>${z.구} ${X.esc(z.이름)}</b><small>${X.esc(z.설명)}</small></div>` +
+      h += `<div class="zone"><div class="zh"><span class="rk">${rk(z) ? rk(z) + "위" : "-"}</span><div class="zn"><b>${z.구} ${X.esc(z.이름)}</b>${Fav.star("zone", { id: z.구 + "|" + z.이름, gu: z.구, name: z.이름 })}<small>${X.esc(z.설명)}</small></div>` +
         (z[S.rank] ? `<div class="top">${S.rank === "중간" ? "대표 단지 중간" : "대장"} 84㎡<b>${eok(z[S.rank])}</b></div>` : "") + `</div>` + rs.map(r => item(r)).join("") + `</div>`;
     });
   } else h += `<div class="flat">` + rows.slice().sort((a, b) => b.v - a.v || byRank(a.zone, b.zone)).map(r => item(r, true)).join("") + `</div>`;
@@ -439,7 +440,7 @@ function item(r, showZone, outOfRange) {
   const hg = HOGA[r.id];
   return `<div class="it${r.old ? " old" : ""}${outOfRange ? " out" : ""}${me ? " base" : ""}"><div class="nm">` +
     (showZone ? `<span class="zt">${rk(r.zone) ? rk(r.zone) + "위 " : ""}${r.zone.구} ${X.esc(r.zone.이름)}</span><br>` : "") +
-    `<b>${X.esc(c.이름)}</b>${tags}<small>${info}</small>` +
+    `<b>${X.esc(c.이름)}</b>${Fav.star("cx", { id: r.zone.구 + "|" + r.zone.이름 + "|" + c.이름, gu: r.zone.구, zone: r.zone.이름, name: c.이름 })}${tags}<small>${info}</small>` +
     `<div class="acts"><a class="nv" href="${X.naver(c.검색명)}" target="_blank" rel="noopener">네이버 호가 ↗</a><button data-hoga="${X.esc(r.id)}" class="${hg ? "has" : ""}">${hg ? "호가 " + eok(hg) : "호가 입력"}</button></div></div>` +
     `<div class="pr">${right}</div></div>`;
 }

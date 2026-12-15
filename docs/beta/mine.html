@@ -123,12 +123,18 @@
   .fst small{color:var(--sub);font-size:12px;display:block}
   .capnote{font-size:12px;color:var(--sub);line-height:1.6;margin:10px 0 0}
   .acts2{display:grid;gap:6px;margin-top:12px}.acts2 a{display:block;text-align:center;font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid #cfdcf3;background:#f2f6fd;border-radius:10px;padding:10px 6px;color:#2a6fdb}
+  .fv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+  .fv h2{font-size:16px;margin:0 0 2px}.fv h3{font-size:13px;color:var(--sub);margin:10px 0 2px}
+  .fv .r{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
+  .fv .r a{flex:1;min-width:0;color:inherit;text-decoration:none}.fv .r a b{display:block;font-size:14.5px}.fv .r a small{display:block;color:var(--sub);font-size:12px}
+  .fv .r .v{font-weight:700;font-size:14.5px}.fv .e{font-size:13px;color:var(--sub);line-height:1.6;padding:6px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><h1>내 집 진단 </h1><span class="meta" id="meta"></span></div>
   <p class="lead">내 단지가 지금 어디쯤인지, 사이클·입지 서열·갈아탈 곳을 한 번에 봅니다. 고른 단지는 이 기기에 기억됩니다.</p>
+  <div id="favCard"></div>
   <div id="pickBox"></div>
   <div id="out"></div>
   <div id="capCard"></div>
@@ -136,6 +142,7 @@
 </div>
 <script src="x.js?v=20261214"></script>
 <script src="cap.js?v=20261214"></script>
+<script src="fav.js?v=20261215"></script>
 <script src="nav.js?v=20261215"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -145,6 +152,7 @@ let C, ALL = [], ME = X.store.get(KEY, null), TG = X.store.get(TKEY, null), TPIC
 X.get("data/x/cx.json").then(c => {
   C = c; $("meta").textContent = `기준 ${X.ym(c.기준월)}`;
   c.생활권.forEach(z => (c.단지[z.구][z.이름] || []).forEach(x => ALL.push({ z, c: x, id: z.구 + "|" + z.이름 + "|" + x.이름 })));
+  favRender(); window.addEventListener("fav:change", favRender);
   $("foot").innerHTML = `자료: 국토부 실거래가. 생활권 대표 단지 ${ALL.length}곳만 진단할 수 있습니다(시세 요약 파일과 같은 단지).<br>` +
     `· 시세 = 4층 이상 매매(분양권·입주권 포함) 최근 12개월 중 최근 3건 중간값. 전세 = 신규 계약 4층 이상 최근 6개월 중간값.<br>` +
     `· 전고점 = 2021~22년 일반 매매 최고가, 전저점 = 그 뒤 일반 매매 최저가(가장 낮은 1건은 급매로 보고 뺌). 분양권·입주권은 사이클 판단에서 뺍니다. 생활권 서열 = 대표 단지 84㎡ 시세 중간값 순.`;
@@ -152,6 +160,20 @@ X.get("data/x/cx.json").then(c => {
 }).catch(e => { $("out").innerHTML = `<div class="empty">자료를 불러오지 못했습니다.</div>`; console.error(e); });
 
 function find(m) { return ALL.find(x => x.id === m.id); }
+// 관심 목록 카드: 내 집 + 관심 생활권 + 관심 아파트 (이 기기에 저장)
+function favRender() {
+  const el = $("favCard"); if (!el || !C) return;
+  const zl = Fav.list("zone"), cl = Fav.list("cx");
+  const mineY = ME && ALL.find(y => y.id === ME.id);
+  const cxRow = (y, it) => { const a = y && (y.c["84"] || y.c["59"]); const A = y && (y.c["84"] ? "84" : "59");
+    return `<div class="r"><a href="${y && y.c.id ? "cycle.html?cx=" + encodeURIComponent(y.c.id) : "group.html"}"><b>${X.esc(it.name)}</b><small>${X.esc(it.gu)} · ${X.esc(it.zone || "")}${a ? " · " + A + "㎡" : ""}</small></a><span class="v">${a && a.시세 ? X.eok1(a.시세) : "-"}</span>${Fav.star("cx", it)}</div>`; };
+  const zRow = it => { const z = C.생활권.find(q => q.구 === it.gu && q.이름 === it.name);
+    return `<div class="r"><a href="./?gu=${encodeURIComponent(it.gu)}&lz=${encodeURIComponent(z ? (z.id || z.이름) : it.name)}&tab=view"><b>${X.esc(it.name)}</b><small>${X.esc(it.gu)}${z && z.중간순위 ? " · 서열 " + z.중간순위 + "위" : ""}</small></a><span class="v">${z && z.중간 ? X.eok1(z.중간) : "-"}</span>${Fav.star("zone", it)}</div>`; };
+  el.innerHTML = `<div class="fv"><h2>관심 목록 <small style="font-weight:400;color:var(--mute)">이 기기에 저장</small></h2>` +
+    (mineY ? `<h3>내 집</h3>${cxRow(mineY, { id: mineY.id, gu: mineY.z.구, zone: mineY.z.이름, name: mineY.c.이름 }).replace(/<span class="fstar.*?<\/span>/, "")}` : "") +
+    `<h3>관심 생활권 ${zl.length}</h3>` + (zl.length ? zl.map(zRow).join("") : `<div class="e">서울 지도에서 구를 누르면 나오는 생활권 목록, 시세 그룹 화면의 ☆를 누르면 여기에 모입니다.</div>`) +
+    `<h3>관심 아파트 ${cl.length}</h3>` + (cl.length ? cl.map(it => cxRow(ALL.find(y => y.id === it.id), it)).join("") : `<div class="e">시세 그룹 → 생활권별 보기에서 단지 이름 옆 ☆를 누르면 여기에 모입니다.</div>`) + `</div>`;
+}
 function searchBox(box, ph, onPick) {   // 단지 검색 (이름·초성)
   box.innerHTML = `<div class="search"><input type="search" placeholder="${ph}" autocomplete="off"><div class="sug" hidden></div></div>`;
   const q = box.querySelector("input"), sug = box.querySelector(".sug"); q.focus();

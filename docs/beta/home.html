@@ -128,6 +128,7 @@
 <script src="x.js?v=20261214"></script>
 <script src="nav.js?v=20261215"></script>
 <script src="cap.js?v=20261214"></script>
+<script src="fav.js?v=20261215"></script>
 <script>
 const $ = id => document.getElementById(id);
 const METRICS = [
@@ -268,8 +269,8 @@ function renderDet() {
     X.dumbbell(d.전고점, d.전저점, d.현재, lo, hi) +
     `<div class="cyc lab"><span>${X.ym(MONTHS[0])}</span><span>${X.ym(G.기준월)}</span></div>` +
     `<div class="zl"><div class="lbl" style="margin-top:4px">생활권 서열 <small style="font-weight:400;color:var(--mute)">서울 101곳 중 · 대표 단지 84㎡ 시세 중간값 순</small></div>` +
-    zones.map(z => `<a class="z" href="./?gu=${encodeURIComponent(S.gu)}&lz=${encodeURIComponent(z.id || z.이름)}&tab=view"><span class="rk">${z.중간순위 || "-"}위</span><div class="nm">${X.esc(z.이름)}<small>${X.esc(z.설명)}</small></div><b class="num">${X.eok1(z.중간)}</b><span class="go">›</span></a>`).join("") +
-    `<div style="font-size:11.5px;color:var(--mute);margin-top:4px">생활권을 누르면 그 생활권 시세 그래프로 갑니다.</div></div>` +
+    zones.map(z => `<a class="z" href="./?gu=${encodeURIComponent(S.gu)}&lz=${encodeURIComponent(z.id || z.이름)}&tab=view"><span class="rk">${z.중간순위 || "-"}위</span><div class="nm">${X.esc(z.이름)}<small>${X.esc(z.설명)}</small></div><b class="num">${X.eok1(z.중간)}</b>${Fav.star("zone", { id: S.gu + "|" + z.이름, gu: S.gu, name: z.이름 })}<span class="go">›</span></a>`).join("") +
+    `<div style="font-size:11.5px;color:var(--mute);margin-top:4px">생활권을 누르면 그 생활권 시세 그래프로, ☆를 누르면 관심 목록에 담깁니다.</div></div>` +
     `<div class="acts"><a href="dong.html?gu=${encodeURIComponent(S.gu)}${BUDGET != null ? "&max=" + BUDGET : ""}">동별 순위${BUDGET != null ? " (내 예산 이하)" : ""}</a><a href="group.html?gu=${encodeURIComponent(S.gu)}">시세 그룹</a><a href="cycle.html?gu=${encodeURIComponent(S.gu)}">상승·하락</a><a href="./?gu=${encodeURIComponent(S.gu)}&tab=view">생활권 그래프</a></div>`;
   $("shr").onclick = shareGu;
 }
