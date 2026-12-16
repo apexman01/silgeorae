@@ -32,6 +32,16 @@
 
   // ---- 합치기: 이 기기 목록 + 계정 목록(같은 id는 한 번만) ----
   const mergeList = (a, b) => { const seen = new Set(), out = []; [].concat(a || [], b || []).forEach(x => { if (x && x.id && !seen.has(x.id)) { seen.add(x.id); out.push(x); } }); return out; };
+  const selList = v => v ? (Array.isArray(v.list) ? v.list : v.id ? [v.area ? { id: v.id, area: v.area } : { id: v.id }] : []) : [];
+  const hasSel = v => selList(v).length > 0;
+  function mergeSel(l, c, max) {
+    if (!hasSel(l)) return hasSel(c) ? c : (l || null);
+    if (!hasSel(c)) return l;
+    const list = mergeList(selList(l), selList(c)).slice(0, max), o = Object.assign({}, c, l, { list });
+    if (o.id && !list.some(x => x.id === o.id)) o.id = list[0].id;
+    if (Array.isArray(o.cmp)) o.cmp = o.cmp.filter(id => list.some(x => x.id === id));
+    return o;
+  }
   function localFav() { const f = json("fav"); return f && f.v === 1 ? f : { v: 1, zone: [], cx: [], t: 0 }; }
   function applyFav(f) {
     if (window.Fav && Fav.replace) { Fav.replace(f); try { Fav.refresh(); } catch (e) {} } else { LS.set(KEYS.fav, JSON.stringify(f)); window.dispatchEvent(new CustomEvent("fav:change")); }
@@ -42,11 +52,12 @@
       const ref = db.collection("users").doc(user.uid), snap = await ref.get(), cloud = snap.exists ? snap.data() : {};
       const lf = localFav(), cf = cloud.fav || {};
       const fav = { v: 1, zone: mergeList(lf.zone, cf.zone), cx: mergeList(lf.cx, cf.cx), t: Date.now() };
+      // 내 집(최대 3)·가고 싶은 집(최대 5)은 목록끼리 합침. 활성/보고 있는 단지(id)는 이 기기 것을 우선
       const lm = json("mine"), lt = json("target");
-      const mine = lm || cloud.mine || null, target = lt || cloud.target || null;
+      const mine = mergeSel(lm, cloud.mine, 3), target = mergeSel(lt, cloud.target, 5);
       let changedMine = false;
-      if (!lm && cloud.mine) { LS.set(KEYS.mine, JSON.stringify(cloud.mine)); changedMine = true; }
-      if (!lt && cloud.target) { LS.set(KEYS.target, JSON.stringify(cloud.target)); changedMine = true; }
+      if (mine && JSON.stringify(mine) !== JSON.stringify(lm)) { LS.set(KEYS.mine, JSON.stringify(mine)); changedMine = true; }
+      if (target && JSON.stringify(target) !== JSON.stringify(lt)) { LS.set(KEYS.target, JSON.stringify(target)); changedMine = true; }
       applyFav(fav);
       const payload = { fav, mine, target, t: Date.now() };
       if (!snap.exists) { payload.plan = "free"; payload.notify = false; payload.created = Date.now(); }

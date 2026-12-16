@@ -9,6 +9,7 @@
  *  - map.json  : 서울 25개 구 SVG 경계 (data/geo/seoul_gu_2013.geojson → 화면 좌표)
  *  - gu.json   : 구별 84㎡ 월별 시세(3개월 이동 중간값, 매매·전세 신규) + 전고점·전저점·회복률·전세가율
  *  - cx.json   : 생활권별 대표 단지(시세 요약 파일과 같은 단지) 59·84㎡ 지표
+ *  - cx_pool.json : 생활권 후보 전체 중 대표가 아닌 단지(zone_pool.json) — cx.json과 같은 지표, 내집마련 검색용
  *       시세 = 4층 이상 매매(분양권·입주권 포함) 최근 12개월 중 최근 3건 중간값 (4층 이상이 없으면 전체 층)
  *       전고점 = 2021~2022년 일반 매매 최고가, 전저점 = 전고점 이후 일반 매매 최저가(2건 이상이면 가장 낮은 1건은 급매로 보고 제외)
  *         분양권·입주권은 분양가·조합원 가격이라 사이클 판단에서 뺌. 판단 못 하면 사이클 = {판정:"불가", 이유}
@@ -193,6 +194,7 @@ const SEOUL_WIN = seoulWindow();
 const POOL_FILE = path.join(ROOT, "docs/beta/data/master/zone_pool.json");
 const ZPOOL = USE_PATCH && fs.existsSync(POOL_FILE) ? JSON.parse(fs.readFileSync(POOL_FILE, "utf8")).생활권 : {};
 const MIN_SOLD = 3;   // 하락기 거래가 이보다 적으면 '잘 팔린 단지' 후보에서 뺌 (1~2건으로 순위가 튀는 것 방지)
+const POOLCX = {};    // 구 → 생활권 이름 → 비대표 단지 지표 (cx_pool.json)
 const POOLCY = {};    // 생활권 키 → { 범위, 후보수, 84: [...], 59: [...] }
 function buildData() {
   const GU = {}, CX = {}, ZONES = [];
@@ -240,6 +242,24 @@ function buildData() {
       });
       list.sort((a, b) => (b.세대수 || 0) - (a.세대수 || 0));
       CX[gu][z.name] = list;
+      // 대표 단지가 아닌 생활권 후보 전체(zone_pool.json): 내집마련 검색용 cx_pool.json — 대표 단지와 같은 방식으로 지표 계산
+      const PZ = ZPOOL[z.id || gu + "|" + z.name];
+      if (PZ) {
+        const seen = new Set(list.map(c => c.id || c.이름)), pl = [];
+        PZ.단지.forEach(pc => {
+          if (pc.대표 || seen.has(pc.id || pc.이름)) return;
+          const cxs = (pc.실거래 || []).map(([n, d]) => CXS.find(x => x.name === n && x.dong === d)).filter(Boolean);
+          if (!cxs.length) return;
+          const sale = [], jeon = [];
+          cxs.forEach(x => { (byIdx.get(x.i) || []).forEach(r => sale.push(r)); (jbIdx.get(x.i) || []).forEach(r => jeon.push(r)); });
+          const built = cxs.map(x => D.complexes[x.i][4]).filter(Boolean).sort()[0] || null;
+          const it = { id: pc.id || null, 이름: pc.이름, 검색명: cxs[0].name, 준공: built, 세대수: pc.세대수 || null, 법정동: cxs[0].dong, 비대표: 1 };
+          const uy = pc.id && USE_YM[pc.id]; if (uy) it.준공월 = uy;
+          for (const [a2, [lo, hi]] of Object.entries(AREAS_CX)) { const v = cxArea(sale, jeon, lo, hi, built, SEOUL_WIN, uy && uy.연월); if (v) it[a2] = v; }
+          if (it["84"] || it["59"]) pl.push(it);
+        });
+        if (pl.length) { (POOLCX[gu] = POOLCX[gu] || {})[z.name] = pl.sort((a, b) => (b.세대수 || 0) - (a.세대수 || 0)); }
+      }
       let top = 0; const mids = [];
       list.forEach(c => {
         const a = c["84"]; if (!a) return;
@@ -306,5 +326,6 @@ ZONES.forEach(z => {
 fs.writeFileSync(path.join(OUT, "cycle.json"), JSON.stringify({ ...meta, 월: undefined, 하락기: SEOUL_WIN, 설명: "생활권별 사이클 성적. 하락기 = 서울 84㎡ 시세(25개 구 3개월 이동 중간값의 중간값)의 2021~22 전고점 달 ~ 그 뒤 전저점 달. 거래 = 그 구간 일반 매매 건수. 낙폭 = 단지 전고점→전저점(%), 상승률 = 전저점→지금 시세(%), 회복률 = (지금-저)/(고-저). 잘팔린 = 대표 단지 안 거래 순위 + 낙폭 순위 합이 작은 상위 3(단지 2곳 이상일 때, 성적표용). 생활권전체.84/59.잘팔린 = 생활권 동네 범위 안 모든 단지(80세대 이상) 중 사이클 판단 가능하고 하락기 거래 3건 이상인 단지에서 같은 기준 상위 5 (생활권 화면 카드).", 생활권: CY }));
 fs.writeFileSync(path.join(OUT, "cx.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "생활권 대표 단지 59·84㎡ 지표 (scripts/build_beta.js 머리말 참고). 가격 만원, 날짜 YYYYMMDD.", 생활권: ZONES, 단지: CX }));
 // 가벼운 판(첫 화면용): 생활권 목록만 (단지 상세 제외)
+fs.writeFileSync(path.join(OUT, "cx_pool.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "생활권 후보 전체(zone_pool.json) 중 대표 단지가 아닌 단지의 59·84㎡ 지표. 계산 방식은 cx.json과 같음(내집마련 검색용, 필요할 때만 불러옴).", 단지: POOLCX }));
 fs.writeFileSync(path.join(OUT, "cx_zones.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "cx.json 중 생활권 목록만(홈 화면용 경량판).", 생활권: ZONES }));
 console.log(`→ ${path.relative(ROOT, OUT)} (기준월 ${lastYm}) 생활권 ${ZONES.length}곳`);

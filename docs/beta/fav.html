@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <title>관심 · 아파트 데이터</title>
-<link rel="stylesheet" href="x.css?v=20261218">
+<link rel="stylesheet" href="x.css?v=20261219">
 <style>
   .fg{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
   .fg>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px;min-height:52px;font-size:16px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -43,6 +43,10 @@
   .fe{padding:4px 14px 14px;font-size:13px;color:var(--sub);line-height:1.6}
   .fe a{font-weight:700}
   .gclr{display:block;width:calc(100% - 28px);margin:0 14px 14px;min-height:44px;border:1px solid #f3c7c3;background:#fff;color:var(--up);border-radius:10px;font-size:14px;font-weight:700}
+  .bd{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:2px;vertical-align:1px}
+  .bd.me{background:#0f1013;color:#d3f60b}.bd.tg{background:var(--violet-soft);color:var(--violet)}.bd.fv{background:#fff4d6;color:#a07400}
+  .del.sel{color:#8b9199}
+  .gadd{display:block;margin:2px 14px 14px;min-height:44px;line-height:44px;text-align:center;border:1px dashed #0f1013;border-radius:10px;font-size:14px;font-weight:700;color:#0f1013;text-decoration:none}
   .allclr{display:block;width:100%;min-height:50px;margin:16px 0 4px;border:1.5px solid var(--up);background:#fff;color:var(--up);border-radius:14px;font-size:15px;font-weight:800}
   .undo{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(84px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:center;gap:12px;background:#0f1013;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
   .undo span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -52,43 +56,64 @@
 <body>
 <div class="wrap">
   <div class="top"><h1>관심</h1><span class="meta" id="meta"></span></div>
-  <p class="lead">화면 곳곳의 <b>☆</b>를 누른 생활권·아파트가 여기 모여요. 줄을 누르면 바로 갈 곳이 열리고, <b>×</b>로 하나씩 뺄 수 있어요. <span class="sv-on">내 계정에 저장되어 어느 기기에서든 보여요.</span><span class="sv-off">이 기기에만 저장돼요. 로그인하면 다른 기기에서도 볼 수 있어요.</span></p>
+  <p class="lead">내 집·가고 싶은 집과 화면 곳곳의 <b>☆</b>를 누른 생활권·아파트가 여기 모여요. 줄을 누르면 바로 할 일이 열리고, <b>×</b>로 하나씩 뺄 수 있어요(되돌리기 가능). <span class="sv-on">내 계정에 저장되어 어느 기기에서든 보여요.</span><span class="sv-off">이 기기에만 저장돼요. 로그인하면 다른 기기에서도 볼 수 있어요.</span></p>
   <div id="list"><div class="empty" style="margin-top:12px">불러오는 중…</div></div>
 </div>
-<script src="x.js?v=20261218"></script>
-<script src="fav.js?v=20261218"></script>
-<script src="nav.js?v=20261218"></script>
+<script src="x.js?v=20261219"></script>
+<script src="fav.js?v=20261219"></script>
+<script src="nav.js?v=20261219"></script>
 <script>
 const $ = id => document.getElementById(id);
-const MKEY = "silgeorae_mine_v1", TKEY = "silgeorae_target_v1";
+const MKEY = "silgeorae_mine_v1", TKEY = "silgeorae_target_v1", MAXM = 3, MAXT = 5;
 let C = null, ALL = [], OPEN = new Set(), UNDO = null, UT = 0;
 // 펼침 상태(▾)는 다시 그려도 유지
-const SEC = { me: true, zone: true, cx: true };
+const SEC = { me: true, tg: true, zone: true, cx: true };
+// 내 집(최대 3, 활성 1) · 가고 싶은 집(최대 5) — 내집마련 화면(mine.html)과 같은 저장 모양
+function getM() { const v = X.store.get(MKEY, null) || {}; const list = (v.list || (v.id ? [{ id: v.id, area: v.area }] : [])).filter(x => x && x.id); return { id: list.some(x => x.id === v.id) ? v.id : null, list }; }
+function getT() { const v = X.store.get(TKEY, null) || {}; const list = (v.list || (v.id ? [{ id: v.id }] : [])).filter(x => x && x.id); return { id: list.some(x => x.id === v.id) ? v.id : (list[0] ? list[0].id : null), list, cmp: (v.cmp || []).filter(id => list.some(x => x.id === id)) }; }
+function setM(m) { const a = m.list.find(x => x.id === m.id); X.store.set(MKEY, { id: m.id, area: a ? a.area : undefined, list: m.list }); window.AptSync && AptSync.push(); }
+function setT(t) { if (!t.list.some(x => x.id === t.id)) t.id = t.list[0] ? t.list[0].id : null; t.cmp = t.cmp.filter(id => t.list.some(x => x.id === id)); X.store.set(TKEY, t); window.AptSync && AptSync.push(); }
 
-X.get("data/x/cx.json").then(c => {
+Promise.all([X.get("data/x/cx.json"), X.get("data/x/cx_pool.json").catch(() => null)]).then(([c, pool]) => {
   C = c; $("meta").textContent = `기준 ${X.ym(c.기준월)}`;
   c.생활권.forEach(z => (c.단지[z.구][z.이름] || []).forEach(x => ALL.push({ z, c: x, id: z.구 + "|" + z.이름 + "|" + x.이름 })));
+  if (pool && pool.단지) c.생활권.forEach(z => ((pool.단지[z.구] || {})[z.이름] || []).forEach(x => ALL.push({ z, c: x, id: z.구 + "|" + z.이름 + "|" + x.이름, p: 1 })));
   render();
 }).catch(e => { console.error(e); C = { 생활권: [] }; render(); });
 window.addEventListener("fav:change", () => render());
+window.addEventListener("storage", e => { if (e.key === MKEY || e.key === TKEY) render(); });   // 다른 탭에서 바꿨을 때
 
 function cxArea(y) { const A = y && (y.c["84"] && y.c["84"].시세 ? "84" : y.c["59"] && y.c["59"].시세 ? "59" : null); return A ? { A, a: y.c[A] } : null; }
 function zoneOf(gu, name) { return C && C.생활권.find(q => q.구 === gu && q.이름 === name); }
 function zoneUrl(z, gu, name, tab) { return `./?gu=${encodeURIComponent(gu)}&lz=${encodeURIComponent(z ? (z.id || z.이름) : name)}&tab=${tab || "view"}`; }
+const B = (act, id, t, cls) => `<button type="button"${cls ? ` class="${cls}"` : ""} data-act="${act}" data-id="${X.esc(id)}">${t}</button>`;
 
-function cxRow(it, kind) {
+// kind: me(내 집) · tg(가고 싶은 집) · cx(관심 아파트)
+function cxRow(it, kind, M, T) {
   const y = ALL.find(q => q.id === it.id), p = cxArea(y), key = kind + "|" + it.id, op = OPEN.has(key);
   const nm = y ? y.c.이름 : it.name, gu = y ? y.z.구 : it.gu, zn = y ? y.z.이름 : (it.zone || "");
-  const acts = [
-    kind !== "me" ? `<button type="button" class="pri" data-act="me" data-id="${X.esc(it.id)}">내 집으로 진단</button>` : `<a class="pri" href="mine.html?tab=me">내 집 진단 보기</a>`,
-    `<button type="button" data-act="tg" data-id="${X.esc(it.id)}">가고 싶은 집으로 비교</button>`,
-    y && y.c.id ? `<a href="cycle.html?cx=${encodeURIComponent(y.c.id)}">시세 흐름(상승·하락)</a>` : "",
-    `<a href="${zoneUrl(y && y.z, gu, zn)}">생활권 보기</a>`,
-    `<a class="nv" href="${X.naver(y ? (y.c.검색명 || y.c.이름) : nm)}" target="_blank" rel="noopener">네이버 호가 ↗</a>`,
-  ].filter(Boolean).join("");
-  return `<div class="fr"><div class="rw"><button type="button" class="fx" data-key="${X.esc(key)}" aria-expanded="${op}"><span class="nm"><b>${X.esc(nm)}</b><small>${X.esc(gu)} · ${X.esc(zn)}${p ? " · " + p.A + "㎡" : ""}</small></span><span class="v num">${p ? X.eok1(p.a.시세) : "-"}</span><span class="ar" aria-hidden="true">▾</span></button>` +
-    (kind === "me" ? "" : `<button type="button" class="del" data-k="cx" data-id="${X.esc(it.id)}" data-nm="${X.esc(nm)}" aria-label="${X.esc(nm)} 관심에서 빼기">×</button>`) + `</div>` +
-    `<div class="fa"${op ? "" : " hidden"}>${acts}</div></div>`;
+  const inM = M.list.some(x => x.id === it.id), act = M.id === it.id, inT = T.list.some(x => x.id === it.id), fav = Fav.has("cx", it.id);
+  const badges = [kind !== "me" && inM ? `<span class="bd me">내 집${act ? " ●" : ""}</span>` : "", kind === "me" && act ? `<span class="bd me">활성</span>` : "",
+    kind !== "tg" && inT ? `<span class="bd tg">가고 싶은 집</span>` : "", kind !== "cx" && fav ? `<span class="bd fv">관심</span>` : ""].join("");
+  const acts = [];
+  if (kind === "me") {
+    acts.push(act ? `<a class="pri" href="mine.html?tab=me">내 집 진단 보기</a>` : B("mact", it.id, "활성으로 (갈아타기에 사용)", "pri"));
+    acts.push(B(inT ? "tgdel" : "tgadd", it.id, inT ? "가고 싶은 집에서 빼기" : "가고 싶은 집에 담기"));
+  } else if (kind === "tg") {
+    acts.push(B("tgview", it.id, "가고 싶은 집에서 자세히", "pri"));
+    acts.push(B("tgcmp", it.id, "이 단지 포함해 2곳 비교"));
+  } else {
+    acts.push(inM ? (act ? `<a class="pri" href="mine.html?tab=me">내 집 진단 보기</a>` : B("mact", it.id, "내 집 활성으로", "pri")) : B("madd", it.id, "내 집으로 진단", "pri"));
+    acts.push(B(inT ? "tgdel" : "tgadd", it.id, inT ? "가고 싶은 집에서 빼기" : "가고 싶은 집에 담기"));
+  }
+  acts.push(`<a href="${zoneUrl(y && y.z, gu, zn)}">생활권 보기</a>`);
+  acts.push(`<a class="nv" href="${X.naver(y ? (y.c.검색명 || y.c.이름) : nm)}" target="_blank" rel="noopener">네이버 호가 ↗</a>`);
+  const del = kind === "me" ? `data-act="mdel" data-id="${X.esc(it.id)}" aria-label="${X.esc(nm)} 내 집 목록에서 빼기"`
+    : kind === "tg" ? `data-act="tgdel" data-id="${X.esc(it.id)}" aria-label="${X.esc(nm)} 가고 싶은 집에서 빼기"`
+    : `data-k="cx" data-id="${X.esc(it.id)}" data-nm="${X.esc(nm)}" aria-label="${X.esc(nm)} 관심에서 빼기"`;
+  return `<div class="fr"><div class="rw"><button type="button" class="fx" data-key="${X.esc(key)}" aria-expanded="${op}"><span class="nm"><b>${X.esc(nm)}</b><small>${X.esc(gu)} · ${X.esc(zn)}${p ? " · " + p.A + "㎡" : ""}${badges ? " " + badges : ""}</small></span><span class="v num">${p ? X.eok1(p.a.시세) : "-"}</span><span class="ar" aria-hidden="true">▾</span></button>` +
+    `<button type="button" class="${kind === "cx" ? "del" : "del sel"}" ${del}>×</button></div>` +
+    `<div class="fa"${op ? "" : " hidden"}>${acts.join("")}</div></div>`;
 }
 function zRow(it) {
   const z = zoneOf(it.gu, it.name), key = "zone|" + it.id, op = OPEN.has(key);
@@ -102,42 +127,61 @@ const grp = (k, title, n, body) => `<details class="fg" data-sec="${k}"${SEC[k] 
 
 function render() {
   if (!C) return;
-  const zl = Fav.list("zone"), cl = Fav.list("cx"), me = X.store.get(MKEY, null), my = me && ALL.find(y => y.id === me.id);
-  let h = grp("me", "내 집", null, my ? cxRow({ id: my.id }, "me") : `<div class="fe">아직 고르지 않았어요. <a href="mine.html?tab=me">내 집 진단에서 고르기 ›</a></div>`);
+  const zl = Fav.list("zone"), cl = Fav.list("cx"), M = getM(), T = getT();
+  const ml = M.list.filter(m => ALL.some(y => y.id === m.id)), tl = T.list.filter(t => ALL.some(y => y.id === t.id));
+  let h = grp("me", "내 집", `${ml.length}/${MAXM}`, ml.length ? `<div class="fe" style="padding-top:0">● 활성 1곳만 갈아타기 계산에 쓰여요. 줄을 눌러 바꾸세요.</div>` + ml.map(m => cxRow(m, "me", M, T)).join("") + `<a class="gadd" href="mine.html?tab=me">+ 내 집 추가·진단하러 가기</a>`
+    : `<div class="fe">아직 고르지 않았어요. 부부·가족 집까지 ${MAXM}곳 저장할 수 있어요. <a href="mine.html?tab=me">내 집 진단에서 고르기 ›</a></div>`);
+  h += grp("tg", "가고 싶은 집", `${tl.length}/${MAXT}`, tl.length ? tl.map(t => cxRow(t, "tg", M, T)).join("") + `<a class="gadd" href="mine.html?tab=target">2곳 나란히 비교하러 가기 ›</a>`
+    : `<div class="fe">아래 관심 아파트에서 <b>가고 싶은 집에 담기</b>를 누르거나 <a href="mine.html?tab=target">가고 싶은 집에서 검색 ›</a></div>`);
   h += grp("zone", "관심 생활권", zl.length, zl.length ? zl.map(zRow).join("") + `<button type="button" class="gclr" data-clr="zone">관심 생활권 ${zl.length}곳 모두 빼기</button>`
     : `<div class="fe">서울 지도에서 구를 누르면 나오는 생활권 목록, 시세 그룹 화면의 ☆를 누르면 여기 모여요. <a href="home.html">서울 지도 ›</a></div>`);
-  h += grp("cx", "관심 아파트", cl.length, cl.length ? cl.map(it => cxRow(it, "cx")).join("") + `<button type="button" class="gclr" data-clr="cx">관심 아파트 ${cl.length}곳 모두 빼기</button>`
-    : `<div class="fe">시세 그룹 → 생활권별 보기에서 단지 이름 옆 ☆를 누르면 여기 모여요. <a href="group.html">시세·순위 ›</a></div>`);
-  if (zl.length + cl.length) h += `<button type="button" class="allclr" data-clr="all">전체 삭제 (관심 ${zl.length + cl.length}개)</button>`;
+  h += grp("cx", "관심 아파트", cl.length, cl.length ? cl.map(it => cxRow(it, "cx", M, T)).join("") + `<button type="button" class="gclr" data-clr="cx">관심 아파트 ${cl.length}곳 모두 빼기</button>`
+    : `<div class="fe">시세 그룹 → 생활권별 보기에서 단지 이름 옆 ☆를 누르면 여기 모여요. 가고 싶은 집에 담은 단지도 자동으로 들어와요. <a href="group.html">시세·순위 ›</a></div>`);
+  if (zl.length + cl.length) h += `<button type="button" class="allclr" data-clr="all">관심 전체 삭제 (생활권·아파트 ${zl.length + cl.length}개)</button>`;
   $("list").innerHTML = h;
 }
-// 삭제 뒤 몇 초 동안 '되돌리기'
-function undoBar(msg, snap) {
+// 삭제 뒤 몇 초 동안 '되돌리기' (snap = 되돌릴 함수)
+function undoBar(msg, back) {
   clearTimeout(UT); if (UNDO) UNDO.remove();
   UNDO = document.createElement("div"); UNDO.className = "undo"; UNDO.setAttribute("role", "status");
   UNDO.innerHTML = `<span>${X.esc(msg)}</span><button type="button">되돌리기</button>`;
-  UNDO.querySelector("button").onclick = () => { Fav.replace(snap); try { Fav.refresh(); } catch (e) {} UNDO.remove(); UNDO = null; X.toast("되돌렸어요"); };
+  UNDO.querySelector("button").onclick = () => { back(); UNDO.remove(); UNDO = null; render(); X.toast("되돌렸어요"); };
   document.body.appendChild(UNDO);
   UT = setTimeout(() => { if (UNDO) { UNDO.remove(); UNDO = null; } }, 5000);
 }
+const favBack = snap => () => { Fav.replace(snap); try { Fav.refresh(); } catch (e) {} };
 $("list").addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.sec) SEC[d.dataset.sec] = d.open; }, true);
 $("list").addEventListener("click", e => {
   const fx = e.target.closest(".fx");
   if (fx) { const k = fx.dataset.key, op = !OPEN.has(k); op ? OPEN.add(k) : OPEN.delete(k); fx.setAttribute("aria-expanded", op); fx.closest(".fr").querySelector(".fa").hidden = !op; return; }
-  const d = e.target.closest(".del");
-  if (d) { const snap = Fav.snapshot(); Fav.remove(d.dataset.k, d.dataset.id); undoBar(`‘${d.dataset.nm}’ 뺐어요`, snap); return; }
+  const d = e.target.closest(".del[data-k]");
+  if (d) { const snap = Fav.snapshot(); Fav.remove(d.dataset.k, d.dataset.id); undoBar(`‘${d.dataset.nm}’ 뺐어요`, favBack(snap)); return; }
   const c = e.target.closest("[data-clr]");
   if (c) {
     const k = c.dataset.clr, n = k === "all" ? Fav.list("zone").length + Fav.list("cx").length : Fav.list(k).length;
     const lb = k === "zone" ? "관심 생활권" : k === "cx" ? "관심 아파트" : "관심 생활권·아파트";
-    if (!confirm(`${lb} ${n}개를 모두 뺄까요?`)) return;
-    const snap = Fav.snapshot(); Fav.clear(k === "all" ? undefined : k); undoBar(`${lb} ${n}개를 뺐어요`, snap); return;
+    if (!confirm(`${lb} ${n}개를 모두 뺄까요? (내 집·가고 싶은 집 목록은 그대로예요)`)) return;
+    const snap = Fav.snapshot(); Fav.clear(k === "all" ? undefined : k); undoBar(`${lb} ${n}개를 뺐어요`, favBack(snap)); return;
   }
-  const a = e.target.closest("[data-act]");
-  if (a) {   // 이 단지를 내 집 / 가고 싶은 집으로 정하고 내집마련 화면의 해당 탭으로
-    const y = ALL.find(q => q.id === a.dataset.id); if (!y) { X.toast("대표 단지 목록에 없는 단지예요"); return; }
-    if (a.dataset.act === "me") { X.store.set(MKEY, { id: y.id, area: y.c["84"] ? "84" : "59" }); location.href = "mine.html?tab=me"; }
-    else { X.store.set(TKEY, { id: y.id }); location.href = "mine.html?tab=target"; }
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  const id = a.dataset.id, y = ALL.find(q => q.id === id), M = getM(), T = getT(), M0 = JSON.parse(JSON.stringify(M)), T0 = JSON.parse(JSON.stringify(T));
+  const nm = y ? y.c.이름 : "단지";
+  switch (a.dataset.act) {
+    case "madd":   // 관심 아파트 → 내 집 목록에 넣고 활성, 진단 화면으로
+      if (!y) { X.toast("목록에 없는 단지예요"); return; }
+      if (!M.list.some(x => x.id === id)) { if (M.list.length >= MAXM) { X.toast(`내 집은 ${MAXM}곳까지예요. 위 내 집에서 하나를 × 로 빼 주세요`); return; } M.list.push({ id, area: y.c["84"] ? "84" : "59" }); }
+      M.id = id; setM(M); location.href = "mine.html?tab=me"; return;
+    case "mact": M.id = id; setM(M); render(); X.toast(`‘${nm}’을(를) 활성 내 집으로 바꿨어요`); return;
+    case "mdel": M.list = M.list.filter(x => x.id !== id); if (M.id === id) M.id = null; setM(M); render(); undoBar(`‘${nm}’ 내 집 목록에서 뺐어요`, () => setM(M0)); return;
+    case "tgadd":
+      if (!y) return;
+      if (T.list.length >= MAXT) { X.toast(`가고 싶은 집은 ${MAXT}곳까지예요. 하나를 빼고 담아 주세요`); return; }
+      T.list.push({ id }); T.id = id; if (T.cmp.length < 2) T.cmp.push(id); setT(T);
+      if (!Fav.has("cx", id)) Fav.toggle("cx", { id, gu: y.z.구, zone: y.z.이름, name: y.c.이름 });
+      render(); X.toast(`‘${nm}’ 가고 싶은 집에 담았어요 (${T.list.length}/${MAXT})`); return;
+    case "tgdel": T.list = T.list.filter(x => x.id !== id); setT(T); render(); undoBar(`‘${nm}’ 가고 싶은 집에서 뺐어요`, () => setT(T0)); return;
+    case "tgview": T.id = id; setT(T); location.href = "mine.html?tab=target"; return;
+    case "tgcmp": T.cmp = T.cmp.filter(x => x !== id); T.cmp.push(id); if (T.cmp.length > 2) T.cmp.shift(); T.id = id; setT(T); location.href = "mine.html?tab=target"; return;
   }
 });
 </script>

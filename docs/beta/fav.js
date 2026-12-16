@@ -41,3 +41,4 @@ const Fav = (() => {
   document.head.appendChild(st);
   return { has, toggle, list, remove, clear, star, refresh, snapshot, replace };
 })();
+window.Fav = Fav;   // 다른 스크립트(sync.js·내집마련)에서 window.Fav 로 찾을 수 있게
