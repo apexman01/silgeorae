@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <title>아파트 지도 · 아파트 데이터</title>
-<link rel="stylesheet" href="x.css?v=20261222">
+<link rel="stylesheet" href="x.css?v=20261223">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
   .wrap{padding-bottom:0}
@@ -32,6 +32,7 @@
   .modes::-webkit-scrollbar{display:none}
   .modes button{flex:none;min-height:36px;border:1px solid #d5d9de;background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;color:var(--sub)}
   .modes button.on{background:#0f1013;color:#d3f60b;border-color:#0f1013}
+  #map .leaflet-tile-pane{filter:saturate(.45) brightness(1.05) contrast(.9)}
   #map{position:relative;height:calc(100vh - 262px - env(safe-area-inset-bottom));height:calc(100dvh - 262px - env(safe-area-inset-bottom));min-height:320px;margin:0 -16px;border-top:1px solid var(--line);background:#eef0f2;z-index:1}
   .hint{position:absolute;left:8px;top:8px;z-index:500;background:rgba(15,16,19,.86);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;pointer-events:none}
   .hint b{color:#d3f60b}
@@ -81,11 +82,11 @@
 </div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-label="단지 정보"></div>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="x.js?v=20261222"></script>
-<script src="cap.js?v=20261222"></script>
-<script src="fav.js?v=20261222"></script>
-<script src="lists.js?v=20261222"></script>
-<script src="nav.js?v=20261222"></script>
+<script src="x.js?v=20261223"></script>
+<script src="cap.js?v=20261223"></script>
+<script src="fav.js?v=20261223"></script>
+<script src="lists.js?v=20261223"></script>
+<script src="nav.js?v=20261223"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SK = "silgeorae_aptmap_v1", Q = X.qs();
@@ -99,8 +100,9 @@ const med = a => { const s = a.filter(v => v != null).sort((x, y) => x - y); ret
 
 MAP = L.map("map", { zoomControl: false, attributionControl: true, minZoom: 10, maxZoom: 18, center: S.c, zoom: S.z, maxBounds: [[37.33, 126.6], [37.77, 127.33]] });
 L.control.zoom({ position: "bottomleft" }).addTo(MAP);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(MAP);
+// 배경: OpenStreetMap 기본 타일(키 없음). 라임 핀이 잘 보이게 타일만 채도·대비를 낮춤(아래 .leaflet-tile-pane 필터)
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(MAP);
 LAYER = L.layerGroup().addTo(MAP);
 // 지도 높이: 화면 아래 메뉴 바로 위까지 꽉 채움 (위쪽 안내 줄 유무·주소창 변화에 맞춰 다시 잼)
 function fit() { const m = $("map"), nav = document.querySelector(".bnav"), top = m.getBoundingClientRect().top + window.scrollY;

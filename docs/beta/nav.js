@@ -54,10 +54,10 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
   const off = document.createElement("p");
   off.className = "xoff";
   off.style.cssText = "max-width:720px;margin:18px auto 0;padding:10px 16px 4px;border-top:1px solid #e6e8eb;font-size:12px;line-height:1.6;color:#6b7280;font-family:inherit";
-  const VER = "2026-12-22";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
+  const VER = "2026-12-23";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
   off.innerHTML = '참고용 정보이며 투자 권유가 아닙니다. 최종 판단은 직접 확인하세요.<br><a href="terms.html" style="color:inherit">이용 안내·개인정보</a> · 화면 버전 ' + VER;
   // 브랜드 색(brand.css) + 맨 위 로고 바
-  if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261222"; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261223"; document.head.appendChild(l); }
   const bar = document.createElement("div");
   bar.className = "brandbar";
   bar.innerHTML = '<a href="home.html" aria-label="아파트 데이터 홈"><img src="img/wordmark.png" alt="아파트 데이터" height="40"></a>';
@@ -100,7 +100,7 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
       document.body.appendChild(fab);
     }
     // 로그인·계정 저장(sync.js): 설정값 파일을 먼저 읽고 이어서 불러옴
-    const sj = document.createElement("script"); sj.src = "firebase-config.js?v=20261222"; sj.onload = () => { const s2 = document.createElement("script"); s2.src = "sync.js?v=20261222"; document.head.appendChild(s2); }; document.head.appendChild(sj);
+    const sj = document.createElement("script"); sj.src = "firebase-config.js?v=20261223"; sj.onload = () => { const s2 = document.createElement("script"); s2.src = "sync.js?v=20261223"; document.head.appendChild(s2); }; document.head.appendChild(sj);
   };
   if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
 })();
