@@ -70,3 +70,5 @@ label:has(input[type=checkbox]),label.chk{display:flex;align-items:center;gap:6p
 
 /* 저장 안내: 로그인하면 .sv-on, 아니면 .sv-off 문구만 보임 (sync.js가 html에 apt-in 클래스를 붙임) */
 .sv-on{display:none}.apt-in .sv-on{display:inline}.apt-in .sv-off{display:none}
+
+.nvl{flex:none;display:inline-flex;align-items:center;min-height:28px;padding:0 8px;margin-left:6px;border:1px solid var(--line);border-radius:999px;font-size:11.5px;font-weight:600;color:var(--sub);background:#fff;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}

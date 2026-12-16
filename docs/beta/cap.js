@@ -20,9 +20,16 @@ const CAP = (() => {
     const tiers = R.주담대캡_수도권규제.구간;
     const capOf = P => { if (!regulated) return Infinity; const t = tiers.find(t => t.상한가 == null || P <= t.상한가 + 1e-9); return t ? t.한도 : 0; };
     const taxRate = P => P <= 6 + 1e-9 ? T["6억이하"] : P <= 9 + 1e-9 ? mid(P) : T["9억초과"];
-    const tax = (P, over85) => { const base = P * taxRate(P); return { 본세: base, 교육세: base * edu, 농특세: over85 ? P * T.농특세_85초과 : 0, 율: taxRate(P) }; };
+    // 생애최초 감면: 취득가액 상한 이하면 산출 취득세에서 공제액만큼 뺌(지방교육세·농특세는 감면 전 기준)
+    const FC = R.취득세_생애최초감면;
+    const tax = (P, over85, first) => {
+      const base = P * taxRate(P), cut = first && FC && P <= FC.취득가액상한 + 1e-9 ? Math.min(base, FC.공제) : 0;
+      return { 본세: base - cut, 교육세: base * edu, 농특세: over85 ? P * T.농특세_85초과 : 0, 율: taxRate(P), 감면: cut };
+    };
     const feeRate = P => { const b = R.중개보수_매매.구간; const t = b.find(([lo, hi]) => P >= lo - 1e-9 && (hi == null || P < hi - 1e-9)); return t ? t[2] : b[0][2]; };
-    return { R, ltv, regulated, capOf, taxRate, tax, feeRate, tiers };
+    // 중개보수(부가세 포함): 가격 × 상한 요율(한도액이 있는 구간은 한도까지) × (1 + 부가세). 일반과세 10% 기준
+    const fee = P => { const b = R.중개보수_매매.구간, t = b.find(([lo, hi]) => P >= lo - 1e-9 && (hi == null || P < hi - 1e-9)) || b[0]; const base = t[3] != null ? Math.min(P * t[2], t[3]) : P * t[2]; return { 본: base, 부가세: base * (R.중개보수_매매.부가세 || 0), 합: base * (1 + (R.중개보수_매매.부가세 || 0)) }; };
+    return { R, ltv, regulated, capOf, taxRate, tax, feeRate, fee, tiers };
   }
 
   // inp: {자본(억), 연소득(억), 기타연상환(억), 월상환(억, 없으면 null), 금리(소수), 전용85초과(bool)}
@@ -37,9 +44,9 @@ const CAP = (() => {
       const parts = { LTV: M.ltv * P, 캡: capOf(P), DSR: dsrLimit, 월상환: monLimit };
       const loan = Math.max(0, Math.min(...Object.values(parts)));
       const by = Object.keys(parts).filter(k => Math.abs(parts[k] - loan) < 1e-9).join("·") || "LTV";
-      const t = M.tax(P, inp.전용85초과), fee = P * M.feeRate(P);
+      const t = M.tax(P, inp.전용85초과, inp.생애최초), fe = M.fee(P), fee = fe.합;
       const need = P - loan + t.본세 + t.교육세 + t.농특세 + fee;
-      return { 가격: P, 대출: r1(loan), 제약: by, 한도들: parts, 취득세: r1(t.본세 + t.교육세 + t.농특세), 취득세율: t.율, 중개보수: r1(fee), 필요현금: r1(need) };
+      return { 가격: P, 대출: r1(loan), 제약: by, 한도들: parts, 취득세: r1(t.본세 + t.교육세 + t.농특세), 취득세율: t.율, 취득세감면: r1(t.감면), 중개보수: r1(fee), 중개보수본: r1(fe.본), 중개부가세: r1(fe.부가세), 부대비용: r1(t.본세 + t.교육세 + t.농특세 + fee), 필요현금: r1(need) };
     }
     // 0.1억 단위로 전 구간 스캔 (절벽 때문에 중간에 막혀도 끝까지 봄)
     const MAXK = opt.maxK || 1000;   // 100억까지
@@ -67,14 +74,28 @@ const CAP = (() => {
     return out;
   }
   // 저장된 입력값(mine.html '갈 수 있는 곳', 키 silgeorae_cap_v1)으로 매수 가능 가격(억)만 돌려줌. 입력이 모자라면 null.
+  // 1주택 갈아타기: 예상 매도가 − 남은 주담대 − 매도 중개보수(부가세 포함) = 순 현금. (양도세는 넣지 않음: 1세대1주택 비과세 요건 충족 가정)
+  function sellNet(R, IN) {
+    const n = v => { const x = parseFloat(v); return isFinite(x) ? x : null; };
+    if (!IN || !IN.갈) return null;
+    const 매도 = n(IN.매도); if (!매도) return null;
+    const 잔대 = n(IN.잔대) || 0, f = make(R).fee(매도);
+    return { 매도, 잔대, 중개: r1(f.합), 중개본: r1(f.본), 중개부가세: r1(f.부가세), 순: r1(매도 - 잔대 - f.합) };
+  }
+  // 계산에 쓰는 총 가용 현금 = 직접 입력한 현금 + (갈아타기면) 매도 후 순 현금
+  function cashOf(R, IN) {
+    const n = v => { const x = parseFloat(v); return isFinite(x) ? x : null; };
+    const s = sellNet(R, IN);
+    return (n(IN && IN.자본) || 0) + (s ? Math.max(0, s.순) : 0);
+  }
   function budget(R, IN) {
     const n = v => { const x = parseFloat(v); return isFinite(x) ? x : null; };
-    const 자본 = n(IN && IN.자본), 소득 = n(IN && IN.소득);
+    const 자본 = cashOf(R, IN) || null, 소득 = n(IN && IN.소득);
     if (!R || !자본 || !소득) return null;
     const rate = n(IN.금리) != null ? n(IN.금리) / 100 : R.DSR.기본금리_가정;
-    const r = calc(R, { 자본, 연소득: 소득 / 1e4, 기타연상환: (n(IN.기타) || 0) / 1e4, 월상환: n(IN.월) != null ? n(IN.월) / 1e4 : null, 금리: rate, 생애최초: !!IN.첫 });
+    const r = calc(R, { 자본, 연소득: 소득 / 1e4, 기타연상환: (n(IN.기타) || 0) / 1e4, 월상환: n(IN.월) != null ? n(IN.월) / 1e4 : null, 금리: rate, 생애최초: !!IN.첫 && !IN.갈 });
     return r.최대 ? r.최대.가격 : null;
   }
-  return { make, calc, annuity, budget };
+  return { make, calc, annuity, budget, sellNet, cashOf };
 })();
 if (typeof module !== "undefined") module.exports = CAP;

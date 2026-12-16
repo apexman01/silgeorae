@@ -48,6 +48,10 @@ const X = (() => {
       (cur != null ? `<div class="cur ${cls}" style="left:${P(cur)}%"></div>` : "") + `</div>`;
   }
   const naver = (name, dong) => "https://m.land.naver.com/search/result/" + encodeURIComponent(name);
+  // 단지 줄 옆 작은 네이버 링크(새 탭). 줄 전체가 <a>인 곳에서도 쓰도록 <a> 대신 span + 클릭 처리
+  const nvl = name => `<span class="nvl" role="link" tabindex="0" data-u="${esc(naver(name))}" aria-label="${esc(name)} 네이버 부동산 새 탭">네이버↗</span>`;
+  const openNv = e => { const s = e.target.closest && e.target.closest(".nvl"); if (!s) return; if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); e.stopPropagation(); window.open(s.dataset.u, "_blank", "noopener"); };
+  document.addEventListener("click", openNv, true); document.addEventListener("keydown", openNv, true);
   const qs = () => Object.fromEntries(new URLSearchParams(location.search));
   const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
   const cho = t => [...String(t)].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join("");   // 초성 검색: 고덕그라시움 → ㄱㄷㄱㄹㅅㅇ
@@ -62,7 +66,7 @@ const X = (() => {
     try { await navigator.clipboard.writeText(url); toast((label ? label + " " : "") + "링크를 복사했어요"); }
     catch (e) { window.prompt("아래 주소를 길게 눌러 복사하세요", url); }
   }
-  return { get, toast, share, cho, nz, eok, eok1, ym, ymd, pct, esc, store, seq, div, inkOn, count, spark, dumbbell, naver, qs };
+  return { get, toast, share, cho, nz, eok, eok1, ym, ymd, pct, esc, store, seq, div, inkOn, count, spark, dumbbell, naver, nvl, qs };
 })();
 // 선 그리기 모션
 (() => { const s = document.createElement("style"); s.textContent = `.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s cubic-bezier(.4,.1,.2,1) forwards}@keyframes draw{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}}`; document.head.appendChild(s); })();
