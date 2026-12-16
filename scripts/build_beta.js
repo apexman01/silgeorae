@@ -10,6 +10,7 @@
  *  - gu.json   : 구별 84㎡ 월별 시세(3개월 이동 중간값, 매매·전세 신규) + 전고점·전저점·회복률·전세가율
  *  - cx.json   : 생활권별 대표 단지(시세 요약 파일과 같은 단지) 59·84㎡ 지표
  *  - cx_pool.json : 생활권 후보 전체 중 대표가 아닌 단지(zone_pool.json) — cx.json과 같은 지표, 내집마련 검색용
+ *  - gap.json  : 매전갭 화면용 — 오늘의 갭 + 하락기(22.11~23.03) 갭 복기 + 생활권별 갭 중간값
  *       시세 = 4층 이상 매매(분양권·입주권 포함) 최근 12개월 중 최근 3건 중간값 (4층 이상이 없으면 전체 층)
  *       전고점 = 2021~2022년 일반 매매 최고가, 전저점 = 전고점 이후 일반 매매 최저가(2건 이상이면 가장 낮은 1건은 급매로 보고 제외)
  *         분양권·입주권은 분양가·조합원 가격이라 사이클 판단에서 뺌. 판단 못 하면 사이클 = {판정:"불가", 이유}
@@ -178,6 +179,33 @@ function cxArea(sale, jeon, lo, hi, built, win, useYm) {
   return out;
 }
 
+/* ---------- 매전갭: 하락기 갭 복기(백테스트) ----------
+   진입 구간 BT_FROM~BT_TO(22.11~23.03, 서울 저점 시기)의 같은 평형
+   · 진입 매매가 = 일반 매매(분양권·입주권 제외) 4층 이상 중간값 (4층 이상 3건 미만이면 전체 층), 3건 미만이면 표본 부족
+   · 진입 전세가 = 신규 전세(갱신 제외) 4층 이상 중간값 (3건 미만이면 전체 층, 같은 보증금 3건 이상 반복=임대 물량 제외), 3건 미만이면 표본 부족
+   · 진입 갭 = 매매 − 전세 (0 이하이면 표본 이상으로 봄)
+   · 이후 최고가 = 진입 구간 뒤 일반 매매 4층 이상 최고가(급매처럼 튀는 최고 1건은 빼지 않음, 실제 거래) */
+const BT_FROM = 202211, BT_TO = 202303;
+function backtest(sale, jeon, lo, hi) {
+  const gen = sale.filter(r => r[1] >= lo && r[1] < hi && typeof r[6] !== "string");
+  const inS = gen.filter(r => r[2] >= BT_FROM && r[2] <= BT_TO), sUp = inS.filter(r => r[5] >= 4), sU = sUp.length >= 3 ? sUp : inS;
+  const js = jeon.filter(r => r[1] >= lo && r[1] < hi && !r[6] && r[2] >= BT_FROM && r[2] <= BT_TO), jUp = js.filter(r => r[5] >= 4);
+  const jU = cleanJeonse(jUp.length >= 3 ? jUp : js);
+  if (sU.length < 3 || jU.length < 3) return { 표본: "부족", 매n: sU.length, 전n: jU.length };
+  const 매 = median(sU.map(r => r[4])), 전 = median(jU.map(r => r[4]));
+  if (!(매 > 전)) return { 표본: "부족", 매n: sU.length, 전n: jU.length, 사유: "전세가 매매가 이상" };
+  const after = gen.filter(r => r[2] > BT_TO && r[5] >= 4);
+  const top = after.length ? after.reduce((a, b) => (b[4] > a[4] ? b : a)) : null;
+  return { 매: 매, 전: 전, 갭: 매 - 전, 매n: sU.length, 전n: jU.length, 최고: top ? top[4] : null, 최고월: top ? top[2] * 100 + top[3] : null };
+}
+const GAPROWS = [];   // gap.json 단지별 행
+function gapRow(gu, zone, it, sale, jeon) {
+  ["84", "59"].forEach(A => { const a = it[A]; if (!a) return; const [lo, hi] = AREAS_CX[A];
+    const b = backtest(sale, jeon, lo, hi);
+    if (b.표본 === "부족" && !(a.시세 && a.전세)) return;   // 오늘 갭도 복기도 못 내는 행은 뺌
+    GAPROWS.push({ id: gu + "|" + zone + "|" + it.이름, 구: gu, 생활권: zone, 이름: it.이름, 검색명: it.검색명, A, 세대수: it.세대수 || null, 준공: it.준공 || null, 대표: it.비대표 ? 0 : 1,
+      시세: a.시세 || null, 전세: a.전세 ? a.전세[0] : null, 전세n: a.전세 ? a.전세[1] : 0, 전세개월: a.전세 ? a.전세[2] : null, 복기: b }); });
+}
 // 서울 하락기: 25개 구 84㎡ 시세(3개월 이동 중간값)의 중간값으로 만든 서울 시세의 2021~22 전고점 달 ~ 그 뒤 전저점 달
 function seoulWindow() {
   const per = [];
@@ -239,6 +267,7 @@ function buildData() {
         const win = SEOUL_WIN;
         for (const [a, [lo, hi]] of Object.entries(AREAS_CX)) { const v = cxArea(sale, jeon, lo, hi, item.준공 || mx.준공 || D.complexes[cxs[0].i][4], win, uy && uy.연월); if (v) item[a] = v; }
         list.push(item);
+        gapRow(gu, z.name, item, sale, jeon);
       });
       list.sort((a, b) => (b.세대수 || 0) - (a.세대수 || 0));
       CX[gu][z.name] = list;
@@ -256,7 +285,7 @@ function buildData() {
           const it = { id: pc.id || null, 이름: pc.이름, 검색명: cxs[0].name, 준공: built, 세대수: pc.세대수 || null, 법정동: cxs[0].dong, 비대표: 1 };
           const uy = pc.id && USE_YM[pc.id]; if (uy) it.준공월 = uy;
           for (const [a2, [lo, hi]] of Object.entries(AREAS_CX)) { const v = cxArea(sale, jeon, lo, hi, built, SEOUL_WIN, uy && uy.연월); if (v) it[a2] = v; }
-          if (it["84"] || it["59"]) pl.push(it);
+          if (it["84"] || it["59"]) { pl.push(it); gapRow(gu, z.name, it, sale, jeon); }
         });
         if (pl.length) { (POOLCX[gu] = POOLCX[gu] || {})[z.name] = pl.sort((a, b) => (b.세대수 || 0) - (a.세대수 || 0)); }
       }
@@ -326,6 +355,15 @@ ZONES.forEach(z => {
 fs.writeFileSync(path.join(OUT, "cycle.json"), JSON.stringify({ ...meta, 월: undefined, 하락기: SEOUL_WIN, 설명: "생활권별 사이클 성적. 하락기 = 서울 84㎡ 시세(25개 구 3개월 이동 중간값의 중간값)의 2021~22 전고점 달 ~ 그 뒤 전저점 달. 거래 = 그 구간 일반 매매 건수. 낙폭 = 단지 전고점→전저점(%), 상승률 = 전저점→지금 시세(%), 회복률 = (지금-저)/(고-저). 잘팔린 = 대표 단지 안 거래 순위 + 낙폭 순위 합이 작은 상위 3(단지 2곳 이상일 때, 성적표용). 생활권전체.84/59.잘팔린 = 생활권 동네 범위 안 모든 단지(80세대 이상) 중 사이클 판단 가능하고 하락기 거래 3건 이상인 단지에서 같은 기준 상위 5 (생활권 화면 카드).", 생활권: CY }));
 fs.writeFileSync(path.join(OUT, "cx.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "생활권 대표 단지 59·84㎡ 지표 (scripts/build_beta.js 머리말 참고). 가격 만원, 날짜 YYYYMMDD.", 생활권: ZONES, 단지: CX }));
 // 가벼운 판(첫 화면용): 생활권 목록만 (단지 상세 제외)
+{ // 매전갭(gap.html): 단지별 오늘의 갭 + 하락기 갭 복기, 생활권별 지금 갭 중간값(서열 점프 계산용)
+  const zg = {};
+  GAPROWS.forEach(r => { if (r.A === "84" && r.대표 && r.시세 && r.전세) (zg[r.구 + "|" + r.생활권] = zg[r.구 + "|" + r.생활권] || []).push(r.시세 - r.전세); });
+  const GZ = ZONES.map(z => ({ 구: z.구, 이름: z.이름, id: z.id, 순위: z.중간순위 || null, 중간: z.중간, 갭중간: median(zg[z.구 + "|" + z.이름] || []) }));
+  const ok = GAPROWS.filter(r => r.복기 && r.복기.갭).length;
+  fs.writeFileSync(path.join(OUT, "gap.json"), JSON.stringify({ ...meta, 월: undefined, 복기구간: [BT_FROM, BT_TO],
+    설명: `매전갭 화면용. 오늘 = 시세(4층 이상 최근 12개월 최근 3건 중간값) − 전세(신규 4층 이상 최근 6개월 중간값). 복기 = ${BT_FROM}~${BT_TO} 같은 평형 일반 매매 중간값(3건 이상)·신규 전세 중간값(3건 이상)으로 진입했다고 가정, 표본이 모자라면 표본:"부족". 최고 = 그 뒤 4층 이상 일반 매매 최고가. 생활권.갭중간 = 대표 단지 84㎡ (시세 − 전세) 중간값. 만원.`,
+    통계: { 단지행: GAPROWS.length, 복기가능: ok }, 생활권: GZ, 단지: GAPROWS }));
+}
 fs.writeFileSync(path.join(OUT, "cx_pool.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "생활권 후보 전체(zone_pool.json) 중 대표 단지가 아닌 단지의 59·84㎡ 지표. 계산 방식은 cx.json과 같음(내집마련 검색용, 필요할 때만 불러옴).", 단지: POOLCX }));
 fs.writeFileSync(path.join(OUT, "cx_zones.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "cx.json 중 생활권 목록만(홈 화면용 경량판).", 생활권: ZONES }));
 console.log(`→ ${path.relative(ROOT, OUT)} (기준월 ${lastYm}) 생활권 ${ZONES.length}곳`);

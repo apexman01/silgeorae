@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="오늘의 매매·전세 갭과, 22~23년 하락기 저점에 갭으로 들어갔다면 지금 내 지분이 몇 배가 됐는지 단지별로 봅니다.">
+<meta name="theme-color" content="#0f1013">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apexman01.github.io/silgeorae/beta/img/logo-og.jpg">
+<meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="아파트 데이터">
+<meta property="og:title" content="매전갭 · 아파트 데이터">
+<meta property="og:description" content="오늘의 매매·전세 갭과 하락기 갭 진입 복기(지분 배수)를 단지별로 봅니다.">
+<link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<title>매전갭 · 아파트 데이터</title>
+<link rel="stylesheet" href="x.css?v=20261220">
+<style>
+  .note{background:#fff4e5;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.55;margin:10px 0 0;color:#5b3a12}
+  .note b{color:#3d2508}
+  .modes{position:sticky;top:var(--bar,54px);z-index:30;display:flex;gap:4px;margin:10px -16px 0;padding:8px 12px;background:var(--bg,#f5f6f8);border-bottom:1px solid var(--line)}
+  .modes button{flex:1;min-height:46px;border:1px solid #d5d9de;background:#fff;border-radius:12px;font-size:14.5px;font-weight:800;color:var(--sub)}
+  .modes button.on{background:#0f1013;color:#d3f60b;border-color:#0f1013}
+  .filt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+  .fl{display:flex;align-items:center;gap:8px;margin-top:8px}.fl:first-child{margin-top:0}
+  .fl>span{flex:none;width:52px;font-size:12px;color:var(--sub);font-weight:700}
+  .fl .chips{flex:1;min-width:0}
+  .chips button{min-height:36px;font-weight:700}
+  .chips button.on{background:#0f1013;border-color:#0f1013;color:#d3f60b}
+  .fl select{flex:1;min-width:0;font-size:15px;min-height:40px;border:1px solid #d5d9de;border-radius:10px;background:#fff;padding:0 8px}
+  .sum{font-size:12.5px;color:var(--sub);margin:4px 2px 8px;line-height:1.5}
+  .sum b{color:var(--ink)}
+  .gc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0;overflow:hidden}
+  .gc>button.hd{display:block;width:100%;border:0;background:none;text-align:left;padding:12px 12px 10px;font:inherit;color:inherit}
+  .gc .t{display:flex;align-items:flex-start;gap:8px}
+  .gc .t .nm{flex:1;min-width:0}
+  .gc .t .nm b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gc .t .nm small{display:block;font-size:12px;color:var(--sub);margin-top:1px}
+  .gc .t .big{flex:none;text-align:right}
+  .gc .t .big small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+  .gc .t .big b{font-size:19px;letter-spacing:-.4px}
+  .gc .t .big b.x{color:#0f1013;background:#d3f60b;border-radius:8px;padding:0 6px}
+  /* 2색 지분 막대: 회색 = 전세보증금(세입자 돈), 라임 = 내 갭·지분 */
+  .eq{margin-top:10px}
+  .eq .row{display:flex;align-items:center;gap:8px;margin-top:5px}
+  .eq .row>small{flex:none;width:46px;font-size:11px;color:var(--sub);font-weight:700}
+  .eq .bar{flex:1;display:flex;height:20px;border-radius:6px;overflow:hidden;background:#f1f3f5}
+  .eq .bar i{display:block;height:100%}
+  .eq .bar .j{background:#c9ced5}
+  .eq .bar .g{background:#d3f60b;box-shadow:inset 0 0 0 1px rgba(15,16,19,.18)}
+  .eq .row em{flex:none;width:66px;text-align:right;font-style:normal;font-size:12px;font-weight:800}
+  .eq .lg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--sub);margin-top:6px}
+  .eq .lg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+  .gc .ln{font-size:12.5px;color:var(--sub);margin-top:6px;line-height:1.55}
+  .gc .ln b{color:var(--ink)}
+  .gc .more{border-top:1px solid var(--line);padding:10px 12px 12px;font-size:13px;line-height:1.6}
+  .jump{background:#0f1013;color:#fff;border-radius:12px;padding:10px 12px}
+  .jump b{color:#d3f60b}
+  .jump .jl{margin-top:6px;font-size:12.5px;color:#c7ccd3}
+  .jump .jl div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid #2a2d33}
+  .jump .jl div:first-child{border-top:0}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .acts a,.acts button{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #cfdcf3;background:#f2f6fd;color:#2a6fdb;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;text-align:center;padding:4px}
+  .acts .nv{border-color:#bfe6cf;background:#eefaf3;color:#11873f}
+  .lack{font-size:12px;color:var(--mute)}
+  .mbtn{display:block;width:100%;min-height:48px;margin:10px 0;border:1.5px solid #0f1013;background:#fff;border-radius:12px;font-size:14.5px;font-weight:800}
+  .tog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:2px 2px 8px}
+  .tog[hidden]{display:none}
+  .tog input{width:20px;height:20px;accent-color:#0f1013}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>매전갭</h1><span class="meta" id="meta"></span></div>
+  <p class="lead">매매가 = <b>전세</b> + <b>내 돈(갭)</b>. 집값이 오른 만큼 전부 내 지분이 돼요. 오늘의 갭과 22~23년 저점 진입 복기를 단지별로 봅니다.</p>
+  <div class="note" id="rule"></div>
+  <div class="modes" role="tablist" id="modes"><button type="button" role="tab" data-m="today">오늘의 매전갭</button><button type="button" role="tab" data-m="bt">하락기 갭 복기</button></div>
+  <div class="filt">
+    <div class="fl"><span>정렬</span><div class="chips" id="sort"></div></div>
+    <div class="fl"><span>평형</span><div class="chips" id="area"><button type="button" data-v="59">59㎡</button><button type="button" data-v="84">84㎡</button></div></div>
+    <div class="fl"><span>갭 예산</span><div class="chips" id="bud"><button type="button" data-v="all">전체</button><button type="button" data-v="5">5억 이하</button><button type="button" data-v="8">8억 이하</button><button type="button" data-v="10">10억+</button></div></div>
+    <div class="fl"><span>지역</span><select id="gu" aria-label="구"></select><select id="zone" aria-label="생활권"></select></div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <label class="tog" id="lackT" hidden><input type="checkbox" id="lack"> 표본 부족 단지도 보기</label>
+  <div id="list"><div class="empty">불러오는 중…</div></div>
+  <button type="button" class="mbtn" id="more" hidden>더 보기</button>
+  <details class="info" style="margin-top:12px"><summary>ⓘ 계산 기준</summary><div id="howto" style="font-size:12.5px;color:var(--sub);line-height:1.65;padding:6px 2px"></div></details>
+</div>
+<script src="x.js?v=20261220"></script>
+<script src="cap.js?v=20261220"></script>
+<script src="fav.js?v=20261220"></script>
+<script src="nav.js?v=20261220"></script>
+<script>
+const $ = id => document.getElementById(id);
+const Q = X.qs(), SK = "silgeorae_gap_v1";
+const S = Object.assign({ m: "today", a: "84", b: "all", gu: "", zone: "", st: { today: "gap", bt: "mult" }, lack: false }, X.store.get(SK, {}) || {});
+if (Q.m === "bt" || Q.m === "today") S.m = Q.m;
+if (Q.a === "59" || Q.a === "84") S.a = Q.a;
+const SORTS = {
+  today: [["gap", "갭 적은 순"], ["ratio", "전세가율 높은 순"], ["mine", "내 예산 가능"]],
+  bt: [["mult", "지분 배수 높은 순"], ["gain", "절대 차익 큰 순"], ["gap", "진입 갭 적은 순"]],
+};
+let G = null, RULES = null, CASH = null, N = 20, OPEN = new Set();
+const save = () => X.store.set(SK, S);
+const ek = man => man == null ? "-" : X.eok1(man);
+
+Promise.all([X.get("data/x/gap.json"), X.get("data/rules.json").catch(() => null)]).then(([g, r]) => {
+  G = g; RULES = r;
+  $("meta").textContent = `기준 ${X.ym(g.기준월)}`;
+  try { const IN = X.store.get("silgeorae_cap_v1", {}) || {}; const c = r ? CAP.cashOf(r, IN) : parseFloat(IN.자본); CASH = c > 0 ? c * 1e4 : null; } catch (e) { CASH = null; }   // 만원
+  const ok = r && r.전세끼고매수 && r.전세끼고매수.서울아파트 === false;
+  $("rule").innerHTML = ok ? `<b>지금 서울 아파트는 전세 끼고 사기 어려워요</b>(${X.esc(r.전세끼고매수.이유)}, ${X.esc(r.기준일)} 기준). 갭 비교·규제 해제 대비 <b>참고용</b>이에요.`
+    : `갭 투자는 전세 시세가 떨어지면 보증금을 돌려줄 돈이 필요해요. 참고용으로만 보세요.`;
+  const [f, t] = g.복기구간;
+  $("howto").innerHTML = `· <b>오늘의 갭</b> = 시세(4층 이상 최근 12개월 최근 3건 중간값) − 전세(신규 계약 4층 이상 최근 6개월 중간값, 3건 미만이면 12개월). 전세가율 = 전세 ÷ 시세.<br>` +
+    `· <b>하락기 갭 복기</b> = ${X.ym(f)}~${X.ym(t)}(서울 저점 시기) 같은 평형 <b>일반 매매 중간값(3건 이상)</b>에 사고, 같은 시기 <b>신규 전세 중간값(3건 이상, 갱신·임대 반복 물량 제외)</b>으로 세입자를 받았다고 가정. 표본이 모자라면 추정하지 않고 '표본 부족'으로 둡니다.<br>` +
+    `· 지분 = 진입 갭 + (지금 시세 − 진입 매매가). 지분 배수 = 지분 ÷ 진입 갭. 세금·중개보수·이자·전세 재계약 차액은 넣지 않았어요. 최고가 = 진입 뒤 4층 이상 일반 매매 최고가.<br>` +
+    `· 서열 점프 = 불어난 지분으로, 각 생활권 대표 단지 84㎡의 <b>지금 갭 중간값</b> 이하인 곳 중 서열이 가장 높은 생활권.<br>· 자료: 국토부 매매·전월세 실거래가(해제·직거래 제외). 서울 생활권 안 80세대 이상 단지.`;
+  const gus = [...new Set(g.생활권.map(z => z.구))].sort();
+  $("gu").innerHTML = `<option value="">서울 전체</option>` + gus.map(x => `<option ${x === S.gu ? "selected" : ""}>${X.esc(x)}</option>`).join("");
+  zoneOpts(); paint(); render();
+}).catch(e => { console.error(e); $("list").innerHTML = `<div class="empty">자료를 불러오지 못했습니다.</div>`; });
+
+function zoneOpts() {
+  const zs = G.생활권.filter(z => !S.gu || z.구 === S.gu).sort((a, b) => (a.순위 || 999) - (b.순위 || 999));
+  if (S.zone && !zs.some(z => z.구 + "|" + z.이름 === S.zone)) S.zone = "";
+  $("zone").innerHTML = `<option value="">생활권 전체</option>` + zs.map(z => `<option value="${X.esc(z.구 + "|" + z.이름)}" ${z.구 + "|" + z.이름 === S.zone ? "selected" : ""}>${X.esc(z.이름)}${S.gu ? "" : " (" + X.esc(z.구) + ")"} · ${z.순위 || "-"}위</option>`).join("");
+}
+function paint() {
+  document.querySelectorAll("#modes button").forEach(b => { const on = b.dataset.m === S.m; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  $("sort").innerHTML = SORTS[S.m].map(([k, t]) => `<button type="button" data-v="${k}" class="${S.st[S.m] === k ? "on" : ""}">${t}${k === "mine" && CASH == null ? " ⓘ" : ""}</button>`).join("");
+  document.querySelectorAll("#area button").forEach(b => b.classList.toggle("on", b.dataset.v === S.a));
+  document.querySelectorAll("#bud button").forEach(b => b.classList.toggle("on", b.dataset.v === S.b));
+  $("lackT").hidden = S.m !== "bt"; $("lack").checked = !!S.lack;
+}
+const zoneOf = r => G.생활권.find(z => z.구 === r.구 && z.이름 === r.생활권);
+const gapNow = r => r.시세 && r.전세 ? r.시세 - r.전세 : null;
+function btv(r) {   // 복기 계산값
+  const b = r.복기; if (!b || !b.갭 || !r.시세) return null;
+  const gain = r.시세 - b.매, eq = b.갭 + gain;
+  return { b, gain, eq, mult: eq / b.갭, top: b.최고 ? b.최고 - b.매 : null };
+}
+function budOk(g) { if (S.b === "all") return true; if (g == null) return false; return S.b === "10" ? g >= 1e5 : g <= +S.b * 1e4; }
+function rows() {
+  let L = G.단지.filter(r => r.A === S.a && (!S.gu || r.구 === S.gu) && (!S.zone || r.구 + "|" + r.생활권 === S.zone));
+  const st = S.st[S.m];
+  if (S.m === "today") {
+    L = L.filter(r => gapNow(r) != null && gapNow(r) > 0 && budOk(gapNow(r)));
+    if (st === "mine") { if (CASH != null) L = L.filter(r => gapNow(r) <= CASH); L.sort((p, q) => ((zoneOf(p) || {}).순위 || 999) - ((zoneOf(q) || {}).순위 || 999) || gapNow(p) - gapNow(q)); }
+    else if (st === "ratio") L.sort((p, q) => q.전세 / q.시세 - p.전세 / p.시세);
+    else L.sort((p, q) => gapNow(p) - gapNow(q));
+    return { L, lack: 0 };
+  }
+  const ok = L.filter(r => btv(r) && budOk(r.복기.갭)), lack = L.filter(r => !btv(r));
+  const k = st === "gain" ? r => -btv(r).gain : st === "gap" ? r => r.복기.갭 : r => -btv(r).mult;
+  ok.sort((p, q) => k(p) - k(q));
+  return { L: S.lack ? ok.concat(lack) : ok, lack: lack.length };
+}
+// 생활권 서열 점프: 지분 E(만원)로 '지금 갭 중간값 ≤ E'인 생활권 중 서열이 가장 높은 곳
+function jump(E, from) {
+  const can = G.생활권.filter(z => z.순위 && z.갭중간 && z.갭중간 <= E && (!from.순위 || z.순위 < from.순위)).sort((a, b) => a.순위 - b.순위);   // 지금 생활권보다 서열이 높은 곳만
+  const near = from.순위 ? G.생활권.filter(z => z.순위 && z.갭중간 && z.순위 < from.순위).sort((a, b) => b.순위 - a.순위)[0] : null;   // 바로 위 서열
+  return { best: can[0] || null, list: can.slice(0, 3), from, near };
+}
+function eqBar(lb, jeon, mine, max, label) {
+  const w = v => Math.max(0, v / max * 100).toFixed(1) + "%";
+  return `<div class="row"><small>${lb}</small><div class="bar"><i class="j" style="width:${w(jeon)}"></i><i class="g" style="width:${w(mine)}"></i></div><em>${label}</em></div>`;
+}
+function card(r) {
+  const z = zoneOf(r) || {}, key = r.id + "|" + r.A, op = OPEN.has(key);
+  const sub = `${X.esc(r.구)} · ${X.esc(r.생활권)}${z.순위 ? " · 서열 " + z.순위 + "위" : ""}${r.세대수 ? " · " + r.세대수.toLocaleString() + "세대" : ""}${r.준공 ? " · " + r.준공 + "년" : ""}`;
+  let top = "", body = "", more = "";
+  if (S.m === "today") {
+    const g = gapNow(r), jr = r.전세 / r.시세 * 100;
+    top = `<div class="big"><small>오늘 갭</small><b class="num">${ek(g)}</b></div>`;
+    body = `<div class="eq">${eqBar("지금", r.전세, g, r.시세, ek(r.시세))}<div class="lg"><span style="--c:#c9ced5">전세 ${ek(r.전세)} (${jr.toFixed(0)}%)</span><span style="--c:#d3f60b">내 돈(갭) ${ek(g)}</span></div></div>` +
+      (CASH != null ? `<div class="ln">${g <= CASH ? `내 가용 현금 ${ek(CASH)}으로 <b>들어갈 수 있는 갭</b>이에요 (남는 돈 ${ek(CASH - g)})` : `내 가용 현금 ${ek(CASH)}보다 <b>${ek(g - CASH)} 더</b> 필요해요`}. 취득세·중개보수 별도.</div>` : "");
+    const v = btv(r);
+    more = (v ? `<div class="ln" style="margin-top:0">참고: ${X.ym(G.복기구간[0])}~${X.ym(G.복기구간[1])} 저점 갭은 ${ek(v.b.갭)} → 그때 들어갔다면 지금 지분 <b>${ek(v.eq)}(×${v.mult.toFixed(1)})</b>. <button type="button" class="lk" data-go="bt" style="border:0;background:none;color:#2a6fdb;font-weight:700;padding:0">복기 보기 ›</button></div>` : "");
+  } else {
+    const v = btv(r);
+    if (!v) {
+      const b = r.복기 || {};
+      top = `<div class="big"><small>복기</small><b class="lack">표본 부족</b></div>`;
+      body = `<div class="ln">${X.ym(G.복기구간[0])}~${X.ym(G.복기구간[1])} 같은 평형 일반 매매 ${b.매n || 0}건 · 신규 전세 ${b.전n || 0}건${b.사유 ? " · " + X.esc(b.사유) : ""}. 매매 3건·전세 3건 이상일 때만 계산해요.</div>`;
+    } else {
+      const max = Math.max(r.시세, v.b.매);
+      top = `<div class="big"><small>지분 배수</small><b class="num x">×${v.mult.toFixed(1)}</b></div>`;
+      body = `<div class="eq">${eqBar(X.ym(G.복기구간[0]).slice(0, 2) + "~" + X.ym(G.복기구간[1]).slice(0, 2), v.b.전, v.b.갭, max, ek(v.b.매))}${eqBar("지금", v.b.전, Math.max(0, v.eq), max, ek(r.시세))}` +
+        `<div class="lg"><span style="--c:#c9ced5">진입 전세 ${ek(v.b.전)}</span><span style="--c:#d3f60b">내 지분 ${ek(v.b.갭)} → ${ek(v.eq)}</span></div></div>` +
+        `<div class="ln">진입 갭 <b>${ek(v.b.갭)}</b>(매매 ${ek(v.b.매)} − 전세 ${ek(v.b.전)}) · 차익 <b class="${v.gain >= 0 ? "up" : "down"}">${v.gain >= 0 ? "+" : "−"}${ek(Math.abs(v.gain))}</b> · 수익률 ${X.pct(v.gain / v.b.갭 * 100, 0)}${v.top != null ? ` · 최고가 ${ek(v.b.최고)}(${X.ym(Math.floor(v.b.최고월 / 100))})` : ""}</div>`;
+      const J = jump(v.eq, z);
+      more = `<div class="jump">이 차익만큼 자본이 불어났다면<br>생활권 서열 <b>${z.순위 || "-"}위</b>(${X.esc(r.생활권)}) → ${J.best ? `<b>${J.best.순위}위 ${X.esc(J.best.이름)}</b>까지 점프 가능` : (J.near ? `바로 위 <b>${J.near.순위}위 ${X.esc(J.near.이름)}</b>까지 <b>${ek(J.near.갭중간 - v.eq)} 더</b> 필요해요` : "더 높은 서열 생활권이 없어요")}` +
+        (J.list.length ? `<div class="jl">${J.list.map(q => `<div><span>${q.순위}위 ${X.esc(q.구)} ${X.esc(q.이름)}</span><span>갭 중간 ${ek(q.갭중간)}</span></div>`).join("")}</div>` : "") +
+        `<div class="jl" style="margin-top:4px">지분 ${ek(v.eq)}으로 각 생활권 대표 단지 84㎡의 지금 갭 중간값과 비교 · 세금·비용 제외</div></div>`;
+    }
+  }
+  more += `<div class="acts"><a class="nv" href="${X.naver(r.검색명 || r.이름)}" target="_blank" rel="noopener">네이버 호가 ↗</a><a href="./?gu=${encodeURIComponent(r.구)}&lz=${encodeURIComponent(z.id || r.생활권)}&tab=view">생활권 보기</a>` +
+    `<button type="button" data-tgt="${X.esc(r.id)}">가고 싶은 집에 담기</button><a href="dong.html?gu=${encodeURIComponent(r.구)}">${X.esc(r.구)} 동별 순위</a></div>`;
+  return `<div class="gc"><button type="button" class="hd" data-key="${X.esc(key)}" aria-expanded="${op}"><div class="t"><div class="nm"><b>${X.esc(r.이름)} <span class="tag">${r.A}㎡</span></b><small>${sub}</small></div>${top}</div>${body}</button>` +
+    `<div class="more"${op ? "" : " hidden"}>${more}</div></div>`;
+}
+function render() {
+  if (!G) return;
+  const { L, lack } = rows(), st = S.st[S.m];
+  let s = "";
+  if (S.m === "today") s = `${S.a}㎡ 갭이 있는 단지 <b>${L.length}곳</b>${st === "mine" ? (CASH != null ? ` · 내 가용 현금 <b>${ek(CASH)}</b> 이하, 생활권 서열 높은 순` : ` · <a href="mine.html?tab=cap">예산을 넣으면</a> 내 현금 안에서 갈 수 있는 곳만 보여 줘요`) : ""}. 카드를 누르면 자세히.`;
+  else s = `${X.ym(G.복기구간[0])}~${X.ym(G.복기구간[1])}에 ${S.a}㎡ 갭으로 들어갔다면 · 계산 가능 <b>${L.length - (S.lack ? lack : 0)}곳</b>${lack ? ` · 표본 부족 ${lack}곳` : ""}. 카드를 누르면 서열 점프.`;
+  $("sum").innerHTML = s;
+  $("list").innerHTML = L.length ? L.slice(0, N).map(card).join("") : `<div class="empty">조건에 맞는 단지가 없어요. 갭 예산이나 지역을 넓혀 보세요.</div>`;
+  $("more").hidden = L.length <= N; $("more").textContent = `더 보기 (${L.length - N}곳 더)`;
+}
+const re = () => { N = 20; save(); paint(); render(); };
+$("modes").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.m = b.dataset.m; re(); };
+$("sort").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.st[S.m] = b.dataset.v; if (b.dataset.v === "mine" && CASH == null) X.toast("내집마련 > 갈 수 있는 곳에 가용 자본을 넣으면 내 현금 안의 단지만 골라 줘요"); re(); };
+$("area").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.a = b.dataset.v; re(); };
+$("bud").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.b = b.dataset.v; re(); };
+$("gu").onchange = e => { S.gu = e.target.value; zoneOpts(); re(); };
+$("zone").onchange = e => { S.zone = e.target.value; re(); };
+$("lack").onchange = e => { S.lack = e.target.checked; re(); };
+$("more").onclick = () => { N += 20; render(); };
+$("list").addEventListener("click", e => {
+  const go = e.target.closest("[data-go]"); if (go) { e.stopPropagation(); S.m = go.dataset.go; re(); window.scrollTo({ top: 0 }); return; }
+  const t = e.target.closest("[data-tgt]");
+  if (t) {   // 가고 싶은 집(최대 5)에 담고 관심 아파트에도 넣음 — 내집마련 화면과 같은 저장 모양
+    const r = G.단지.find(x => x.id === t.dataset.tgt), K = "silgeorae_target_v1", v = X.store.get(K, null) || {};
+    const list = (v.list || (v.id ? [{ id: v.id }] : [])).filter(x => x && x.id);
+    if (list.some(x => x.id === r.id)) { X.toast("이미 가고 싶은 집에 있어요"); return; }
+    if (list.length >= 5) { X.toast("가고 싶은 집은 5곳까지예요. 관심 탭에서 하나를 빼 주세요"); return; }
+    list.push({ id: r.id }); const cmp = (v.cmp || []).filter(id => list.some(x => x.id === id)); if (cmp.length < 2) cmp.push(r.id);
+    X.store.set(K, { id: r.id, list, cmp }); window.AptSync && AptSync.push();
+    if (window.Fav && !Fav.has("cx", r.id)) Fav.toggle("cx", { id: r.id, gu: r.구, zone: r.생활권, name: r.이름 });
+    X.toast(`‘${r.이름}’ 가고 싶은 집에 담았어요 (${list.length}/5)`); return;
+  }
+  const h = e.target.closest(".hd");
+  if (h) { const k = h.dataset.key, op = !OPEN.has(k); op ? OPEN.add(k) : OPEN.delete(k); h.setAttribute("aria-expanded", op); h.parentNode.querySelector(".more").hidden = !op; }
+});
+</script>
+</body>
+</html>
