@@ -151,7 +151,9 @@
   .stsum .nt{font-size:11.5px;color:#a7adb5;margin:6px 0 0;line-height:1.5}
   #capCard{scroll-margin-top:64px}
   .stmod{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
-  .stmod img{max-height:calc(100vh - 170px);max-width:100%;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .stmod .stseg{width:100%;max-width:240px;flex:none}
+  .stmod .stseg button{background:#2a2d33;color:#fff;border-color:#3a3e45}
+  .stmod img{max-height:calc(100vh - 220px);max-width:100%;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
   .stmod p{color:#d8dbe0;font-size:12.5px;margin:0;text-align:center;line-height:1.5}
   .stmod .bt{display:flex;gap:8px;width:100%;max-width:420px}
   .stmod .bt button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14.5px}
@@ -514,7 +516,7 @@ function capRender() {
   ALL.forEach(y => ["84", "59"].forEach(A => { const a = y.c[A]; if (!a || !a.시세 || a.시세 < lo || a.시세 > hi) return; if (a.사이클 && a.사이클.이유 === "입주권") return;
     if (!by.has(y.z)) by.set(y.z, []); by.get(y.z).push({ y, A, a }); }));
   const groups = [...by.entries()].sort((p, q) => (q[0].대장 || 0) - (p[0].대장 || 0));
-  // 스토리 카드·요약용: 서열 TOP 3 생활권 + 한 단계 위 생활권(그 위 서열 중 가장 싼 대표 단지를 사는 데 필요한 현금 − 내 현금)
+  // 결과 이미지·요약용: 서열 TOP 3 생활권 + 한 단계 위 생활권(그 위 서열 중 가장 싼 대표 단지를 사는 데 필요한 현금 − 내 현금)
   const rkOf = z => z.중간순위 || 999;
   const top3 = [...groups].sort((p, q) => rkOf(p[0]) - rkOf(q[0])).slice(0, 3).map(([z, l]) => { const m = l.reduce((a, c) => (c.a.시세 > a.a.시세 ? c : a)); return { z, 단지: m.y.c.이름, A: m.A, 시세: m.a.시세 }; });
   let up1 = null;
@@ -525,11 +527,14 @@ function capRender() {
     const u = [...cand.values()].sort((p, q) => rkOf(q.z) - rkOf(p.z))[0];
     if (u) { const q = r.at(Math.round(u.시세 / 1e3) / 10); if (q) up1 = { ...u, 더: Math.max(0, Math.round((q.필요현금 - 자본) * 10) / 10) }; }
   }
-  STORY = { 가격: b.가격, top3, up1, 첫: !!CIN.첫 && !CIN.갈, 갈: !!CIN.갈, 기준월: C.기준월 };
+  const 월 = b.대출 ? b.대출 * 1e4 / CAP.annuity(rate, D.만기년) : 0;   // 만원, 금리 가정(스트레스 없음) 원리금균등
+  STORY = { 가격: b.가격, top3, up1, 첫: !!CIN.첫 && !CIN.갈, 갈: !!CIN.갈, 기준월: C.기준월,
+    상세: { 자본, 매도: sw, 따로: sw ? num(CIN.자본) : null, 대출: b.대출, 제약: why, 취득세: b.취득세, 감면: b.취득세감면, 중개보수: b.중개보수, 필요현금: b.필요현금,
+      남는: Math.round((자본 - b.필요현금) * 100) / 100, 월, 금리: +(rate * 100).toFixed(2), 만기: D.만기년 } };
   const stH = top3.length ? `<div class="stsum"><h3>내가 갈 수 있는 서울 생활권 TOP ${top3.length}</h3>` +
     top3.map((t, i) => `<div class="t3"><i>${i + 1}</i><span>${X.esc(t.z.이름)}<small>${X.esc(t.z.구)} · 서열 ${t.z.중간순위 || "-"}위 · ${X.esc(t.단지)} ${t.A}㎡</small></span><b class="num">${X.eok1(t.시세)}</b></div>`).join("") +
     (up1 ? `<div class="up1">한 단계 위 <b>${X.esc(up1.z.구)} ${X.esc(up1.z.이름)}</b>(서열 ${up1.z.중간순위}위)까지는 현금 <b>${up1.더 > 0 ? ek(up1.더) + " 더" : "지금으로도 가능"}</b> 필요<br><small style="color:#a7adb5">${X.esc(up1.단지)} ${up1.A}㎡ ${X.eok1(up1.시세)} 기준 · 대출·취득세·중개보수 반영</small></div>` : "") +
-    `<button type="button" class="stbtn" id="stBtn">인스타 스토리용 이미지 저장 (9:16)</button><p class="nt">이미지에는 연소득·자본·대출 금액은 넣지 않고, 최대 매수가와 생활권만 담아요.</p></div>` : "";
+    `<button type="button" class="stbtn" id="stBtn">결과 이미지 저장</button><p class="nt">요약 이미지에는 연소득·자본·대출 금액이 들어가지 않아요. 가족과 상의할 땐 저장 화면에서 상세를 고르세요.</p></div>` : "";
   const WHYS = { 신축: "신축", 신축입주권: "신축(입주권 시절)", 거래부족: "거래 부족", "저≥고": "저점≥고점" };
   h += stH;
   h += `<h2 style="font-size:15px;margin:16px 0 4px">이 가격대 생활권 <small>대표 단지 시세 ${X.eok1(lo)}~${X.eok1(hi)} (±5%) · ${groups.length}곳</small></h2>` +
@@ -545,9 +550,10 @@ function capRender() {
   const sb = $("stBtn"); if (sb) sb.onclick = () => storySave(sb);
 }
 
-/* ---------- 인스타그램 스토리(1080×1920, 9:16) 결과 카드 ----------
-   브랜드: 검정 바탕 + 형광 연두 포인트. 개인 정보(연소득·자본·대출 원금)는 넣지 않음.
-   html2canvas 없이 캔버스에 직접 그려서 글씨가 또렷하고 외부 스크립트를 받지 않음. */
+/* ---------- 결과 이미지 (1080×1350, 4:5 — 카카오톡·모바일 미리보기에 맞춤) ----------
+   브랜드: 검정 바탕 + 형광 연두 포인트. html2canvas 없이 캔버스에 직접 그려서 글씨가 또렷하고 외부 스크립트를 받지 않음.
+   요약(기본): 최대 매수가 · TOP 3 · 한 단계 위 — 연소득·자본·대출 금액 없음 (인스타·카페 공유용)
+   상세: 가용 현금 · 대출 한도 · 취득세 · 중개보수 · 실제 필요 현금 · 예상 월 상환액까지 (가족과 자금 계획 상의용) */
 const STF = '"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif';
 function stImg(src) { return new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; }); }
 function stFit(g, text, weight, size, maxW, min) {   // 칸에 맞게 글자 크기 줄이기
@@ -557,88 +563,142 @@ function stFit(g, text, weight, size, maxW, min) {   // 칸에 맞게 글자 크
   return text;
 }
 function stRound(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-async function storyCanvas(S) {
-  const W = 1080, H = 1920, L = 84, R = W - 84, LIME = "#d3f60b", INK = "#0f1013";
+const stEk = v => (Math.round(v * 100) / 100).toString() + "억";
+async function storyCanvas(S, mode) {
+  const W = 1080, H = 1350, L = 72, R = W - 72, LIME = "#d3f60b", INK = "#0f1013", GRY = "#a7adb5", BOX = "#1b1d22";
+  const det = mode === "detail";
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
   g.fillStyle = INK; g.fillRect(0, 0, W, H);
-  // 배경 포인트: 오른쪽 위 연두 빛 번짐
-  const rg = g.createRadialGradient(W - 60, 260, 10, W - 60, 260, 620); rg.addColorStop(0, "rgba(211,246,11,.22)"); rg.addColorStop(1, "rgba(211,246,11,0)");
+  const rg = g.createRadialGradient(W - 40, 120, 10, W - 40, 120, 560); rg.addColorStop(0, "rgba(211,246,11,.2)"); rg.addColorStop(1, "rgba(211,246,11,0)");
   g.fillStyle = rg; g.fillRect(0, 0, W, H);
   g.textBaseline = "alphabetic"; g.textAlign = "left";
-  // 1) 로고 (스토리 위쪽 안전 영역 약 200px은 비움)
+  // 1) 로고 + 진단 유형
   const logo = await stImg("img/wordmark.png");
-  if (logo) { const lh = 110, lw = lh * logo.width / logo.height; g.globalCompositeOperation = "lighten"; g.drawImage(logo, L - 6, 180, lw, lh); g.globalCompositeOperation = "source-over"; }
-  // 2) 제목
-  let y = 420;
+  if (logo) { const lh = 84, lw = lh * logo.width / logo.height; g.globalCompositeOperation = "lighten"; g.drawImage(logo, L - 4, 56, lw, lh); g.globalCompositeOperation = "source-over"; }
   const tag = S.갈 ? "1주택 갈아타기 진단" : S.첫 ? "생애최초 내집마련 진단" : "내집마련 진단";
-  g.font = `800 34px ${STF}`; const tw = g.measureText(tag).width + 44;
-  stRound(g, L, y - 44, tw, 60, 30); g.fillStyle = LIME; g.fill();
-  g.fillStyle = INK; g.fillText(tag, L + 22, y - 2);
-  y += 92; g.fillStyle = "#fff"; g.font = `800 64px ${STF}`; g.fillText("내가 갈 수 있는", L, y);
-  y += 80; g.fillText("서울 생활권은?", L, y);
-  // 3) 최대 매수 가능가
-  y += 96; g.fillStyle = "#a7adb5"; g.font = `600 36px ${STF}`; g.fillText("최대 매수 가능가", L, y);
-  y += 146; const pv = (Math.round(S.가격 * 10) / 10).toString();
-  g.fillStyle = LIME; g.font = `900 170px ${STF}`; g.fillText(pv, L - 6, y);
-  const pw = g.measureText(pv).width; g.font = `800 80px ${STF}`; g.fillText("억", L + pw + 6, y);
-  y += 52; g.fillStyle = "#8b9199"; g.font = `500 28px ${STF}`; g.fillText("대출 한도·취득세·중개보수까지 넣은 정밀 계산", L, y);
-  // 4) TOP 3
-  y += 84; g.fillStyle = "#fff"; g.font = `800 40px ${STF}`; g.fillText(`추천 생활권 TOP ${S.top3.length}`, L, y);
-  y += 28;
-  S.top3.forEach((t, i) => {
-    const bh = 134; stRound(g, L, y, R - L, bh, 26); g.fillStyle = "#1b1d22"; g.fill();
-    const cx = L + 62, cy = y + bh / 2;
-    g.beginPath(); g.arc(cx, cy, 34, 0, Math.PI * 2); g.fillStyle = LIME; g.fill();
-    g.fillStyle = INK; g.font = `900 38px ${STF}`; g.textAlign = "center"; g.fillText(String(i + 1), cx, cy + 13); g.textAlign = "left";
-    const tx = L + 120, priceW = 210;
-    g.fillStyle = "#fff"; g.fillText(stFit(g, t.z.이름, 800, 46, R - tx - priceW - 30, 30), tx, y + 62);
-    g.fillStyle = "#a7adb5"; g.fillText(stFit(g, `${t.z.구} · 서열 ${t.z.중간순위 || "-"}위 · ${t.단지} ${t.A}㎡`, 500, 27, R - tx - priceW - 30, 20), tx, y + 104);
-    g.textAlign = "right"; g.fillStyle = "#fff"; g.font = `800 44px ${STF}`; g.fillText(X.eok1(t.시세), R - 32, y + 82); g.textAlign = "left";
-    y += bh + 16;
-  });
-  // 5) 한 단계 위
-  if (S.up1) {
-    y += 8; const bh = 140; stRound(g, L, y, R - L, bh, 26); g.strokeStyle = LIME; g.lineWidth = 4; g.stroke();
-    g.fillStyle = "#a7adb5"; g.font = `600 28px ${STF}`; g.fillText("한 단계 위 생활권까지", L + 34, y + 50);
-    g.fillStyle = "#fff"; g.fillText(stFit(g, `${S.up1.z.구} ${S.up1.z.이름} · 서열 ${S.up1.z.중간순위}위`, 800, 40, R - L - 340, 26), L + 34, y + 104);
-    g.textAlign = "right"; g.fillStyle = LIME; g.font = `900 52px ${STF}`;
-    g.fillText(S.up1.더 > 0 ? "+" + (Math.round(S.up1.더 * 10) / 10) + "억" : "도전 가능", R - 34, y + 98); g.textAlign = "left";
-    y += bh;
+  g.font = `800 28px ${STF}`; const tw = g.measureText(tag).width + 40;
+  stRound(g, R - tw, 74, tw, 50, 25); g.fillStyle = LIME; g.fill();
+  g.fillStyle = INK; g.fillText(tag, R - tw + 20, 109);
+  // 2) 제목 + 최대 매수 가능가
+  let y = 228;
+  g.fillStyle = "#fff"; g.font = `800 54px ${STF}`; g.fillText(det ? "우리 집 자금 계획" : "내가 갈 수 있는 서울 생활권", L, y);
+  y += 66; g.fillStyle = GRY; g.font = `600 30px ${STF}`; g.fillText("최대 매수 가능가", L, y);
+  const big = det ? 104 : 136; y += det ? 104 : 132;
+  const pv = (Math.round(S.가격 * 10) / 10).toString();
+  g.fillStyle = LIME; g.font = `900 ${big}px ${STF}`; g.fillText(pv, L - 4, y);
+  const pw = g.measureText(pv).width; g.font = `800 ${Math.round(big * .46)}px ${STF}`; g.fillText("억", L + pw + 6, y);
+  if (!det) { y += 46; g.fillStyle = "#8b9199"; g.font = `500 25px ${STF}`; g.fillText("대출 한도·취득세·중개보수까지 넣은 정밀 계산", L, y); }
+
+  if (!det) {
+    // 3) TOP 3
+    y += 72; g.fillStyle = "#fff"; g.font = `800 34px ${STF}`; g.fillText(`추천 생활권 TOP ${S.top3.length}`, L, y);
+    y += 22;
+    S.top3.forEach((t, i) => {
+      const bh = 104; stRound(g, L, y, R - L, bh, 22); g.fillStyle = BOX; g.fill();
+      const cx = L + 52, cy = y + bh / 2;
+      g.beginPath(); g.arc(cx, cy, 28, 0, Math.PI * 2); g.fillStyle = LIME; g.fill();
+      g.fillStyle = INK; g.font = `900 32px ${STF}`; g.textAlign = "center"; g.fillText(String(i + 1), cx, cy + 11); g.textAlign = "left";
+      const tx = L + 102, maxW = R - tx - 210;
+      g.fillStyle = "#fff"; g.fillText(stFit(g, t.z.이름, 800, 38, maxW, 26), tx, y + 48);
+      g.fillStyle = GRY; g.fillText(stFit(g, `${t.z.구} · 서열 ${t.z.중간순위 || "-"}위 · ${t.단지} ${t.A}㎡`, 500, 24, maxW, 18), tx, y + 84);
+      g.textAlign = "right"; g.fillStyle = "#fff"; g.font = `800 38px ${STF}`; g.fillText(X.eok1(t.시세), R - 28, y + 66); g.textAlign = "left";
+      y += bh + 12;
+    });
+    // 4) 한 단계 위
+    if (S.up1) {
+      y += 6; const bh = 110; stRound(g, L, y, R - L, bh, 22); g.strokeStyle = LIME; g.lineWidth = 3.5; g.stroke();
+      g.fillStyle = GRY; g.font = `600 24px ${STF}`; g.fillText("한 단계 위 생활권까지", L + 30, y + 42);
+      g.fillStyle = "#fff"; g.fillText(stFit(g, `${S.up1.z.구} ${S.up1.z.이름} · 서열 ${S.up1.z.중간순위}위`, 800, 34, R - L - 300, 22), L + 30, y + 86);
+      g.textAlign = "right"; g.fillStyle = LIME; g.font = `900 44px ${STF}`;
+      g.fillText(S.up1.더 > 0 ? "+" + (Math.round(S.up1.더 * 10) / 10) + "억" : "도전 가능", R - 30, y + 74); g.textAlign = "left";
+      y += bh;
+    }
+  } else {
+    // 3) 자금 내역 표
+    const D = S.상세;
+    y += 28; const top = y;
+    const rows = [
+      ["가용 현금", stEk(D.자본), D.매도 ? `매도 ${stEk(D.매도.매도)} − 남은 주담대 ${stEk(D.매도.잔대)} − 매도 중개보수 ${stEk(D.매도.중개)}${D.따로 ? ` + 따로 가진 현금 ${stEk(D.따로)}` : ""}` : ""],
+      ["대출 한도", stEk(D.대출), D.제약],
+      ["취득세", stEk(D.취득세), D.감면 ? `생애최초 감면 −${stEk(D.감면)} 반영 · 지방교육세 포함` : "지방교육세 포함"],
+      ["중개보수", stEk(D.중개보수), "서울 상한 요율 · 부가세 포함"],
+    ];
+    const rh = r => (r[2] ? 92 : 64);
+    const boxH = rows.reduce((a, r) => a + rh(r), 0) + 28;
+    stRound(g, L, top, R - L, boxH, 22); g.fillStyle = BOX; g.fill();
+    y = top + 14;
+    rows.forEach((r, i) => {
+      if (i) { g.fillStyle = "#2a2d33"; g.fillRect(L + 28, y, R - L - 56, 2); }
+      g.fillStyle = "#fff"; g.font = `700 32px ${STF}`; g.fillText(r[0], L + 28, y + 46);
+      g.textAlign = "right"; g.font = `800 36px ${STF}`; g.fillText(r[1], R - 28, y + 47); g.textAlign = "left";
+      if (r[2]) { g.fillStyle = GRY; g.fillText(stFit(g, r[2], 500, 23, R - L - 56, 16), L + 28, y + 80); }
+      y += rh(r);
+    });
+    y = top + boxH + 16;
+    // 실제 필요 현금 · 남는 현금 · 월 상환 (강조)
+    const hb = 2 * 96 + 8; stRound(g, L, y, R - L, hb, 22); g.strokeStyle = LIME; g.lineWidth = 3.5; g.stroke();
+    const hl = [["실제 필요 현금", stEk(D.필요현금), `집값 − 대출 + 취득세 + 중개보수 · 남는 현금 ${stEk(D.남는)}`],
+                ["예상 월 상환액", `약 ${Math.round(D.월).toLocaleString()}만원`, `금리 ${D.금리}% · ${D.만기}년 원리금균등 가정`]];
+    hl.forEach((r, i) => {
+      const yy = y + 4 + i * 96;
+      if (i) { g.fillStyle = "#2a2d33"; g.fillRect(L + 28, yy, R - L - 56, 2); }
+      g.fillStyle = "#fff"; g.font = `800 32px ${STF}`; g.fillText(r[0], L + 28, yy + 46);
+      g.fillStyle = GRY; g.fillText(stFit(g, r[2], 500, 22, 560, 16), L + 28, yy + 80);
+      g.textAlign = "right"; g.fillStyle = LIME; g.font = `900 44px ${STF}`; g.fillText(r[1], R - 28, yy + 62); g.textAlign = "left";
+    });
+    y += hb + 46;
+    // 생활권 한 줄
+    if (S.top3.length) {
+      g.fillStyle = GRY; g.font = `600 24px ${STF}`; g.fillText("이 가격대 추천 생활권", L, y + 6);
+      g.fillStyle = "#fff"; g.fillText(stFit(g, S.top3.map((t, i) => `${i + 1}. ${t.z.이름}`).join("   "), 800, 32, R - L, 22), L, y + 50);
+      y += 50;
+      if (S.up1) { g.fillStyle = LIME; g.fillText(stFit(g, `한 단계 위 ${S.up1.z.구} ${S.up1.z.이름}까지 현금 ${S.up1.더 > 0 ? "+" + (Math.round(S.up1.더 * 10) / 10) + "억" : "추가 없이 가능"}`, 700, 26, R - L, 18), L, y + 42); y += 42; }
+    }
   }
-  // 6) 아래: 사이트 안내 (스토리 아래쪽 안전 영역 약 220px은 비움)
-  const by = Math.max(y + 40, H - 320);
+  // 5) 아래: 사이트 안내
+  const by = Math.max(y + 28, H - 178);
   g.fillStyle = "#2a2d33"; g.fillRect(L, by, R - L, 2);
-  g.fillStyle = "#fff"; g.font = `800 36px ${STF}`; g.fillText("나도 1분 진단해 보기", L, by + 66);
-  g.fillStyle = LIME; g.font = `700 30px ${STF}`; g.fillText("apexman01.github.io/silgeorae/beta", L, by + 112);
-  g.fillStyle = "#6b7280"; g.font = `500 23px ${STF}`;
-  g.fillText(`국토부 실거래가 ${X.ym(S.기준월)} 기준 · 대표 단지 시세 ±5% · 참고용, 투자 권유 아님`, L, by + 156);
+  g.fillStyle = "#fff"; g.font = `800 30px ${STF}`; g.fillText("나도 1분 진단해 보기", L, by + 52);
+  g.textAlign = "right"; g.fillStyle = LIME; g.font = `700 26px ${STF}`; g.fillText("apexman01.github.io/silgeorae/beta", R, by + 52); g.textAlign = "left";
+  g.fillStyle = "#6b7280"; g.font = `500 21px ${STF}`;
+  g.fillText(stFit(g, `국토부 실거래가 ${X.ym(S.기준월)} 기준 · ${det ? "대출·세금은 규칙 기준일 가정, 최종 확인은 은행·세무사" : "대표 단지 시세 ±5%"} · 참고용, 투자 권유 아님`, 500, 21, R - L, 16), L, by + 94);
   return cv;
+}
+async function storyFile(mode) {
+  const cv = await storyCanvas(STORY, mode);
+  const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+  return new File([blob], `내집마련진단_${mode === "detail" ? "상세" : "요약"}_${(Math.round(STORY.가격 * 10) / 10)}억.png`, { type: "image/png" });
 }
 async function storySave(btn) {
   if (!STORY || btn.classList.contains("busy")) return; btn.classList.add("busy");
-  try {
-    const cv = await storyCanvas(STORY);
-    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
-    const file = new File([blob], `내집마련진단_${(Math.round(STORY.가격 * 10) / 10)}억.png`, { type: "image/png" });
-    storyModal(file);
-  } catch (e) { console.error(e); alert("이미지를 만들지 못했어요. 다시 한 번 눌러 주세요."); }
+  try { storyModal(await storyFile("sum")); }
+  catch (e) { console.error(e); alert("이미지를 만들지 못했어요. 다시 한 번 눌러 주세요."); }
   btn.classList.remove("busy");
 }
-// 미리보기 창: 폰이면 공유창(→ 인스타 스토리·사진 저장), 아니면 내려받기. 인스타 앱 안 브라우저처럼 둘 다 막힌 곳은 이미지를 길게 눌러 저장
-function storyModal(file) {
-  const url = URL.createObjectURL(file), mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const canShare = mob && navigator.canShare && navigator.canShare({ files: [file] });
-  const el = document.createElement("div"); el.className = "stmod"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "스토리 이미지 미리보기");
-  el.innerHTML = `<img src="${url}" alt="내집마련 진단 결과 스토리 이미지"><p>${canShare ? "공유를 누르고 <b>인스타그램 → 스토리</b> 또는 <b>이미지 저장</b>을 고르세요." : "저장이 안 되면 이미지를 <b>길게 눌러</b> 저장하세요."}</p>
-    <div class="bt"><button type="button" class="x">닫기</button><button type="button" class="go">${canShare ? "공유 · 저장" : "이미지 저장 ↓"}</button></div>`;
+// 미리보기 창: 위쪽 요약|상세 전환. 폰이면 공유창(카톡·인스타·사진 저장), 아니면 내려받기. 앱 안 브라우저처럼 둘 다 막힌 곳은 이미지를 길게 눌러 저장
+function storyModal(first) {
+  const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  let file = first, url = URL.createObjectURL(first), mode = "sum";
+  const canShare = f => mob && navigator.canShare && navigator.canShare({ files: [f] });
+  const el = document.createElement("div"); el.className = "stmod"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "결과 이미지 미리보기");
+  el.innerHTML = `<div class="seg stseg" role="tablist"><button type="button" role="tab" data-m="sum" class="on" aria-selected="true">요약</button><button type="button" role="tab" data-m="detail" aria-selected="false">상세</button></div>
+    <img src="${url}" alt="내집마련 진단 결과 이미지"><p>${canShare(first) ? "공유를 누르고 <b>카카오톡·인스타그램</b>으로 보내거나 <b>이미지 저장</b>을 고르세요." : "저장이 안 되면 이미지를 <b>길게 눌러</b> 저장하세요."}</p>
+    <div class="bt"><button type="button" class="x">닫기</button><button type="button" class="go">${canShare(first) ? "공유 · 저장" : "이미지 저장 ↓"}</button></div>`;
+  const img = el.querySelector("img");
   const close = () => { el.remove(); setTimeout(() => URL.revokeObjectURL(url), 500); };
   el.querySelector(".x").onclick = close;
   el.onclick = e => { if (e.target === el) close(); };
+  el.querySelectorAll(".stseg button").forEach(b => b.onclick = async () => {
+    if (b.dataset.m === mode) return; mode = b.dataset.m;
+    el.querySelectorAll(".stseg button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
+    const f = await storyFile(mode); if (b.dataset.m !== mode) return;
+    URL.revokeObjectURL(url); file = f; url = URL.createObjectURL(f); img.src = url;
+  });
   el.querySelector(".go").onclick = async () => {
     try {
-      if (canShare) { await navigator.share({ files: [file], title: "내집마련 진단" }); X.toast("공유창으로 보냈어요"); }
+      if (canShare(file)) { await navigator.share({ files: [file], title: "내집마련 진단" }); X.toast("공유창으로 보냈어요"); }
       else { const a = document.createElement("a"); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); X.toast(mob ? "사진으로 저장했어요 · 갤러리 Download 앨범" : "이미지를 내려받았어요"); }
     } catch (e) { if (!(e && e.name === "AbortError")) X.toast("저장이 막혔어요. 이미지를 길게 눌러 저장하세요"); }
   };
