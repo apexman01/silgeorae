@@ -13,6 +13,7 @@
   };
   const KEYS = { fav: "silgeorae_fav_v1", mine: "silgeorae_mine_v1", target: "silgeorae_target_v1" };
   const HINT = "apt_auth_hint";   // 전에 로그인한 기기 표시
+  try { if (localStorage.getItem("apt_auth_hint")) document.documentElement.classList.add("apt-in"); } catch (e) {}   // 로그인 확인 전에도 문구가 깜빡이지 않게 미리 켬
   const inApp = /Instagram|FBAN|FBAV|KAKAOTALK|NAVER\(inapp|; wv\)|Line\//i.test(navigator.userAgent || "");
   let auth = null, db = null, user = null, ready = null, merging = false, pushT = null, menuEl = null, btn = null;
   const toast = m => { try { if (window.X && X.toast) return X.toast(m); } catch (e) {} };
@@ -64,7 +65,7 @@
 
   // ---- 로그인·로그아웃·삭제 ----
   async function login() {
-    if (inApp) { toast("지금은 앱 안의 임시 화면이에요. 오른쪽 위 ⋯ → 기본 브라우저로 열기 후 로그인해 주세요."); return; }
+    if (inApp) { toast("지금은 앱 안에서 열려 있어 로그인이 막힙니다. 오른쪽 위 ⋯ → 기본 브라우저로 열기 후 로그인해 주세요."); return; }
     try {
       await init();
       const p = new firebase.auth.GoogleAuthProvider();
@@ -95,6 +96,7 @@
 
   // ---- 화면 ----
   function render() {
+    document.documentElement.classList.toggle("apt-in", !!user);   // 저장 안내 문구가 이 클래스로 바뀜(.sv-on/.sv-off)
     if (!btn) return;
     if (user) {
       const n = (user.displayName || user.email || "?").trim();

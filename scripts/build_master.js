@@ -42,6 +42,11 @@ const KLIST = JSON.parse(read("data/cache/hh_list.json"));      // 구 → [{cod
 const KBASIC = JSON.parse(read("data/cache/hh_basic.json"));    // code → {cnt, use, name}
 const OVR = fs.existsSync(path.join(ROOT, "data/master/overrides.json")) ? Object.fromEntries(Object.entries(JSON.parse(read("data/master/overrides.json"))).filter(([k]) => !k.startsWith("_"))) : {};
 
+/* 임대동·상가동·비주거동 제외: 이름에 이 낱말이 들어간 단지(동)는 생활권 대표 단지·가격 후보에서 뺌
+ * (예: '박석고개1단지힐스테이트(116~131동)임대BL2-1', '북한산힐스테이트3차 3207동(임대동)', '한신아파트상가동유치원동(103~109)') */
+const SPECIAL_RE = /임대|상가|유치원|어린이집|경로당|관리동|근린|커뮤니티|주민공동|복지관|부대시설|기숙사/;
+const SPECIAL = name => SPECIAL_RE.test(String(name || ""));
+
 /* 이름 정리 (build_summary.js·사이트 kclean과 같은 규칙) */
 function kclean(s, gu, dong) {
   let t = String(s || "").toLowerCase().replace(/[\s()·.,'’\-_&\[\]]/g, "")
@@ -164,8 +169,8 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
     const inHandName = (name, dong) => handKeys.has(norm(name)) || handKeys.has(kclean(name, gu, dong));
 
     // 2) 그 동 안의 모든 단지를 후보로: K-apt 단지 + (K-apt에 없는) 실거래 단지를 이름 유사도로 묶어서
-    const kPool = kl.filter(k => 범위동.has(dkey(k.dong)));
-    const cxInZone = CX.filter(x => 범위동.has(dkey(x.dong)));
+    const kPool = kl.filter(k => 범위동.has(dkey(k.dong)) && !SPECIAL(k.name));   // 임대동·상가동 등 일반 분양 아파트가 아닌 동은 대표 단지 후보에서 뺌
+    const cxInZone = CX.filter(x => 범위동.has(dkey(x.dong)) && !SPECIAL(x.name));
     const claimed = new Set();
     const cands = [];
     // 실거래 단지 하나는 이름이 가장 잘 맞는 K-apt 한 곳에만 붙임(점수가 같은 K-apt가 여럿이면 그 K-apt들이 함께 한 단지).

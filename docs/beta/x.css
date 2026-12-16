@@ -67,3 +67,6 @@ body.has-bnav{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 small{font-size:max(11px,.83em)}
 button{min-height:32px}summary{padding:6px 0}
 label:has(input[type=checkbox]),label.chk{display:flex;align-items:center;gap:6px;min-height:32px}a.jbtag{padding-top:7px;padding-bottom:7px}
+
+/* 저장 안내: 로그인하면 .sv-on, 아니면 .sv-off 문구만 보임 (sync.js가 html에 apt-in 클래스를 붙임) */
+.sv-on{display:none}.apt-in .sv-on{display:inline}.apt-in .sv-off{display:none}

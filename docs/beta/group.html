@@ -250,9 +250,9 @@
   <p class="foot" id="foot"></p>
 </div>
 
-<script src="x.js?v=20261215"></script>
-<script src="fav.js?v=20261215"></script>
-<script src="nav.js?v=20261215"></script>
+<script src="x.js?v=20261216"></script>
+<script src="fav.js?v=20261216"></script>
+<script src="nav.js?v=20261216"></script>
 <script>
 const $ = id => document.getElementById(id);
 const KEY = "silgeorae_group_v3", HKEY = "silgeorae_hoga_v1";
@@ -296,7 +296,7 @@ X.get("data/x/cx.json").then(c => {
     `· <b>시세</b> = 4층 이상 매매(분양권·입주권 포함) 최근 12개월 중 최근 3건 중간값(4층 이상이 없으면 전체 층). 튀는 거래 1건에 덜 흔들립니다.<br>` +
     `· <b>생활권 서열</b> = 대표 단지 중간값: 대표 단지 84㎡ 시세의 중간값 순 / 대장 단지: 84㎡ 최근 12개월 월 중간값 중 최고 순.<br>` +
     `· <b>투자금(갭)</b> = 매매 − 전세. 전세 = 같은 평형 신규 계약 4층 이상 최근 6개월 중간값(적으면 12개월), 단지 안 임대 물량은 뺌. 세금·중개비 제외.<br>` +
-    `· <b>내 호가</b>는 단지 줄의 "호가" 버튼으로 직접 적은 값이며 이 기기에만 저장됩니다. 네이버 호가는 링크로만 열립니다(자동으로 가져오지 않음).<br>` +
+    `· <b>내 호가</b>는 단지 줄의 "호가" 버튼으로 직접 적은 값이며 로그인해도 이 기기에만 저장됩니다(계정에는 올라가지 않음). 네이버 호가는 링크로만 열립니다(자동으로 가져오지 않음).<br>` +
     `· "이번 달" 표시 = 기준월에 신고된 거래로, 해제(취소)되면 다음 갱신 때 빠집니다.`;
   render();
 }).catch(e => { $("out").innerHTML = `<div class="empty">자료를 불러오지 못했습니다. 새로고침해 주세요.</div>`; console.error(e); });

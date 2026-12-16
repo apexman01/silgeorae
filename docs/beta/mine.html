@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <title>내 집 진단 · 아파트 데이터</title>
-<link rel="stylesheet" href="x.css?v=20261214">
+<link rel="stylesheet" href="x.css?v=20261216">
 <style>
   .search{position:relative;margin-top:12px}
   .search input{width:100%;font-size:16px;padding:11px 12px;border:1px solid #d5d9de;border-radius:12px;background:#fff}
@@ -133,17 +133,17 @@
 <body>
 <div class="wrap">
   <div class="top"><h1>내 집 진단 </h1><span class="meta" id="meta"></span></div>
-  <p class="lead">내 단지가 지금 어디쯤인지, 사이클·입지 서열·갈아탈 곳을 한 번에 봅니다. 고른 단지는 이 기기에 기억됩니다.</p>
+  <p class="lead">내 단지가 지금 어디쯤인지, 사이클·입지 서열·갈아탈 곳을 한 번에 봅니다. 고른 단지는 <span class="sv-on">내 계정에 저장되어 어느 기기에서든 보입니다.</span><span class="sv-off">이 기기에 기억됩니다. 로그인하면 다른 기기에서도 볼 수 있어요.</span></p>
   <div id="favCard"></div>
   <div id="pickBox"></div>
   <div id="out"></div>
   <div id="capCard"></div>
   <p class="foot" id="foot"></p>
 </div>
-<script src="x.js?v=20261215"></script>
-<script src="cap.js?v=20261214"></script>
-<script src="fav.js?v=20261215"></script>
-<script src="nav.js?v=20261215"></script>
+<script src="x.js?v=20261216"></script>
+<script src="cap.js?v=20261216"></script>
+<script src="fav.js?v=20261216"></script>
+<script src="nav.js?v=20261216"></script>
 <script>
 const $ = id => document.getElementById(id);
 const KEY = "silgeorae_mine_v1", TKEY = "silgeorae_target_v1";   // 내 집 · 가고 싶은 집 (이 기기에만 저장)
@@ -169,7 +169,7 @@ function favRender() {
     return `<div class="r"><a href="${y && y.c.id ? "cycle.html?cx=" + encodeURIComponent(y.c.id) : "group.html"}"><b>${X.esc(it.name)}</b><small>${X.esc(it.gu)} · ${X.esc(it.zone || "")}${a ? " · " + A + "㎡" : ""}</small></a><span class="v">${a && a.시세 ? X.eok1(a.시세) : "-"}</span>${Fav.star("cx", it)}</div>`; };
   const zRow = it => { const z = C.생활권.find(q => q.구 === it.gu && q.이름 === it.name);
     return `<div class="r"><a href="./?gu=${encodeURIComponent(it.gu)}&lz=${encodeURIComponent(z ? (z.id || z.이름) : it.name)}&tab=view"><b>${X.esc(it.name)}</b><small>${X.esc(it.gu)}${z && z.중간순위 ? " · 서열 " + z.중간순위 + "위" : ""}</small></a><span class="v">${z && z.중간 ? X.eok1(z.중간) : "-"}</span>${Fav.star("zone", it)}</div>`; };
-  el.innerHTML = `<div class="fv"><h2>관심 목록 <small style="font-weight:400;color:var(--mute)">이 기기에 저장</small></h2>` +
+  el.innerHTML = `<div class="fv"><h2>관심 목록 <small style="font-weight:400;color:var(--mute)"><span class="sv-on">내 계정에 저장</span><span class="sv-off">이 기기에만 저장</span></small></h2>` +
     (mineY ? `<h3>내 집</h3>${cxRow(mineY, { id: mineY.id, gu: mineY.z.구, zone: mineY.z.이름, name: mineY.c.이름 }).replace(/<span class="fstar.*?<\/span>/, "")}` : "") +
     `<h3>관심 생활권 ${zl.length}</h3>` + (zl.length ? zl.map(zRow).join("") : `<div class="e">서울 지도에서 구를 누르면 나오는 생활권 목록, 시세 그룹 화면의 ☆를 누르면 여기에 모입니다.</div>`) +
     `<h3>관심 아파트 ${cl.length}</h3>` + (cl.length ? cl.map(it => cxRow(ALL.find(y => y.id === it.id), it)).join("") : `<div class="e">시세 그룹 → 생활권별 보기에서 단지 이름 옆 ☆를 누르면 여기에 모입니다.</div>`) + `</div>`;
@@ -198,7 +198,7 @@ function ranks(x, A) {
 }
 // 가고 싶은 집 카드: 생활권 안 순위 + 내 집과의 가격 차이 추이 (월별 중간값, 거래 없는 달은 앞 달 값으로 이어 봄)
 function targetCard(me, A) {
-  if (TPICK || !TG || !ALL.find(y => y.id === TG.id)) return `<div class="card rise" style="animation-delay:.26s" id="tgCard"><h2>가고 싶은 집 <small>내 집과 비교 · 이 기기에만 저장</small></h2><div id="tgBox"></div>` +
+  if (TPICK || !TG || !ALL.find(y => y.id === TG.id)) return `<div class="card rise" style="animation-delay:.26s" id="tgCard"><h2>가고 싶은 집 <small>내 집과 비교 · <span class="sv-on">내 계정에 저장</span><span class="sv-off">이 기기에만 저장</span></small></h2><div id="tgBox"></div>` +
     (TG && !TPICK ? "" : `<div style="font-size:12.5px;color:var(--mute);margin-top:6px">목표 단지를 고르면 그 생활권 안 순위와, 내 집과의 가격 차이가 어떻게 변해 왔는지 그래프로 보여 줍니다.</div>`) + `</div>`;
   const t = ALL.find(y => y.id === TG.id), TA = t.c[A] ? A : (t.c["84"] ? "84" : "59"), ta = t.c[TA], ma = me.c[A];
   const rk = ranks(t, TA);
@@ -210,7 +210,7 @@ function targetCard(me, A) {
   const yAgo = diff.filter(d => d[2] <= (Math.floor(C.확정월 / 100) - 1) * 100 + C.확정월 % 100).pop();
   const lo = diff.length ? Math.min(...diff.map(d => d[1])) : 0, hi = diff.length ? Math.max(...diff.map(d => d[1])) : 0;
   const minD = diff.find(d => d[1] === lo), maxD = diff.find(d => d[1] === hi);
-  return `<div class="card rise" style="animation-delay:.26s" id="tgCard"><h2>가고 싶은 집 <small>내 집과 비교 · 이 기기에만 저장</small></h2>` +
+  return `<div class="card rise" style="animation-delay:.26s" id="tgCard"><h2>가고 싶은 집 <small>내 집과 비교 · <span class="sv-on">내 계정에 저장</span><span class="sv-off">이 기기에만 저장</span></small></h2>` +
     `<div class="hd"><div class="t"><h2 style="font-size:17px">${X.esc(t.c.이름)} <span class="tag">${TA}㎡</span></h2><small>${t.z.구} ${X.esc(t.z.이름)} · 생활권 서열 ${t.z.중간순위 || "-"}위</small></div><button class="chg" id="tgChg">바꾸기</button></div>` +
     `<div class="kpi"><div><small>목표 시세</small><b class="num">${X.eok(ta.시세)}</b><em>${ta.시세근거 ? ta.시세근거.층조건 + " 최근 " + ta.시세근거.건수 + "건 중간값" : "-"}</em></div>` +
     `<div><small>지금 가격 차이</small><b class="num ${now > 0 ? "up" : "down"}">${now == null ? "-" : (now > 0 ? "+" : "−") + X.eok(Math.abs(now))}</b><em>목표 − 내 집</em></div>` +
@@ -311,7 +311,7 @@ const CFIELDS = [
   ["금리", "금리 가정", "%", "", ""],
 ];
 Promise.all([X.get("data/rules.json"), X.get("data/x/cx.json")]).then(([r]) => { RULES = r; capForm(); capRender(); })
-  .catch(e => { $("capCard").innerHTML = `<div class="card"><h2>갈 수 있는 곳</h2><div class="empty">규칙 파일을 불러오지 못했습니다.</div></div>`; console.error(e); });
+  .catch(e => { $("capCard").innerHTML = `<div class="card"><h2>갈 수 있는 곳</h2><div class="empty">계산에 필요한 기준 자료를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</div></div>`; console.error(e); });
 function capForm() {
   const D = RULES.DSR;
   $("capCard").innerHTML = `<div class="card" id="capC"><h2>갈 수 있는 곳 <small>내 자본으로 살 수 있는 가격 → 생활권</small></h2>
@@ -319,7 +319,7 @@ function capForm() {
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="ci_fst" ${CIN.첫 ? "checked" : ""} style="width:20px;height:20px"> 생애최초 주택 구입 <small style="color:var(--mute)">LTV ${Math.round(RULES.LTV.생애최초 * 100)}% (6개월 안 전입)</small></label>
     <div id="fstNote"></div>
     <div id="capOut"></div>
-    <p class="capnote">규칙 기준일 <b>${X.esc(RULES.기준일)}</b> · 참고용 · <b>최종 확인은 은행·세무사</b> · 입력값은 이 기기에만 저장</p></div>`;
+    <p class="capnote">대출·규제 기준일 <b>${X.esc(RULES.기준일)}</b> · 참고용 · <b>최종 확인은 은행·세무사</b> · 자본·소득 입력값은 로그인해도 이 기기에만 저장됩니다</p></div>`;
   $("ci_fst").onchange = e => { if (e.target.checked) CIN.첫 = "1"; else delete CIN.첫; X.store.set(CKEY, CIN); fstNote(); capRender(); };
   fstNote();
   CFIELDS.forEach(([k]) => { $("ci_" + k).oninput = e => { const v = e.target.value.replace(/[^\d.]/g, ""); if (v) CIN[k] = v; else delete CIN[k]; X.store.set(CKEY, CIN); capRender(); }; });
@@ -404,8 +404,8 @@ function capRender() {
   const why = b.제약.split("·").map(k => LBL[k]).join(" = ");
   const diff = b.가격 - r.강의;
   let h = `<div class="res"><div class="main"><small>매수 가능 가격 (정밀 계산)</small><b class="num">${ek(b.가격)}</b><em>대출·취득세·중개보수까지 넣고 자본 ${ek(자본)} 안에서 가장 비싼 집</em></div>
-    <div><small>강의 공식 (자본 ÷ ${+(1 - ltvP / 100).toFixed(2)})</small><b class="num">${ek(Math.round(r.강의 * 10) / 10)}</b><em>규제지역 어림셈</em></div>
-    <div><small>차이</small><b class="num ${diff < 0 ? "down" : "up"}">${diff < 0 ? "−" : "+"}${ek(Math.abs(Math.round(diff * 10) / 10))}</b><em>정밀 − 강의</em></div></div>
+    <div><small>간단 계산 (자본 ÷ ${+(1 - ltvP / 100).toFixed(2)})</small><b class="num">${ek(Math.round(r.강의 * 10) / 10)}</b><em>규제지역 어림셈</em></div>
+    <div><small>차이</small><b class="num ${diff < 0 ? "down" : "up"}">${diff < 0 ? "−" : "+"}${ek(Math.abs(Math.round(diff * 10) / 10))}</b><em>정밀 − 간단</em></div></div>
     <div class="why">한도를 정한 것: <b>${why}</b> → 대출 ${ek(b.대출)}</div>`;
   h += flowHtml({ b, r, 자본, 소득, rate, D, ltvP, tier });
   if (r.절벽) { const c = r.절벽; h += `<div class="cliff"><b>⚠ ${c.경계}억 절벽에 걸렸어요</b><br>${c.경계}억을 넘으면 주담대 한도가 <b>${c.한도전}억 → ${c.한도후}억</b>으로 줄어, ${ek(c.위.가격)} 집은 현금 <b>${ek(c.위.필요현금)}</b>이 필요합니다(지금보다 ${ek(c.부족)} 더). 한도가 그대로라면 ${ek(c.절벽없으면)}까지 갈 수 있는 자본입니다.</div>`; }

@@ -625,7 +625,7 @@ function newCandNote(z, isTop) {
   const L = !isTop && z && z.kind === "base" && window.NEWC && window.NEWC[state.gu + "|" + z.name];
   if (!L || !L.length) return "";
   const t = L.map(c => `${c.이름} ${c.면적}㎡ ${eok(c.가격)}${c.태그 && c.태그.length ? ` <i>${c.태그.join("·")}</i>` : ""}`).join(" · ");
-  return `<div class="newc">ⓘ 강의자료 밖 시세 상위: ${t}</div>`;
+  return `<div class="newc">ⓘ 생활권 내 주요 고가 단지(참고): ${t}</div>`;
 }
 function renderSold(z) {   // 생활권 동네 범위 안 모든 아파트(대표 단지만이 아님)에서 고른 상위 5
   const el = $("soldCard"), Z = CYC && z && z.kind === "base" && CYC.생활권[z.id || state.gu + "|" + z.name];
@@ -2009,6 +2009,6 @@ setRange(Math.max(0, N - 12), N - 1);
 patchZonesFromMaster().finally(() => { initSido(); showPeriod(); });
 let _rw = 0; window.addEventListener("resize", () => { const w = $("chartCard").clientWidth; if (Math.abs(w - _rw) > 40) { _rw = w; render(); } });
 </script>
-<script src="nav.js?v=20261215"></script>
+<script src="nav.js?v=20261216"></script>
 </body>
 </html>
