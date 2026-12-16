@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="자본·연소득만 넣으면 대출·취득세·중개보수까지 계산해, 내 돈으로 갈 수 있는 서울 생활권 TOP 3를 1분 만에 보여 드려요.">
+<meta name="theme-color" content="#0f1013">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apexman01.github.io/silgeorae/beta/img/logo-og.jpg">
+<meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="아파트 데이터">
+<meta property="og:title" content="내 돈으로 갈 수 있는 서울 생활권 · 아파트 데이터">
+<meta property="og:description" content="자본·연소득만 넣으면 최대 매수가와 추천 생활권 TOP 3를 1분 만에. 결과는 인스타 스토리 이미지로 저장.">
+<link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<title>내 돈으로 갈 수 있는 서울 생활권 · 아파트 데이터</title>
+<link rel="stylesheet" href="x.css?v=20261217">
+<style>
+  /* 인스타 유입용 첫 화면: 30~40대 실수요자가 1분 안에 '내 예산 진단'으로 들어가게 */
+  .hero{background:#0f1013;color:#fff;border-radius:18px;padding:22px 18px 18px;margin-top:4px}
+  .hero .pill{display:inline-block;background:#d3f60b;color:#0f1013;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+  .hero h1{font-size:25px;line-height:1.35;letter-spacing:-.6px;margin:12px 0 8px}
+  .hero h1 em{font-style:normal;color:#d3f60b}
+  .hero p{font-size:14px;line-height:1.6;color:#c4c8ce;margin:0}
+  .cta{display:block;position:relative;padding-right:40px!important;text-decoration:none;border-radius:14px;padding:15px 16px;margin-top:10px;font-weight:800;font-size:16.5px;letter-spacing:-.3px}
+  .cta small{display:block;font-weight:500;font-size:12.5px;margin-top:3px;letter-spacing:0}
+  .cta.main{background:#d3f60b;color:#0f1013;margin-top:18px}
+  .cta.main small{color:#3c4410}
+  .cta.sub{background:#1d2026;color:#fff;border:1px solid #33373e}
+  .cta.sub small{color:#a7adb5}
+  .cta::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:26px;line-height:1}
+  .steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+  .steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.55}
+  .steps li i{flex:none;width:24px;height:24px;border-radius:50%;background:#0f1013;color:#d3f60b;font-style:normal;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+  .steps li small{display:block;color:var(--sub);font-size:12.5px}
+  .more{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .more a{display:block;text-decoration:none;color:var(--ink);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:700}
+  .more a small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <span class="pill">1분 내집마련 진단</span>
+    <h1>내 돈으로 갈 수 있는<br><em>서울 생활권</em>, 바로 찾아 드려요</h1>
+    <p>가용 자본과 부부 연소득만 넣으면 대출 한도(LTV·DSR)·취득세·중개보수까지 계산해 <b style="color:#fff">최대 매수 가능가</b>와 <b style="color:#fff">추천 생활권 TOP 3</b>를 보여 드려요. 결과는 인스타 스토리 이미지로 저장할 수 있어요.</p>
+    <a class="cta main" href="mine.html?go=cap" id="ctaBuy">내 예산으로 갈 수 있는 곳 찾기<small>처음 집을 사는 분 · 생애최초 감면도 반영</small></a>
+    <a class="cta sub" href="mine.html?go=cap&amp;swap=1" id="ctaSwap">지금 집 팔고 갈아타기 진단<small>1주택자 · 매도 후 남는 돈까지 계산</small></a>
+    <a class="cta sub" href="group.html">금액대별 시세 그룹 보기<small>이 가격이면 서열이 가장 높은 생활권은?</small></a>
+  </section>
+
+  <div class="card">
+    <h2>이렇게 진행돼요</h2>
+    <ol class="steps">
+      <li><i>1</i><div>자본·연소득 입력<small>입력값은 이 기기에만 저장되고 서버로 보내지 않아요</small></div></li>
+      <li><i>2</i><div>최대 매수 가능가 · 추천 생활권 TOP 3 확인<small>한 단계 위 생활권까지 얼마가 더 필요한지도 보여 드려요</small></div></li>
+      <li><i>3</i><div>스토리 이미지로 저장 · 공유<small>소득·대출 금액은 빼고 결과만 깔끔하게 담아요</small></div></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>다른 메뉴 둘러보기</h2>
+    <div class="more">
+      <a href="home.html">서울 지도<small>25개 구 시세·변화</small></a>
+      <a href="./">생활권<small>생활권별 시세 그래프</small></a>
+      <a href="dong.html">동별 순위<small>동 단위 시세 서열</small></a>
+      <a href="cycle.html">상승·하락<small>전고점·전저점 위치</small></a>
+    </div>
+  </div>
+</div>
+<script>
+// 이 화면을 본 뒤에는 기본 주소(생활권)로 바로 들어가도 다시 이 화면으로 돌리지 않음
+try { localStorage.setItem("apt_start_seen", "1"); } catch (e) {}
+</script>
+<script src="nav.js?v=20261217"></script>
+</body>
+</html>

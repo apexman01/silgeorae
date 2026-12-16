@@ -15,6 +15,17 @@
 <link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
+<script>
+// 인스타 유입용 첫 화면: ?from=insta(ig)로 들어오거나, 처음 온 사람이 파라미터 없이 기본 주소로 들어오면 시작 화면(start.html)으로.
+// 한 번이라도 어느 화면을 봤으면(apt_start_seen) 기본 주소는 지금처럼 생활권 화면. ?gu=… 같은 직접 링크는 그대로.
+(function () { try {
+  var q = new URLSearchParams(location.search), f = (q.get("from") || "").toLowerCase();
+  if (f === "insta" || f === "ig" || f === "instagram") { location.replace("start.html" + location.search); return; }
+  if (location.search || location.hash) return;
+  if (localStorage.getItem("apt_start_seen")) return;
+  location.replace("start.html");
+} catch (e) {} })();
+</script>
 <title>생활권 · 아파트 데이터</title>
 <style>
   :root{
@@ -407,6 +418,7 @@
     <h1>생활권 </h1>
     <p id="dataInfo"></p>
   </header>
+  <a href="mine.html?go=cap" class="budget-entry" data-html2canvas-ignore style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 10px;padding:10px 14px;border-radius:12px;background:#0f1013;color:#fff;text-decoration:none;font-size:13.5px;font-weight:700"><span>내 예산으로 갈 수 있는 생활권 <span style="color:#d3f60b">1분 진단</span></span><span style="color:#d3f60b;font-size:18px;line-height:1">›</span></a>
 
   <div class="tabs" id="tabs"><button data-t="view" class="on">생활권 보기</button><button data-t="top">상단 비교</button><button data-t="cmp">생활권 비교</button><button data-t="jb">정비사업</button></div>
   <div class="card vt-only gi hc" id="guInfo">

@@ -8,6 +8,8 @@
     ["cycle.html", "상승·하락", '<path d="M3 17 9 9l4 5 8-10"/><path d="M15 4h6v6"/>'],
     ["mine.html", "내 집", '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>'],
   ];
+  // 어느 화면이든 한 번 들어왔으면 기본 주소(생활권) 첫 진입 때 시작 화면(start.html)으로 돌리지 않음 (index.html 머리 부분 참고)
+  try { localStorage.setItem("apt_start_seen", "1"); } catch (e) {}
   const here = location.pathname.split("/").pop() || "./";
   const isIdx = here === "" || here === "./" || here === "index.html";
   const nav = document.createElement("nav");
@@ -32,7 +34,7 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
   const off = document.createElement("p");
   off.className = "xoff";
   off.style.cssText = "max-width:720px;margin:18px auto 0;padding:10px 16px 4px;border-top:1px solid #e6e8eb;font-size:12px;line-height:1.6;color:#6b7280;font-family:inherit";
-  const VER = "2026-12-16";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
+  const VER = "2026-12-17";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
   off.innerHTML = '참고용 정보이며 투자 권유가 아닙니다. 최종 판단은 직접 확인하세요.<br><a href="terms.html" style="color:inherit">이용 안내·개인정보</a> · 화면 버전 ' + VER;
   // 브랜드 색(brand.css) + 맨 위 로고 바
   if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261217"; document.head.appendChild(l); }
