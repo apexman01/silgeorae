@@ -10,6 +10,7 @@
  *  - gu.json   : 구별 84㎡ 월별 시세(3개월 이동 중간값, 매매·전세 신규) + 전고점·전저점·회복률·전세가율
  *  - cx.json   : 생활권별 대표 단지(시세 요약 파일과 같은 단지) 59·84㎡ 지표
  *  - cx_pool.json : 생활권 후보 전체 중 대표가 아닌 단지(zone_pool.json) — cx.json과 같은 지표, 내집마련 검색용
+ *  - apt.json  : 아파트 지도·챗봇용 단지 목록 + 법정동 안 대략 위치(data/geo/seoul_dong_2015_simple.geojson)
  *  - gap.json  : 매전갭 화면용 — 오늘의 갭 + 하락기(22.11~23.03) 갭 복기 + 생활권별 갭 중간값
  *       시세 = 4층 이상 매매(분양권·입주권 포함) 최근 12개월 중 최근 3건 중간값 (4층 이상이 없으면 전체 층)
  *       전고점 = 2021~2022년 일반 매매 최고가, 전저점 = 전고점 이후 일반 매매 최저가(2건 이상이면 가장 낮은 1건은 급매로 보고 제외)
@@ -331,6 +332,52 @@ const meta = { 기준월: lastYm, 확정월: months[LAST_OK], 잠정월: lastYm,
   기준일: { 자료: lastYm, 확정: months[LAST_OK], 잠정: lastYm, 갱신: INDEX.updated }, 만든곳: "scripts/build_beta.js" };
 fs.writeFileSync(path.join(OUT, "map.json"), JSON.stringify(buildMap()));
 const { GU, CX, ZONES } = buildData();
+
+/* ---------- 아파트 지도·챗봇용 apt.json: 단지별 위치 + 59·84㎡ 시세·전세 (대표 + 생활권 후보 전체) ----------
+   위치: 단지별 정확한 좌표 자료가 없어, 단지의 법정동 경계(data/geo/seoul_dong_2015_simple.geojson,
+   도로명주소 2015 법정동 경계 — github.com/southkorea/seoul-maps) 안에 단지 id 순서대로 고르게(할턴 수열) 나눠 찍음.
+   → '동 안 대략 위치'(정확한 단지 위치 아님). 동을 못 찾으면 구 경계 안에 같은 방식. */
+function buildApt() {
+  const DONG = path.join(ROOT, "data/geo/seoul_dong_2015_simple.geojson");
+  if (!fs.existsSync(DONG)) return null;
+  const DG = JSON.parse(fs.readFileSync(DONG, "utf8")).features, GUG = JSON.parse(read("data/geo/seoul_gu_2013.geojson")).features;
+  const codeOf = INDEX.regions["서울특별시"];
+  const polys = f => f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+  const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const inside = (x, y, P) => P.some(pg => inRing(x, y, pg[0]) && !pg.slice(1).some(h => inRing(x, y, h)));
+  const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+  function spots(P, n) {   // 경계 안 고르게 n개 (가장자리 10%는 피함)
+    const xs = [], ys = []; P.forEach(pg => pg[0].forEach(([x, y]) => { xs.push(x); ys.push(y); }));
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), out = [];
+    for (let i = 1; out.length < n && i < 20000; i++) {
+      const x = x0 + (x1 - x0) * (0.06 + 0.88 * halton(i, 2)), y = y0 + (y1 - y0) * (0.06 + 0.88 * halton(i, 3));
+      if (inside(x, y, P)) out.push([y, x]);
+    }
+    while (out.length < n) out.push([(y0 + y1) / 2, (x0 + x1) / 2]);
+    return out;
+  }
+  const byDong = new Map(), rows = [];
+  const add = (gu, zone, c, rep) => {
+    const r = { id: gu + "|" + zone + "|" + c.이름, n: c.이름, q: c.검색명 || c.이름, g: gu, z: zone, d: c.법정동 || "", h: c.세대수 || null, y: c.준공 || null, r: rep ? 1 : 0 };
+    ["59", "84"].forEach(A => { const a = c[A]; if (a && (a.시세 || a.전세)) r[A] = [a.시세 || null, a.전세 ? a.전세[0] : null]; });
+    if (!r["59"] && !r["84"]) return;
+    const dn = String(r.d).split("·")[0];
+    const f = DG.find(x => x.properties.EMD_CD.slice(0, 5) === String(codeOf[gu]) && x.properties.EMD_KOR_NM === dn);
+    const k = f ? "d|" + f.properties.EMD_CD : "g|" + gu;
+    if (!byDong.has(k)) byDong.set(k, { P: f ? polys(f) : polys(GUG.find(x => x.properties.name === gu || x.properties.SIG_KOR_NM === gu) || GUG[0]), L: [], prec: f ? "동" : "구" });
+    byDong.get(k).L.push(r); rows.push(r);
+  };
+  for (const [gu, zs] of Object.entries(CX)) for (const [zn, l] of Object.entries(zs)) l.forEach(c => add(gu, zn, c, true));
+  for (const [gu, zs] of Object.entries(POOLCX)) for (const [zn, l] of Object.entries(zs)) l.forEach(c => add(gu, zn, c, false));
+  const hash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  let nD = 0;
+  for (const { P, L, prec } of byDong.values()) {
+    L.sort((a, b) => hash(a.id) - hash(b.id));
+    const sp = spots(P, L.length);
+    L.forEach((r, i) => { r.la = Math.round(sp[i][0] * 1e5) / 1e5; r.lo = Math.round(sp[i][1] * 1e5) / 1e5; if (prec === "구") r.p = "구"; else nD++; });
+  }
+  return { rows, nD };
+}
 fs.writeFileSync(path.join(OUT, "gu.json"), JSON.stringify({ ...meta, 설명: "구별 84㎡(전용 80~90㎡) 3개월 이동 중간값(만원). 구.평형 = 다른 평형(59=55~66㎡, 74=70~80㎡, 100=95㎡↑) 같은 방식. 매매=해제·직거래 제외, 전세=신규 계약. 전고점=2021~22년 최고, 전저점=그 뒤 최저.", 구: GU }));
 // 생활권 화면용 작은 파일: 생활권마다 사이클 성적(하락기 거래·낙폭·상승률·회복률)과 '하락기에도 잘 팔린 단지' 상위 3
 const CY = {};
@@ -353,6 +400,9 @@ ZONES.forEach(z => {
   if (Object.keys(one).length || pk) CY[z.id || z.구 + "|" + z.이름] = { 구: z.구, 이름: z.이름, ...one, 생활권전체: pk || null };
 });
 fs.writeFileSync(path.join(OUT, "cycle.json"), JSON.stringify({ ...meta, 월: undefined, 하락기: SEOUL_WIN, 설명: "생활권별 사이클 성적. 하락기 = 서울 84㎡ 시세(25개 구 3개월 이동 중간값의 중간값)의 2021~22 전고점 달 ~ 그 뒤 전저점 달. 거래 = 그 구간 일반 매매 건수. 낙폭 = 단지 전고점→전저점(%), 상승률 = 전저점→지금 시세(%), 회복률 = (지금-저)/(고-저). 잘팔린 = 대표 단지 안 거래 순위 + 낙폭 순위 합이 작은 상위 3(단지 2곳 이상일 때, 성적표용). 생활권전체.84/59.잘팔린 = 생활권 동네 범위 안 모든 단지(80세대 이상) 중 사이클 판단 가능하고 하락기 거래 3건 이상인 단지에서 같은 기준 상위 5 (생활권 화면 카드).", 생활권: CY }));
+{ const AP = buildApt(); if (AP) fs.writeFileSync(path.join(OUT, "apt.json"), JSON.stringify({ ...meta, 월: undefined,
+    설명: "아파트 지도·챗봇용 단지 목록(대표 + 생활권 후보). n=이름 q=검색명 g=구 z=생활권 d=법정동 h=세대수 y=준공 r=대표(1) 59/84=[시세, 전세](만원) la/lo=위도/경도. 위치는 단지의 법정동 경계 안에 고르게 나눠 찍은 '동 안 대략 위치'(p:'구'면 구 경계 안). 경계: 도로명주소 2015 법정동(github.com/southkorea/seoul-maps).",
+    위치: { 동: AP.nD, 구: AP.rows.length - AP.nD }, 단지: AP.rows })); }
 fs.writeFileSync(path.join(OUT, "cx.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "생활권 대표 단지 59·84㎡ 지표 (scripts/build_beta.js 머리말 참고). 가격 만원, 날짜 YYYYMMDD.", 생활권: ZONES, 단지: CX }));
 // 가벼운 판(첫 화면용): 생활권 목록만 (단지 상세 제외)
 { // 매전갭(gap.html): 단지별 오늘의 갭 + 하락기 갭 복기, 생활권별 지금 갭 중간값(서열 점프 계산용)

@@ -2,14 +2,17 @@
 (function () {
   // 하단 5칸: 좌 2 · 가운데 강조 1(내집마련/갈아타기) · 우 2. m = 이 칸이 켜지는 화면들
   const items = [
-    { href: "home.html", t: "서울 지도", m: ["home.html"], ic: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>' },
+    { href: "home.html", t: "서울 지도", m: ["home.html", "apt_map.html"], ic: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>' },
     { href: "./", t: "생활권", m: ["", "./", "index.html"], ic: '<path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/>' },
     { href: "mine.html", t: "내집마련<br>갈아타기", m: ["mine.html"], mid: true, ic: '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>' },
     { href: "group.html", t: "시세·순위", m: ["group.html", "dong.html", "cycle.html", "gap.html"], ic: '<path d="M5 20V10M12 20V4M19 20v-7"/><path d="M3 20h18"/>' },
     { href: "fav.html", t: "관심", m: ["fav.html"], ic: '<path d="m12 4 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8z"/>' },
   ];
   // 시세·순위 칸 안의 세 화면: 위쪽 작은 탭으로 오감 (동별 순위·상승·하락 기능은 그대로)
-  const SUB = [["group.html", "시세 그룹"], ["dong.html", "동별 순위"], ["cycle.html", "상승·하락"], ["gap.html", "매전갭"]];
+  // 서울 지도 칸 안의 두 지도도 같은 방식 (구별 지도 | 아파트 지도)
+  const SUBS = [[["home.html", "구별 지도"], ["apt_map.html", "아파트 지도"]],
+    [["group.html", "시세 그룹"], ["dong.html", "동별 순위"], ["cycle.html", "상승·하락"], ["gap.html", "매전갭"]]];
+  const SUB = SUBS.find(g => g.some(([h]) => h === location.pathname.split("/").pop())) || [];
   // 어느 화면이든 한 번 들어왔으면 기본 주소(생활권) 첫 진입 때 시작 화면(start.html)으로 돌리지 않음 (index.html 머리 부분 참고)
   try { localStorage.setItem("apt_start_seen", "1"); } catch (e) {}
   const here = location.pathname.split("/").pop() || "./";
@@ -34,7 +37,7 @@
 .subnav a{flex:1;min-width:max-content;text-align:center;text-decoration:none;font-size:13.5px;font-weight:700;color:#5b616b;background:#fff;border:1px solid #d5d9de;border-radius:999px;padding:9px 11px;min-height:40px}
 .subnav a.on{background:#0f1013;color:#d3f60b;border-color:#0f1013}`;
   document.head.appendChild(st2);
-  const sub = SUB.some(([h]) => h === here) ? (() => { const d = document.createElement("div"); d.className = "subnav"; d.setAttribute("aria-label", "시세·순위 메뉴");
+  const sub = SUB.some(([h]) => h === here) ? (() => { const d = document.createElement("div"); d.className = "subnav"; d.setAttribute("aria-label", SUB[0][0] === "home.html" ? "지도 메뉴" : "시세·순위 메뉴");
     d.innerHTML = SUB.map(([h, t]) => `<a href="${h}" class="${h === here ? "on" : ""}"${h === here ? ' aria-current="page"' : ""}>${t}</a>`).join(""); return d; })() : null;
   if (!document.querySelector('link[href^="x.css"]')) {   // 생활권 그래프 화면처럼 x.css가 없는 곳에서도 메뉴 모양만은 보이게
     const st = document.createElement("style");
@@ -51,10 +54,10 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
   const off = document.createElement("p");
   off.className = "xoff";
   off.style.cssText = "max-width:720px;margin:18px auto 0;padding:10px 16px 4px;border-top:1px solid #e6e8eb;font-size:12px;line-height:1.6;color:#6b7280;font-family:inherit";
-  const VER = "2026-12-20";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
+  const VER = "2026-12-21";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
   off.innerHTML = '참고용 정보이며 투자 권유가 아닙니다. 최종 판단은 직접 확인하세요.<br><a href="terms.html" style="color:inherit">이용 안내·개인정보</a> · 화면 버전 ' + VER;
   // 브랜드 색(brand.css) + 맨 위 로고 바
-  if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261220"; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261221"; document.head.appendChild(l); }
   const bar = document.createElement("div");
   bar.className = "brandbar";
   bar.innerHTML = '<a href="home.html" aria-label="아파트 데이터 홈"><img src="img/wordmark.png" alt="아파트 데이터" height="40"></a>';
@@ -86,7 +89,7 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
     (document.querySelector(".wrap") || document.body).appendChild(off);
     document.body.appendChild(nav); document.body.classList.add("has-bnav");
     // 로그인·계정 저장(sync.js): 설정값 파일을 먼저 읽고 이어서 불러옴
-    const sj = document.createElement("script"); sj.src = "firebase-config.js?v=20261220"; sj.onload = () => { const s2 = document.createElement("script"); s2.src = "sync.js?v=20261220"; document.head.appendChild(s2); }; document.head.appendChild(sj);
+    const sj = document.createElement("script"); sj.src = "firebase-config.js?v=20261221"; sj.onload = () => { const s2 = document.createElement("script"); s2.src = "sync.js?v=20261221"; document.head.appendChild(s2); }; document.head.appendChild(sj);
   };
   if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
 })();
