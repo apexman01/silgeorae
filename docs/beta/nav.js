@@ -54,10 +54,10 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
   const off = document.createElement("p");
   off.className = "xoff";
   off.style.cssText = "max-width:720px;margin:18px auto 0;padding:10px 16px 4px;border-top:1px solid #e6e8eb;font-size:12px;line-height:1.6;color:#6b7280;font-family:inherit";
-  const VER = "2026-12-21";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
+  const VER = "2026-12-22";   // 화면(코드) 버전 — 고칠 때마다 날짜 갱신. 폰에 옛 화면이 남았는지 확인하는 용도
   off.innerHTML = '참고용 정보이며 투자 권유가 아닙니다. 최종 판단은 직접 확인하세요.<br><a href="terms.html" style="color:inherit">이용 안내·개인정보</a> · 화면 버전 ' + VER;
   // 브랜드 색(brand.css) + 맨 위 로고 바
-  if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261221"; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="brand.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "brand.css?v=20261222"; document.head.appendChild(l); }
   const bar = document.createElement("div");
   bar.className = "brandbar";
   bar.innerHTML = '<a href="home.html" aria-label="아파트 데이터 홈"><img src="img/wordmark.png" alt="아파트 데이터" height="40"></a>';
@@ -88,8 +88,19 @@ body.has-bnav .toast{bottom:calc(80px + env(safe-area-inset-bottom))}`;
     if (hint) bar.after(hint);
     (document.querySelector(".wrap") || document.body).appendChild(off);
     document.body.appendChild(nav); document.body.classList.add("has-bnav");
+    // AI 질문 버튼: 어느 화면이든 오른쪽 아래(메뉴 바로 위)에서 챗봇(chat.html) 열기
+    if (here !== "chat.html" && here !== "start.html") {
+      const fs = document.createElement("style");
+      fs.textContent = `.aifab{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;gap:6px;background:#0f1013;color:#d3f60b;border:2px solid #d3f60b;border-radius:999px;padding:9px 14px 9px 11px;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3);font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;min-height:44px}
+.aifab svg{width:18px;height:18px;fill:none;stroke:#d3f60b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:760px){.aifab{right:calc(50% - 348px)}}`;
+      document.head.appendChild(fs);
+      const fab = document.createElement("a"); fab.className = "aifab"; fab.href = "chat.html"; fab.setAttribute("aria-label", "AI 질문 · 조건 찾기");
+      fab.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg>AI 질문';
+      document.body.appendChild(fab);
+    }
     // 로그인·계정 저장(sync.js): 설정값 파일을 먼저 읽고 이어서 불러옴
-    const sj = document.createElement("script"); sj.src = "firebase-config.js?v=20261221"; sj.onload = () => { const s2 = document.createElement("script"); s2.src = "sync.js?v=20261221"; document.head.appendChild(s2); }; document.head.appendChild(sj);
+    const sj = document.createElement("script"); sj.src = "firebase-config.js?v=20261222"; sj.onload = () => { const s2 = document.createElement("script"); s2.src = "sync.js?v=20261222"; document.head.appendChild(s2); }; document.head.appendChild(sj);
   };
   if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
 })();

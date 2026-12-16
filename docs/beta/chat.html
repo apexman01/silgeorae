@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="예산·평형·지역·갭·단지명을 적거나 질문 칩을 누르면, 서울 1,646개 단지 실거래 데이터에서 맞는 단지와 근거를 바로 보여 줍니다.">
+<meta name="theme-color" content="#0f1013">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apexman01.github.io/silgeorae/beta/img/logo-og.jpg">
+<meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="아파트 데이터">
+<meta property="og:title" content="AI 질문 · 아파트 데이터">
+<meta property="og:description" content="자본 5억 59, 마포구 15억 이하, 상계주공13단지 어때? — 조건을 적으면 단지와 근거를 바로 찾아 줍니다.">
+<link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<title>AI 질문 · 아파트 데이터</title>
+<link rel="stylesheet" href="x.css?v=20261222">
+<style>
+  :root{--lime:#d3f60b;--ink:#0f1013}
+  .wrap{padding-bottom:0}
+  .ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 4px}
+  .ch h1{font-size:20px;margin:0}
+  .ch h1 small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}
+  .ch .new{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;color:#5b616b;min-height:36px}
+  #log{display:flex;flex-direction:column;gap:12px;padding:8px 0 12px}
+  .me{scroll-margin-top:74px;align-self:flex-end;max-width:82%;background:var(--ink);color:var(--lime);border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.45;word-break:keep-all}
+  .bot{align-self:flex-start;width:100%;display:flex;flex-direction:column;gap:8px}
+  .bub{background:#fff;border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:11px 14px;font-size:14.5px;line-height:1.6;word-break:keep-all}
+  .bub b{font-weight:800}
+  .bub .hl{background:linear-gradient(transparent 55%,#d3f60b 55%);font-weight:800}
+  .bub small{color:var(--mute);font-size:12px}
+  .who{font-size:11.5px;font-weight:800;color:#5b616b;display:flex;align-items:center;gap:5px}
+  .who i{display:inline-block;width:18px;height:18px;border-radius:6px;background:var(--ink);color:var(--lime);font-style:normal;font-size:10px;line-height:18px;text-align:center}
+  .parsed{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .parsed span{font-size:11.5px;background:#f1f3f5;border-radius:6px;padding:2px 7px;color:#3d4148}
+  .cards{display:flex;flex-direction:column;gap:8px}
+  .cc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;position:relative}
+  .cc.lead{border:2px solid var(--ink)}
+  .cc .no{position:absolute;left:-1px;top:-1px;background:var(--ink);color:var(--lime);font-size:11px;font-weight:800;border-radius:12px 0 10px 0;padding:2px 8px}
+  .cc h3{margin:0 0 2px;font-size:15.5px;padding-left:22px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cc h3 .ar{font-size:11px;font-weight:700;background:#f1f3f5;border-radius:6px;padding:1px 6px;color:#3d4148}
+  .cc .sb{font-size:12px;color:var(--mute);padding-left:22px}
+  .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 6px}
+  .kp div{background:#f6f7f8;border-radius:8px;padding:5px 6px}
+  .kp small{display:block;font-size:10.5px;color:var(--mute)}
+  .kp b{font-size:14px}
+  .why{font-size:12.5px;line-height:1.5;color:#2b2f36;background:#f7fbe1;border-left:3px solid var(--lime);border-radius:0 8px 8px 0;padding:5px 8px}
+  .why .up{color:#d1373f}.why .down{color:#1f7a3f}
+  .cb{display:flex;gap:6px;margin-top:8px}
+  .cb a,.cb button{flex:1;text-align:center;font-size:12.5px;font-weight:700;border-radius:10px;padding:8px 4px;min-height:36px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer}
+  .cb .k{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+  .cb .nv{color:#03c75a;border-color:#bfe8cf}
+  .sum{background:var(--ink);color:#fff;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.65}
+  .sum b{color:var(--lime)}
+  .sum h4{margin:0 0 4px;font-size:12px;color:#aeb4bc;font-weight:700}
+  .go{display:flex;gap:6px;flex-wrap:wrap}
+  .go a{flex:1 1 30%;text-align:center;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:9px 6px;font-size:13px;font-weight:800;color:var(--ink);text-decoration:none;min-height:40px}
+  .go a.k{background:var(--lime)}
+  .chips2{display:flex;flex-wrap:wrap;gap:6px}
+  .chips2 button{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:700;color:var(--ink);min-height:40px;cursor:pointer;text-align:left}
+  .chips2 button.ask{border-color:#c5d84a;background:#f7fbe1}
+  .chips2 button:active{background:var(--lime)}
+  .first{background:var(--ink);color:#fff;border-radius:18px;padding:16px 14px 14px;margin-top:4px}
+  .first h2{margin:0 0 4px;font-size:17px;color:#fff}
+  .first h2 em{font-style:normal;color:var(--lime)}
+  .first p{margin:0 0 12px;font-size:12.5px;color:#c3c8cf;line-height:1.55}
+  .first .chips2 button{background:#1c1e22;color:#fff;border-color:#3a3e45}
+  .first .chips2 button b{color:var(--lime)}
+  .ex{font-size:12px;color:var(--mute);margin:10px 2px 0;line-height:1.6}
+  .ask-bar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:40;background:linear-gradient(rgba(255,255,255,0),#fff 30%);padding:14px 0 10px;margin:0 -2px}
+  .ask-bar form{display:flex;gap:6px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:4px 4px 4px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  .ask-bar input{flex:1;min-width:0;border:0;outline:0;font-size:16px;background:transparent;padding:8px 0}
+  .ask-bar button{border:0;background:var(--lime);color:var(--ink);font-weight:800;font-size:14px;border-radius:12px;padding:0 16px;min-height:44px;cursor:pointer}
+  .typing{display:inline-flex;gap:3px}.typing i{width:6px;height:6px;border-radius:50%;background:#9aa0a8;animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  .xoff{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ch"><h1>AI 질문 · 조건 찾기<small>서울 1,646개 단지 실거래 데이터에서 바로 찾아요</small></h1><button type="button" class="new" id="newBtn">새 대화</button></div>
+  <div id="log" aria-live="polite"></div>
+  <div class="ask-bar"><form id="f" autocomplete="off"><input id="q" type="text" enterkeyhint="send" placeholder="예: 자본 5억 59 / 마포구 15억 이하" aria-label="질문 입력"><button type="submit">묻기</button></form></div>
+</div>
+<script src="x.js?v=20261222"></script>
+<script src="cap.js?v=20261222"></script>
+<script src="fav.js?v=20261222"></script>
+<script src="lists.js?v=20261222"></script>
+<script src="nav.js?v=20261222"></script>
+<script>
+// 챗봇 ver1 — 서버·외부 AI 없이 이 브라우저 안에서 규칙/키워드로 질문을 읽고, 사이트 JSON(apt·gap·cx_zones·rules)을 계산해 답함
+// apt.json = cx.json(대표 단지) + cx_pool.json(생활권 후보 단지)에서 59/84 시세·전세가 있는 단지, gap.json = 갭·하락기 복기, cx_zones.json = 생활권(lifezones) 서열
+const $ = id => document.getElementById(id), E = X.esc, ek = v => v == null ? "-" : X.eok1(v);
+const HK = "silgeorae_chat_v1", CKEY = "silgeorae_cap_v1", MKEY = "silgeorae_mine_v1";
+let A = [], GR = new Map(), ZR = new Map(), ZL = [], GZ = new Map(), RULES = null, GUS = [], NAMEIDX = [], READY = false;
+const nm = s => String(s || "").replace(/\(.*?\)|아파트|\s/g, "").toLowerCase();
+
+Promise.all([X.get("data/x/apt.json"), X.get("data/x/gap.json"), X.get("data/x/cx_zones.json"), X.get("data/rules.json").catch(() => null)]).then(([a, g, z, r]) => {
+  A = a.단지; RULES = r;
+  g.단지.forEach(x => GR.set(x.id + "|" + x.A, x));
+  (g.생활권 || []).forEach(x => GZ.set(x.구 + "|" + x.이름, x));
+  ZL = z.생활권; ZL.forEach(q => ZR.set(q.구 + "|" + q.이름, q));
+  GUS = [...new Set(A.map(r => r.g))];
+  // 단지 이름 색인: 이름·검색명, '단지' 뗀 이름 (예: 상계주공13단지 → 상계주공13)
+  const seen = new Map();
+  A.forEach(r => { [r.n, r.q, r.n.replace(/단지$/, "")].forEach(s => { const k = nm(s); if (k.length >= 2) { const l = seen.get(k) || new Set(); l.add(r); seen.set(k, l); } }); });
+  NAMEIDX = [...seen.entries()].map(([k, s]) => [k, [...s]]).sort((p, q) => q[0].length - p[0].length);
+  READY = true; boot();
+}).catch(e => { $("log").innerHTML = `<div class="bub">데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>`; console.error(e); });
+
+// ───────── 질문 읽기 ─────────
+const ZALIAS = () => {   // 생활권 이름과 그 조각(·로 나눔, '동' 뗀 것 포함). 구 이름과 같은 조각은 구가 우선
+  const gs = new Set(GUS.map(g => g.replace(/구$/, "")));
+  const out = [];
+  ZL.forEach(z => {
+    const base = z.이름.replace(/\(.*?\)/g, "");
+    const parts = new Set([nm(z.이름), nm(base)]);
+    base.split(/[·,]/).forEach(p => { p = nm(p); if (p.length >= 2) { parts.add(p); if (/동$/.test(p) && p.length >= 3) parts.add(p.replace(/동$/, "")); } });
+    parts.forEach(p => { if (p.length >= 2 && !gs.has(p)) out.push([p, z]); });
+  });
+  return out.sort((a, b) => b[0].length - a[0].length);
+};
+let ZA = null;
+function parse(raw) {
+  const P = { raw, a: null, aAuto: false, gu: [], zone: [], cx: [], cxKey: "", amt: [], why: [] };
+  let t = " " + raw.replace(/\s+/g, " ").trim() + " ";
+  let s = nm(t);   // 공백 없앤 글
+  // 1) 단지 이름 (가장 긴 것부터, 뒤에 숫자가 이어지면 다른 단지라 제외. 두 글자 이름은 낱말 앞머리일 때만)
+  for (const [k, rows] of NAMEIDX) {
+    let i = s.indexOf(k); if (i < 0) continue;
+    const nx = s[i + k.length] || "";
+    if (/\d/.test(nx) && /\d$/.test(k)) continue;
+    if (k.length === 2 && !new RegExp("(^|\\s)" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(t.toLowerCase())) continue;
+    if (k.length === 2 && GUS.some(g => g.startsWith(k))) continue;
+    P.cx = rows; P.cxKey = k; s = s.slice(0, i) + " " + s.slice(i + k.length); break;
+  }
+  if (P.cx.length) { // 원문에서도 단지 이름 부분을 지움(숫자가 평형·금액으로 읽히지 않게)
+    const re = new RegExp(P.cxKey.split("").map(c => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*") + "(단지)?", "i");
+    t = t.replace(re, " ");
+  }
+  // 2) 구
+  GUS.forEach(g => { const sh = g.replace(/구$/, ""); if (s.includes(nm(g)) || (sh.length >= 2 && s.includes(sh))) { P.gu.push(g); s = s.replace(nm(g), " ").replace(sh, " "); } });
+  // 3) 생활권
+  ZA = ZA || ZALIAS();
+  for (const [p, z] of ZA) { if (s.includes(p) && !P.zone.includes(z)) { P.zone.push(z); s = s.replace(p, " "); } }
+  // 4) 금액(억) + 역할
+  const AM = /(\d+(?:\.\d+)?)\s*억\s*(?:(\d)\s*천(?:만)?)?|(\d+(?:\.\d+)?)\s*천\s*만?(?:원)?|(\d{3,5})\s*만\s*원?/g;
+  let m; const used = []; let prevEnd = 0;
+  while ((m = AM.exec(t))) {
+    const v = m[1] != null ? +m[1] + (m[2] ? +m[2] / 10 : 0) : m[3] != null ? +m[3] / 10 : +m[4] / 1e4;
+    const pre = t.slice(Math.max(prevEnd, m.index - 9), m.index), post = t.slice(m.index + m[0].length, m.index + m[0].length + 7);
+    let role = "?";
+    if (/자본|현금|가용|종잣돈|모은|자기자본|내\s?돈|보유|가진|목돈|자금/.test(pre)) role = "cap";
+    else if (/소득|연봉|버는|수입|월급/.test(pre) || /연봉|소득/.test(post)) role = "inc";
+    else if (/매도|팔면|팔아|내\s?집|우리\s?집|집값이/.test(pre)) role = "sell";
+    else if (/잔대|대출\s*잔|남은\s*대출|남은\s*주담대/.test(pre)) role = "debt";
+    else if (/대출/.test(pre)) role = "loan";
+    else if (/갭/.test(pre) || /^\s*갭/.test(post)) role = "gap";
+    else if (/전세/.test(pre)) role = "jeon";
+    else if (/^\s*(이하|까지|미만|이내|안쪽|아래|안으로|밑|안|정도|선|대)/.test(post)) role = "pmax";
+    else if (/^\s*(이상|넘는|넘게|초과|부터)/.test(post)) role = "pmin";
+    P.amt.push({ v: Math.round(v * 100) / 100, role, post });
+    used.push([m.index, m.index + m[0].length]); prevEnd = m.index + m[0].length;
+  }
+  // 갭 문맥 안 금액(예: "갭 5억 이하")은 갭 상한
+  P.amt.forEach(x => { if (x.role === "pmax" && /갭/.test(raw) && !/(이하|까지).*갭/.test(raw) && P.amt.filter(y => y.role === "pmax").length === 1 && !/자본|현금/.test(raw) && /갭\s*\d/.test(raw)) x.role = "gap"; });
+  let tt = t; used.reverse().forEach(([a, b]) => { tt = tt.slice(0, a) + " ".repeat(b - a) + tt.slice(b); });
+  // 5) 퍼센트(전세가율)
+  const pm = tt.match(/(\d{2})\s*%\s*(이상|넘|초과|이하|미만)?/); if (pm) { P.pct = +pm[1]; P.pctDir = /이하|미만/.test(pm[2] || "") ? "max" : "min"; tt = tt.replace(pm[0], " "); }
+  // 6) 평형
+  if (/(^|[^\d])59(?!\d)/.test(tt) || /(^|[^\d])(2[2-6])\s*평/.test(tt) || /소형|작은\s*평|25평|국민\s*소형/.test(tt)) P.a = "59";
+  if (/(^|[^\d])84(?!\d)/.test(tt) || /(^|[^\d])(3[1-5])\s*평/.test(tt) || /국평|국민\s*평형|국민평수/.test(tt)) P.a = P.a ? null : "84";
+  // 7) 그 밖의 조건
+  P.newOnly = /신축|새\s?아파트|준공\s?10년|10년\s?이내|입주\s?\d?년/.test(raw);
+  P.big = /대단지|천\s?세대|1000\s?세대/.test(raw);
+  P.cheap = /싼|저렴|가성비|싸게|낮은\s*가격/.test(raw);
+  P.top = /상급지|좋은\s*곳|최고|대장|서열\s*높|입지/.test(raw);
+  // 8) 의도
+  const I = raw;
+  P.intent =
+    /갈아타|팔고|팔면|매도\s*하고|옮기|이사\s*갈|상급지\s*이동|넘어가/.test(I) ? "swap" :
+    /22년|2022|23년\s*초|하락기|복기|저점|수익률|몇\s*배|올랐/.test(I) ? "bt" :
+    /전세\s*가?율|전세\s*비율|전세가\s*높|전세\s*높|전세\s*많이/.test(I) || (P.pct && !/갭/.test(I)) ? "jr" :
+    P.cx.length ? "cx" :
+    /갭/.test(I) || P.amt.some(x => x.role === "gap") ? "gap" :
+    /예산|갈\s*수\s*있|살\s*수\s*있|가능한|모은|내\s*돈|자본|현금/.test(I) || P.amt.some(x => x.role === "cap") ? "bud" :
+    P.amt.some(x => x.role === "pmax" || x.role === "pmin") ? "price" :
+    (P.gu.length || P.zone.length) && /시세|얼마|비싼|대장|싼|저렴|비교|순위/.test(I) ? "price" :
+    (P.gu.length || P.zone.length) ? "area" :
+    /시세|얼마|비싼|싼|저렴|상급지|서열/.test(I) ? "price" : "none";
+  return P;
+}
+
+// ───────── 데이터 도우미 ─────────
+const rk = r => { const z = ZR.get(r.g + "|" + r.z); return z && z.중간순위 ? z.중간순위 : 999; };
+const pr = (r, a) => r[a] ? r[a][0] : null, je = (r, a) => r[a] ? r[a][1] : null;
+const gp = (r, a) => (pr(r, a) != null && je(r, a) != null) ? pr(r, a) - je(r, a) : null;
+const jr = (r, a) => (pr(r, a) && je(r, a) != null) ? Math.round(je(r, a) / pr(r, a) * 100) : null;
+const gx = (r, a) => GR.get(r.id + "|" + a);
+const scope = (P, rows) => rows.filter(r => (!P.gu.length || P.gu.includes(r.g)) && (!P.zone.length || P.zone.some(z => z.구 === r.g && z.이름 === r.z)) && (!P.newOnly || +r.y >= 2014) && (!P.big || r.h >= 1000));
+const solid = rows => { const s = rows.filter(r => (r.h || 0) >= 300); return s.length >= 3 ? s : rows; };
+function oneZone(rows, n = 5) { const seen = new Set(), out = []; for (const r of rows) { const k = r.g + "|" + r.z; if (seen.has(k)) continue; seen.add(k); out.push(r); if (out.length >= n) break; } if (out.length < n) for (const r of rows) { if (!out.includes(r)) out.push(r); if (out.length >= n) break; } return out; }
+const capIn = () => X.store.get(CKEY, {}) || {};
+function maxBuy(cap, incMan, extra) {   // 억 → {가격, 대출, 제약, 부대비용}
+  if (!RULES || !cap) return null;
+  const IN = Object.assign({}, capIn(), extra || {});
+  const rate = parseFloat(IN.금리) ? parseFloat(IN.금리) / 100 : RULES.DSR.기본금리_가정;
+  try { const r = CAP.calc(RULES, { 자본: cap, 연소득: (incMan || 0) / 1e4, 기타연상환: (parseFloat(IN.기타) || 0) / 1e4, 월상환: parseFloat(IN.월) ? parseFloat(IN.월) / 1e4 : null, 금리: rate, 생애최초: !!IN.첫 && !IN.갈 }); return r.최대 || null; } catch (e) { return null; }
+}
+const zlink = r => { const z = ZR.get(r.g + "|" + r.z) || {}; return `./?gu=${encodeURIComponent(r.g)}&lz=${encodeURIComponent(z.id || r.z)}&tab=view`; };
+
+// ───────── 답 만들기 ─────────
+function card(r, a, i, why) {
+  const p = pr(r, a), j = je(r, a), g = gp(r, a), q = jr(r, a), z = rk(r);
+  return `<div class="cc${i === 0 ? " lead" : ""}"><span class="no">${i + 1}</span>
+    <h3>${E(r.n)}<span class="ar">${a}㎡</span></h3>
+    <div class="sb">${E(r.g)} ${E(r.z)}${r.h ? " · " + r.h.toLocaleString() + "세대" : ""}${r.y ? " · " + r.y + "년" : ""} · 서열 <b>${z < 999 ? z + "위" : "-"}</b></div>
+    <div class="kp"><div><small>시세</small><b>${ek(p)}</b></div><div><small>전세</small><b>${ek(j)}</b></div><div><small>갭</small><b>${ek(g)}</b></div><div><small>전세가율</small><b>${q != null ? q + "%" : "-"}</b></div></div>
+    ${why ? `<div class="why">${why}</div>` : ""}
+    <div class="cb"><a class="k" href="apt_map.html?id=${encodeURIComponent(r.id)}&a=${a}">지도</a><button type="button" data-tg="${E(r.id)}" data-a="${a}">+ 가고 싶은 집</button><a class="nv" href="${X.naver(r.q || r.n)}" target="_blank" rel="noopener">호가 ↗</a></div></div>`;
+}
+function summary(rows, a, extra) {
+  if (!rows.length) return "";
+  const by = f => rows.slice().sort(f)[0];
+  const best = by((x, y) => rk(x) - rk(y)), cheap = by((x, y) => pr(x, a) - pr(y, a));
+  const gs = rows.map(r => gp(r, a)).filter(v => v != null), js = rows.map(r => jr(r, a)).filter(v => v != null);
+  const lowG = by((x, y) => (gp(x, a) ?? 1e9) - (gp(y, a) ?? 1e9));
+  return `<div class="sum"><h4>한눈에 비교 (${rows.length}곳 · ${a}㎡)</h4>
+    가장 상급지 <b>${E(best.n)}</b> (서열 ${rk(best) < 999 ? rk(best) + "위" : "-"}) · 가장 싼 곳 <b>${E(cheap.n)}</b> ${ek(pr(cheap, a))}<br>
+    갭 가장 작은 곳 <b>${E(lowG.n)}</b> ${ek(gp(lowG, a))}${js.length ? ` · 평균 전세가율 <b>${Math.round(js.reduce((s, v) => s + v, 0) / js.length)}%</b>` : ""}${gs.length ? ` · 평균 갭 <b>${ek(gs.reduce((s, v) => s + v, 0) / gs.length)}</b>` : ""}${extra ? "<br>" + extra : ""}</div>`;
+}
+const goBtns = l => `<div class="go">${l.map(([h, t, k]) => `<a href="${h}"${k ? ' class="k"' : ""}>${t}</a>`).join("")}</div>`;
+const chips = (l, ask) => `<div class="chips2">${l.filter(([t, q]) => !CUR || q.replace(/\s+/g, " ").trim() !== CUR).map(([t, q]) => `<button type="button" class="${ask ? "ask" : ""}" data-q="${E(q)}">${t}</button>`).join("")}</div>`;
+function tags(P, a) {
+  const l = [];
+  if (P.cx.length === 1) l.push("단지 " + P.cx[0].n);
+  P.gu.forEach(g => l.push(g)); P.zone.forEach(z => l.push("생활권 " + z.이름));
+  if (a) l.push(a + "㎡" + (P.aAuto ? "(기본)" : ""));
+  P.amt.forEach(x => l.push({ cap: "자본", inc: "소득", gap: "갭 ≤", pmax: "가격 ≤", pmin: "가격 ≥", sell: "매도가", debt: "남은 대출", loan: "대출", jeon: "전세", "?": "금액" }[x.role] + " " + x.v + "억"));
+  if (P.pct) l.push("전세가율 " + (P.pctDir === "max" ? "≤ " : "≥ ") + P.pct + "%");
+  if (P.newOnly) l.push("신축(2014년~)"); if (P.big) l.push("1,000세대 이상");
+  return l.length ? `<div class="parsed">${l.map(s => `<span>${E(s)}</span>`).join("")}</div>` : "";
+}
+const areaOf = P => { if (P.a) return P.a; P.aAuto = true; return "84"; };
+const otherA = (P, a) => P.aAuto ? [[`59㎡로 다시 보기`, P.raw + " 59"]] : [[`${a === "84" ? "59" : "84"}㎡로 보기`, P.raw.replace(/59|84/g, "") + " " + (a === "84" ? "59" : "84")]];
+const AMB = (P, v) => [[`자본(현금) ${v}억으로 살 수 있는 곳`, P.raw.replace(/(\d+(?:\.\d+)?)\s*억/, "자본 $1억")], [`집값 ${v}억 이하`, P.raw.replace(/(\d+(?:\.\d+)?\s*억)/, "$1 이하")], [`갭 ${v}억 이하`, P.raw.replace(/(\d+(?:\.\d+)?\s*억)/, "갭 $1 이하")]];
+
+let CUR = "";
+function answer(raw) {
+  CUR = raw.replace(/\s+/g, " ").trim();
+  const P = parse(raw), out = [];
+  const say = (h, chipsL, ask) => out.push(`<div class="bub">${h}</div>` + (chipsL && chipsL.length ? chips(chipsL, ask) : ""));
+  // 단지 이름이 여러 단지에 걸리면 되묻기
+  if (P.cx.length > 1) {
+    say(`<b>'${E(P.cxKey)}'</b> 이름의 단지가 ${P.cx.length}곳 있어요. 어느 단지인가요?`, P.cx.slice(0, 6).map(r => [`${r.n} · ${r.g} ${r.z}`, raw.replace(new RegExp(P.cxKey, "i"), "") + " " + r.q]), true);
+    return { P, html: out.join("") };
+  }
+  // 역할을 모르는 금액만 있으면 되묻기
+  const unk = P.amt.find(x => x.role === "?");
+  if (unk && !P.amt.some(x => ["cap", "pmax", "pmin", "gap"].includes(x.role)) && !["swap", "bt", "cx", "jr"].includes(P.intent)) {
+    say(`<b>${unk.v}억</b>은 어떤 돈인가요? 골라 주시면 바로 찾아 드릴게요.` + tags(P), AMB(P, unk.v), true);
+    return { P, html: out.join("") };
+  }
+  const fn = { cx: aCx, bud: aBud, swap: aSwap, gap: aGap, jr: aJr, bt: aBt, price: aPrice, area: aArea, none: aNone }[P.intent];
+  fn(P, say, out);
+  return { P, html: out.join("") };
+}
+
+function aCx(P, say, out) {
+  const r = P.cx[0], a = P.a || (r["84"] ? "84" : "59"); P.a = a;
+  const p = pr(r, a), z = ZR.get(r.g + "|" + r.z) || {}, gz = GZ.get(r.g + "|" + r.z), g = gx(r, a);
+  if (p == null) { say(`<b>${E(r.n)}</b>은 ${a}㎡ 최근 시세가 없어요.`, otherA({ raw: P.raw, aAuto: true }, a)); return; }
+  const lines = [];
+  lines.push(`<b>${E(r.n)}</b> ${a}㎡ 시세는 <span class="hl">${ek(p)}</span>, 전세 ${ek(je(r, a))} → 갭 <b>${ek(gp(r, a))}</b> (전세가율 ${jr(r, a) ?? "-"}%)`);
+  if (z.중간순위) lines.push(`생활권 <b>${E(r.z)}</b>(${E(r.g)})은 서울 ${ZL.length}개 생활권 중 <b>${z.중간순위}위</b>${z.중간 ? `, 대표 단지 84㎡ 중간값 ${ek(z.중간)}` : ""}.`);
+  if (gz && gz.갭중간 && a === "84") lines.push(`이 생활권 84㎡ 갭 중간값 ${ek(gz.갭중간)}보다 ${gp(r, a) <= gz.갭중간 ? "<b>작은</b>" : "<b>큰</b>"} 편이에요.`);
+  if (g && g.복기 && g.복기.갭) { const x = g.복기; lines.push(`22.11~23.03 하락기에 갭 ${ek(x.갭)}(매매 ${ek(x.매)}·전세 ${ek(x.전)})으로 들어갔다면, 지금 시세 기준 지분은 <b>${(x.갭 + p - x.매) > 0 ? ((x.갭 + p - x.매) / x.갭).toFixed(1) + "배" : "-"}</b>${x.최고 ? `(이후 최고가 ${ek(x.최고)})` : ""}.`); }
+  const c = capIn(), cap = parseFloat(c.자본), inc = parseFloat(c.소득);
+  let bud = "";
+  if (cap && inc) { const m = maxBuy(cap, inc); if (m) bud = `내 예산(자본 ${cap}억) 최대 매수가 ${m.가격}억 → <b class="${m.가격 * 1e4 >= p ? "down" : "up"}">${m.가격 * 1e4 >= p ? "여유 " + ek(m.가격 * 1e4 - p) : "부족 " + ek(p - m.가격 * 1e4)}</b>`; }
+  say(lines.join("<br>") + tags(P, a));
+  // 비슷한 가격(±12%)에 서열이 더 높은 생활권 단지
+  const alt = oneZone(solid(A.filter(x => x.id !== r.id && pr(x, a) != null && Math.abs(pr(x, a) - p) <= p * 0.12 && rk(x) < rk(r))).sort((x, y) => rk(x) - rk(y)), 4);
+  out.push(`<div class="cards">${card(r, a, 0, bud || "예산을 넣으면 살 수 있는지도 알려 줘요. <a href=\"mine.html?tab=cap\">입력하기 ›</a>")}${alt.map((x, i) => card(x, a, i + 1, `비슷한 가격(${ek(pr(x, a))})에 서열 <b>${rk(r) - rk(x)}계단 위</b>`)).join("")}</div>`);
+  if (alt.length) out.push(summary([r, ...alt], a));
+  out.push(goBtns([[`mine.html?tab=me`, "내 집 진단", 1], [zlink(r), "생활권 보기"], [`gap.html?a=${a}`, "매전갭"]]));
+  out.push(chips([...otherA(P, a), [`${r.n} 팔고 갈아타기`, `${r.n} ${a} 팔고 갈아타기`], [`${r.z} 갭 작은 단지`, `${r.z} 갭 작은 곳 ${a}`]]));
+  out.push(`<div class="cb"><button type="button" data-me="${E(r.id)}" data-a="${a}" class="k">이 단지를 내 집으로 저장하고 진단 보기</button></div>`);
+}
+
+function aBud(P, say, out) {
+  const a = areaOf(P), c = capIn();
+  let cap = (P.amt.find(x => x.role === "cap") || {}).v, inc = (P.amt.find(x => x.role === "inc") || {}).v;
+  const noLoan = /대출\s*없이|현금만|대출\s*안/.test(P.raw);
+  const fromSaved = cap == null;
+  if (cap == null) cap = parseFloat(c.자본) || null;
+  let incMan = inc != null ? inc * 1e4 : parseFloat(c.소득) || null;
+  if (!cap) { say(`가용 자본(현금)이 얼마인가요? 골라 주시거나 <b>"자본 6억 소득 8천"</b>처럼 적어 주세요.` + tags(P, a), [["자본 3억", P.raw + " 자본 3억"], ["자본 5억", P.raw + " 자본 5억"], ["자본 8억", P.raw + " 자본 8억"], ["자본 12억", P.raw + " 자본 12억"]], true); out.push(goBtns([["mine.html?tab=cap", "계산기에 자세히 넣기", 1]])); return; }
+  if (!incMan && !noLoan) { say(`대출 한도를 계산하려면 <b>부부 연소득</b>이 필요해요.` + tags(P, a), [["연소득 5천만", P.raw + " 소득 5천"], ["연소득 8천만", P.raw + " 소득 8천"], ["연소득 1억", P.raw + " 소득 1억"], ["연소득 1.5억", P.raw + " 소득 1.5억"], ["대출 없이 현금만", P.raw + " 대출 없이"]], true); return; }
+  const m = maxBuy(cap, noLoan ? 0 : incMan);
+  if (!m) { say("계산 기준(대출 규칙)을 불러오지 못했어요. 잠시 후 다시 해 주세요."); return; }
+  const P1 = m.가격 * 1e4, lo = P1 * 0.75;
+  let rows = scope(P, A).filter(r => pr(r, a) != null && pr(r, a) <= P1);
+  const inBand = rows.filter(r => pr(r, a) >= lo);
+  rows = (inBand.length >= 3 ? inBand : rows).sort((x, y) => rk(x) - rk(y) || pr(y, a) - pr(x, a));
+  const top = oneZone(solid(rows));
+  say(`자본 <b>${cap}억</b>${noLoan ? " (대출 없이)" : ` · 연소득 ${ek(incMan)}`}이면 최대 <span class="hl">${m.가격}억</span>까지 살 수 있어요.<br><small>대출 ${m.대출}억(${E(m.제약)} 한도) · 취득세·중개보수 ${Math.round(m.부대비용 * 100) / 100}억 포함${fromSaved ? " · 계산기에 저장한 값 사용" : ""}</small>` + tags(P, a));
+  if (!top.length) { say(`${a}㎡ 기준 이 예산 안에 드는 단지가 ${P.gu.length || P.zone.length ? "이 지역엔 " : ""}없어요.`, [...otherA(P, a), ...(P.newOnly || P.big ? [["신축·대단지 조건 빼고", P.raw.replace(/신축|새\s?아파트|대단지/g, "")]] : []), ...(P.gu.length || P.zone.length ? [["지역 빼고 서울 전체", P.raw.replace(new RegExp([...P.gu, ...P.gu.map(g => g.replace(/구$/, "")), ...P.zone.map(z => z.이름)].join("|"), "g"), "")]] : [])]); return; }
+  say(`${a}㎡ 기준 <b>${ek(lo)}~${ek(P1)}</b> 단지 중 생활권 서열이 높은 순으로 생활권마다 1곳씩 골랐어요.`);
+  out.push(`<div class="cards">${top.map((r, i) => card(r, a, i, `여유 <b class="down">${ek(P1 - pr(r, a))}</b> · 생활권 서열 ${rk(r)}위`)).join("")}</div>`);
+  out.push(summary(top, a, `내 최대 매수가 <b>${m.가격}억</b>`));
+  out.push(goBtns([["mine.html?tab=cap", "내집마련 계산기", 1], [zlink(top[0]), "생활권 보기"], [`apt_map.html?m=bud&a=${a}`, "지도에서 보기"]]));
+  out.push(chips([...otherA(P, a), ["신축만", P.raw + " 신축"], ["대단지만", P.raw + " 대단지"], ["갭투자로 보면?", `갭 ${Math.max(1, Math.round(cap))}억 이하 ${a}`]]));
+}
+
+function aSwap(P, say, out) {
+  const a0 = P.a; let home = P.cx[0], ha = a0;
+  const M = X.store.get(MKEY, {}) || {};
+  if (!home && M.id) { home = A.find(r => r.id === M.id); ha = ha || M.area; }
+  if (!home) { say(`지금 사는 집(팔 집)이 어디인가요? <b>"상계주공13단지 59 팔고 갈아타기"</b>처럼 단지 이름을 적어 주세요.` + tags(P), [["상계주공13단지 59 팔고 갈아타기", "상계주공13단지 59 팔고 갈아타기"]], true); out.push(goBtns([["mine.html?tab=me", "내 집 등록하기", 1]])); return; }
+  ha = ha || (home["84"] ? "84" : "59");
+  const sp = pr(home, ha) ?? pr(home, ha === "84" ? "59" : "84");
+  const sell = (P.amt.find(x => x.role === "sell") || {}).v || (sp ? Math.round(sp / 100) / 100 : null);
+  const debt = (P.amt.find(x => x.role === "debt") || {}).v ?? (parseFloat(capIn().잔대) || 0);
+  const c = capIn(), extraCash = (P.amt.find(x => x.role === "cap") || {}).v ?? (c.갈 ? parseFloat(c.자본) || 0 : 0);
+  const incMan = ((P.amt.find(x => x.role === "inc") || {}).v * 1e4) || parseFloat(c.소득) || null;
+  if (!sell) { say(`${E(home.n)} 시세가 없어 매도가를 알 수 없어요. <b>"매도 9억"</b>처럼 적어 주세요.`); return; }
+  const sn = CAP.sellNet(RULES, { 갈: "1", 매도: sell, 잔대: debt });
+  const cash = Math.max(0, sn.순) + extraCash;
+  if (!incMan) { say(`${E(home.n)}(${ha}㎡)을 <b>${sell}억</b>에 팔면 남은 대출 ${debt}억·중개보수를 빼고 <b>${Math.round(sn.순 * 100) / 100}억</b>이 남아요. 대출 한도를 보려면 <b>연소득</b>을 골라 주세요.` + tags(P, ha), [["연소득 6천만", P.raw + " 소득 6천"], ["연소득 8천만", P.raw + " 소득 8천"], ["연소득 1억", P.raw + " 소득 1억"], ["연소득 1.5억", P.raw + " 소득 1.5억"]], true); return; }
+  const m = maxBuy(cash, incMan, { 갈: "1" }); if (!m) { say("계산 기준을 불러오지 못했어요."); return; }
+  const a = a0 || ha, P1 = m.가격 * 1e4, hr = rk(home);
+  const rows = scope(P, A).filter(r => r.id !== home.id && pr(r, a) != null && pr(r, a) <= P1 && rk(r) < hr).sort((x, y) => rk(x) - rk(y) || pr(y, a) - pr(x, a));
+  const band = solid(rows.filter(r => pr(r, a) >= P1 * 0.7)), top = oneZone(band.length >= 3 ? band : solid(rows));
+  say(`<b>${E(home.n)}</b> ${ha}㎡(생활권 ${E(home.z)} · 서열 ${hr < 999 ? hr + "위" : "-"})을 <b>${sell}억</b>에 팔면<br>순 현금 <b>${Math.round(sn.순 * 100) / 100}억</b>${extraCash ? ` + 따로 가진 현금 ${extraCash}억` : ""} → 갈아탈 집 최대 <span class="hl">${m.가격}억</span> <small>(대출 ${m.대출}억 · 1주택 처분 조건, 양도세 비과세 가정)</small>` + tags(P, a));
+  if (!top.length) { say(`이 예산으로 ${a}㎡ 기준 서열이 더 높은 생활권 단지는 찾지 못했어요.`, [...otherA(P, a), ["갈아타기 계산기에서 자세히", P.raw]]); out.push(goBtns([["mine.html?tab=cap&swap=1", "갈아타기 계산기", 1]])); return; }
+  out.push(`<div class="cards">${top.map((r, i) => card(r, a, i, `서열 <b>${hr - rk(r)}계단 상승</b>(${hr}위 → ${rk(r)}위) · 여유 ${ek(P1 - pr(r, a))}`)).join("")}</div>`);
+  out.push(summary(top, a, `지금 집 ${E(home.n)} 서열 ${hr < 999 ? hr + "위" : "-"} → 최대 ${m.가격}억`));
+  out.push(goBtns([["mine.html?tab=cap&swap=1", "갈아타기 계산기", 1], [zlink(top[0]), "생활권 보기"], [`mine.html?tab=me`, "내 집 진단"]]));
+  out.push(chips([...otherA(P, a), ["신축만", P.raw + " 신축"]]));
+}
+
+function aGap(P, say, out) {
+  const a = areaOf(P), gmax = ((P.amt.find(x => x.role === "gap") || P.amt.find(x => x.role === "pmax") || {}).v || 5) * 1e4;
+  const rows = scope(P, A).filter(r => { const x = gx(r, a); return x && x.전세n >= 3 && gp(r, a) != null && gp(r, a) > 0 && gp(r, a) <= gmax; });
+  const sorted = /작은|적은|낮은|최소/.test(P.raw) && !/유망|좋은|상급/.test(P.raw) ? rows.sort((x, y) => gp(x, a) - gp(y, a)) : rows.sort((x, y) => rk(x) - rk(y) || gp(x, a) - gp(y, a));
+  const top = oneZone(solid(sorted));
+  say(`갭 <b>${ek(gmax)} 이하</b>(${a}㎡, 전세 신규 계약 3건 이상)인 단지가 <b>${rows.length}곳</b> 있어요. ${/작은|적은|낮은|최소/.test(P.raw) && !/유망/.test(P.raw) ? "갭이 작은 순" : "생활권 서열이 높은(유망) 순"}으로 생활권마다 1곳씩 보여 드려요.` + tags(P, a));
+  if (!top.length) { say("조건에 맞는 단지가 없어요.", [...otherA(P, a), ["갭 7억 이하", P.raw.replace(/\d+(\.\d+)?\s*억/, "") + " 갭 7억 이하"]]); return; }
+  out.push(`<div class="cards">${top.map((r, i) => { const gz = GZ.get(r.g + "|" + r.z); return card(r, a, i, `갭 <b>${ek(gp(r, a))}</b>${gz && gz.갭중간 && a === "84" ? ` · 생활권 갭 중간값 ${ek(gz.갭중간)}` : ""} · 서열 ${rk(r)}위`); }).join("")}</div>`);
+  out.push(summary(top, a));
+  out.push(goBtns([[`gap.html?m=today&a=${a}`, "매전갭 전체", 1], [zlink(top[0]), "생활권 보기"], [`apt_map.html?m=gap&a=${a}`, "지도에서 보기"]]));
+  out.push(chips([...otherA(P, a), ["갭 작은 순으로", P.raw + " 작은 순"], ["22년 하락기 복기", `22년 갭투자 수익률 ${a}`], ["전세가율 70% 이상", `전세가율 70% 이상 ${a}`]]));
+}
+
+function aJr(P, say, out) {
+  const a = areaOf(P), th = P.pct || (/낮은/.test(P.raw) ? null : 70), dir = P.pctDir || (/낮은/.test(P.raw) ? "max" : "min");
+  const pmax = (P.amt.find(x => x.role === "pmax") || {}).v;
+  let rows = scope(P, A).filter(r => { const x = gx(r, a); return x && x.전세n >= 3 && jr(r, a) != null && (!pmax || pr(r, a) <= pmax * 1e4); });
+  rows = rows.filter(r => th == null ? true : dir === "max" ? jr(r, a) <= th : jr(r, a) >= th);
+  rows.sort((x, y) => dir === "max" ? jr(x, a) - jr(y, a) : jr(y, a) - jr(x, a) || rk(x) - rk(y));
+  const top = oneZone(solid(rows));
+  say(`전세가율 <b>${th != null ? th + "% " + (dir === "max" ? "이하" : "이상") : "낮은 순"}</b>(${a}㎡, 전세 신규 3건 이상) 단지가 <b>${rows.length}곳</b>이에요. 높은 순으로 생활권마다 1곳씩.<br><small>전세가율이 높을수록 갭이 작지만, 전세가 매매가를 받쳐 주는지 함께 보세요.</small>` + tags(P, a));
+  if (!top.length) { say("조건에 맞는 단지가 없어요.", [...otherA(P, a), ["전세가율 65% 이상", `전세가율 65% 이상 ${a}`]]); return; }
+  out.push(`<div class="cards">${top.map((r, i) => card(r, a, i, `전세가율 <b>${jr(r, a)}%</b> · 갭 ${ek(gp(r, a))} · 서열 ${rk(r)}위`)).join("")}</div>`);
+  out.push(summary(top, a));
+  out.push(goBtns([[`gap.html?m=today&a=${a}`, "매전갭", 1], [zlink(top[0]), "생활권 보기"], [`apt_map.html?m=jr&a=${a}`, "지도에서 보기"]]));
+  out.push(chips([...otherA(P, a), ...(P.pct === 75 ? [["전세가율 80% 이상", `전세가율 80% 이상 ${a}`]] : [["전세가율 75% 이상", `전세가율 75% 이상 ${a}`]]), ["10억 이하만", P.raw + " 10억 이하"]]));
+}
+
+function aBt(P, say, out) {
+  const a = areaOf(P);
+  const rows = scope(P, A).map(r => ({ r, x: gx(r, a) })).filter(o => o.x && o.x.복기 && o.x.복기.갭 > 0 && pr(o.r, a) != null)
+    .map(o => { const b = o.x.복기, p = pr(o.r, a); return Object.assign(o, { mul: (b.갭 + p - b.매) / b.갭, up: p - b.매 }); })
+    .sort((x, y) => y.mul - x.mul);
+  const top = []; const seen = new Set(); for (const o of rows) { const k = o.r.g + "|" + o.r.z; if (seen.has(k)) continue; seen.add(k); top.push(o); if (top.length >= 5) break; }
+  say(`22.11~23.03 하락기 저점에 <b>갭으로 들어갔다면</b>(그때 매매·전세 중간값, 각 3건 이상) 지금 시세 기준 <b>지분이 몇 배</b>가 됐는지 순위예요. ${a}㎡ 복기 가능 ${rows.length}곳.<br><small>지분 배수 = (진입 갭 + 시세 상승분) ÷ 진입 갭. 세금·이자·전세 재계약은 뺀 단순 계산.</small>` + tags(P, a));
+  if (!top.length) { say("복기할 수 있는 단지가 없어요.", otherA(P, a)); return; }
+  out.push(`<div class="cards">${top.map((o, i) => card(o.r, a, i, `진입 갭 <b>${ek(o.x.복기.갭)}</b>(매 ${ek(o.x.복기.매)}·전 ${ek(o.x.복기.전)}) → 시세 +${ek(o.up)} · 지분 <b class="up">${o.mul.toFixed(1)}배</b>`)).join("")}</div>`);
+  out.push(summary(top.map(o => o.r), a, `1위 지분 <b>${top[0].mul.toFixed(1)}배</b> · 5곳 평균 ${(top.reduce((s, o) => s + o.mul, 0) / top.length).toFixed(1)}배`));
+  out.push(goBtns([[`gap.html?m=bt&a=${a}`, "하락기 갭 복기 전체", 1], [zlink(top[0].r), "생활권 보기"], [`gap.html?m=today&a=${a}`, "오늘의 매전갭"]]));
+  out.push(chips([...otherA(P, a), ["지금 갭 5억 이하", `갭 5억 이하 유망 ${a}`]]));
+}
+
+function aPrice(P, say, out) {
+  const a = areaOf(P), pmax = (P.amt.find(x => x.role === "pmax") || {}).v, pmin = (P.amt.find(x => x.role === "pmin") || {}).v;
+  let rows = scope(P, A).filter(r => pr(r, a) != null && (!pmax || pr(r, a) <= pmax * 1e4) && (!pmin || pr(r, a) >= pmin * 1e4));
+  if (!pmax && !pmin && !P.gu.length && !P.zone.length) { say(`어느 지역 또는 어떤 가격대를 볼까요?`, [["마포구 15억 이하", "마포구 15억 이하 84"], ["노원구 시세", "노원구 시세 84"], ["10억 이하 상급지", "10억 이하 84"], ["강남 3구 대장", "강남구 서초구 송파구 대장 84"]], true); return; }
+  const cheap = P.cheap && !P.top;
+  rows.sort(cheap ? (x, y) => pr(x, a) - pr(y, a) : pmax ? (x, y) => rk(x) - rk(y) || pr(y, a) - pr(x, a) : (x, y) => pr(y, a) - pr(x, a));
+  const top = (P.gu.length === 1 || P.zone.length) && !pmax ? solid(rows).slice(0, 5) : oneZone(solid(rows));
+  say(`${[...P.gu, ...P.zone.map(z => z.이름)].join("·") || "서울"} ${a}㎡ ${pmax ? ek(pmax * 1e4) + " 이하" : ""}${pmin ? " " + ek(pmin * 1e4) + " 이상" : ""} 단지가 <b>${rows.length}곳</b>이에요. ${cheap ? "싼 순" : pmax ? "생활권 서열 높은 순(같은 생활권은 1곳)" : "시세 높은 순"}으로 보여 드려요.` + tags(P, a));
+  if (!top.length) { say("조건에 맞는 단지가 없어요.", [...otherA(P, a), ...(pmax ? [[`${pmax + 3}억 이하`, P.raw.replace(/\d+(\.\d+)?\s*억/, (pmax + 3) + "억")]] : [])]); return; }
+  out.push(`<div class="cards">${top.map((r, i) => card(r, a, i, pmax ? `상한까지 여유 ${ek(pmax * 1e4 - pr(r, a))} · 서열 ${rk(r)}위` : `서열 ${rk(r)}위 · ${E(r.z)}`)).join("")}</div>`);
+  out.push(summary(top, a));
+  out.push(goBtns([["mine.html?tab=cap", "내 예산 계산", 1], [zlink(top[0]), "생활권 보기"], [`gap.html?a=${a}`, "매전갭"]]));
+  out.push(chips([...otherA(P, a), ["갭 작은 곳", P.raw + " 갭 작은 순"], ["신축만", P.raw + " 신축"], ["싼 순으로", P.raw + " 싼 순"]]));
+}
+
+function aArea(P, say, out) {
+  const a = areaOf(P);
+  const zs = ZL.filter(z => P.gu.includes(z.구) || P.zone.includes(z)).sort((x, y) => (x.중간순위 || 999) - (y.중간순위 || 999));
+  say(`<b>${E([...P.gu, ...P.zone.map(z => z.이름)].join("·"))}</b> 생활권 ${zs.length}곳이에요 (대표 단지 84㎡ 중간값 · 서울 ${ZL.length}곳 중 서열).<br>` +
+    zs.slice(0, 8).map(z => `· <b>${E(z.이름)}</b> ${ek(z.중간)} · ${z.중간순위 || "-"}위`).join("<br>") + `<br>무엇을 찾아 드릴까요?` + tags(P, a),
+    [[`${a}㎡ 시세 높은 단지`, P.raw + " 시세 " + a], [`15억 이하`, P.raw + " 15억 이하 " + a], [`갭 5억 이하`, P.raw + " 갭 5억 이하 " + a], [`전세가율 높은 곳`, P.raw + " 전세가율 높은 곳 " + a], [`내 예산으로 갈 수 있는 곳`, P.raw + " 내 예산 " + a]], true);
+  if (zs[0]) out.push(goBtns([[`./?gu=${encodeURIComponent(zs[0].구)}&lz=${encodeURIComponent(zs[0].id)}&tab=view`, "생활권 보기", 1], [`apt_map.html?a=${a}`, "아파트 지도"], [`gap.html?a=${a}`, "매전갭"]]));
+}
+
+function aNone(P, say) {
+  say(`아직 이해하지 못했어요. <b>금액(억)·평형(59/84)·지역(구/생활권)·단지 이름</b>을 섞어 적어 보세요.<br><small>예: 자본 5억 59 · 마포구 15억 이하 · 전세가율 높은 곳 · 상계주공13단지 어때?</small>`, SUG, true);
+}
+
+// ───────── 화면 ─────────
+const SUG = [["💰 내 예산으로 갈 수 있는 곳", "내 예산으로 갈 수 있는 곳"], ["📉 갭 5억 이하 유망 단지", "갭 5억 이하 유망 단지"], ["🏢 상계주공13단지 진단", "상계주공13단지 어때?"], ["🔑 전세가율 75% 이상", "전세가율 75% 이상"], ["🔁 내 집 팔고 갈아타기", "내 집 팔고 갈아타기"], ["📈 22년 갭투자 수익률 높은 곳", "22년 갭투자 수익률 높은 곳"]];
+const H = (() => { try { return JSON.parse(sessionStorage.getItem(HK)) || []; } catch (e) { return []; } })();
+const saveH = () => { try { sessionStorage.setItem(HK, JSON.stringify(H.slice(-12))); } catch (e) {} };
+function first() {
+  return `<div class="first"><h2>무엇이든 <em>조건</em>으로 물어보세요</h2><p>서울 생활권 1,646개 단지 실거래(매매·전세)와 생활권 서열로 바로 계산해 답해요. 외부로 질문이 전송되지 않아요.</p>${chips(SUG)}</div>
+    <p class="ex">이렇게도 적을 수 있어요: <b>자본 5억 59평대</b> · <b>마포구 15억 이하</b> · <b>노원구 갭 작은 곳</b> · <b>자본 4억 소득 8천 84 신축</b> · <b>은마 어때</b></p>`;
+}
+function turn(q, anim) {
+  const { html } = answer(q);
+  const d = document.createElement("div"); d.className = "turn";
+  d.innerHTML = `<div class="me">${E(q)}</div>` + `<div class="bot"><div class="who"><i>AI</i>아파트 데이터</div>${anim ? `<div class="bub"><span class="typing"><i></i><i></i><i></i></span></div>` : html}</div>`;
+  d.style.display = "contents";
+  $("log").appendChild(d);
+  if (anim) setTimeout(() => { d.querySelector(".bot").innerHTML = `<div class="who"><i>AI</i>아파트 데이터</div>` + html; d.querySelector(".me").scrollIntoView({ behavior: "smooth", block: "start" }); }, 280);
+  return d;
+}
+function ask(q) {
+  q = String(q || "").trim(); if (!q || !READY) return;
+  if (H.length === 0) $("log").innerHTML = "";
+  H.push(q); saveH(); turn(q, true); $("q").value = ""; $("q").blur();
+}
+function boot() {
+  const Q = X.qs();
+  $("log").innerHTML = H.length ? "" : first();
+  H.forEach(q => turn(q, false));
+  if (Q.q) { history.replaceState(null, "", location.pathname); ask(Q.q); }
+  else if (H.length) setTimeout(() => { const l = document.querySelectorAll(".me"); l.length && l[l.length - 1].scrollIntoView({ block: "start" }); }, 50);
+}
+$("f").onsubmit = e => { e.preventDefault(); ask($("q").value); };
+$("newBtn").onclick = () => { H.length = 0; saveH(); $("log").innerHTML = first(); window.scrollTo(0, 0); };
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-q]"); if (c) { ask(c.dataset.q); return; }
+  const t = e.target.closest("[data-tg]");
+  if (t) { const r = A.find(x => x.id === t.dataset.tg); if (!r) return; const res = Lists.addTarget({ id: r.id, name: r.n, gu: r.g, zone: r.z, area: t.dataset.a });
+    X.toast(res === "added" ? `가고 싶은 집에 담았어요 (${Lists.count().target}/${Lists.MAXT})` : res === "exists" ? "이미 담긴 단지예요" : `가고 싶은 집은 최대 ${Lists.MAXT}곳이에요`); if (res === "added") t.textContent = "✓ 담음"; return; }
+  const m = e.target.closest("[data-me]");
+  if (m) { const r = A.find(x => x.id === m.dataset.me); if (!r) return; const res = Lists.addMine({ id: r.id, name: r.n, gu: r.g, zone: r.z, area: m.dataset.a });
+    if (res === "full") { X.toast(`내 집은 최대 ${Lists.MAXM}곳이에요. 관심 탭에서 정리해 주세요`); return; } location.href = "mine.html?tab=me"; }
+});
+</script>
+</body>
+</html>
