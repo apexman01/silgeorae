@@ -15,6 +15,9 @@ const Fav = (() => {
     save(); return i < 0;
   }
   const list = kind => L(kind).slice();
+  // 관심 탭(fav.html)의 × 개별 삭제 · 전체 삭제
+  function remove(kind, id) { const l = L(kind), i = l.findIndex(x => x.id === id); if (i < 0) return false; l.splice(i, 1); save(); return true; }
+  function clear(kind) { if (kind === "zone" || kind === "cx") L(kind).length = 0; else { D.zone = []; D.cx = []; } save(); }
   const snapshot = () => JSON.parse(JSON.stringify(D));
   const replace = d => { if (d && d.v === 1) { D = Object.assign(empty(), d); save(); } };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -29,12 +32,12 @@ const Fav = (() => {
     e.preventDefault(); e.stopPropagation();
     let it; try { it = JSON.parse(s.dataset.fi); } catch (x) { return; }
     const added = toggle(s.dataset.fk, it); refresh();
-    if (window.X && X.toast) X.toast(added ? "관심 목록에 넣었어요 (내 집 화면에서 볼 수 있어요)" : "관심 목록에서 뺐어요");
+    if (window.X && X.toast) X.toast(added ? "관심 목록에 넣었어요 (아래 관심 탭에서 볼 수 있어요)" : "관심 목록에서 뺐어요");
   }
   document.addEventListener("click", act, true);
   document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("fstar")) act(e); }, true);
   const st = document.createElement("style");
   st.textContent = ".fstar{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;font-size:21px;line-height:1;color:#b6bcc4;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}.fstar.on{color:#e0a800}";
   document.head.appendChild(st);
-  return { has, toggle, list, star, refresh, snapshot, replace };
+  return { has, toggle, list, remove, clear, star, refresh, snapshot, replace };
 })();

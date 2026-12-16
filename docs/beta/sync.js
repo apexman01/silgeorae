@@ -51,7 +51,7 @@
       const payload = { fav, mine, target, t: Date.now() };
       if (!snap.exists) { payload.plan = "free"; payload.notify = false; payload.created = Date.now(); }
       await ref.set(payload, { merge: true });
-      if (changedMine && /mine\.html/.test(location.pathname) && !sessionStorage.getItem("apt_sync_reload")) { sessionStorage.setItem("apt_sync_reload", "1"); location.reload(); }
+      if (changedMine && /(mine|fav)\.html/.test(location.pathname) && !sessionStorage.getItem("apt_sync_reload")) { sessionStorage.setItem("apt_sync_reload", "1"); location.reload(); }
     } catch (e) { console.error(e); toast("계정 저장 연결에 실패했어요. 잠시 뒤 다시 시도해 주세요."); }
     finally { merging = false; }
   }

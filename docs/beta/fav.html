@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="별(☆)을 누른 관심 생활권·관심 아파트와 내 집을 한곳에서 봅니다.">
+<meta name="theme-color" content="#0f1013">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apexman01.github.io/silgeorae/beta/img/logo-og.jpg">
+<meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="아파트 데이터">
+<meta property="og:title" content="관심 · 아파트 데이터">
+<meta property="og:description" content="별(☆)을 누른 관심 생활권·관심 아파트와 내 집을 한곳에서 봅니다.">
+<link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<title>관심 · 아파트 데이터</title>
+<link rel="stylesheet" href="x.css?v=20261218">
+<style>
+  .fg{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+  .fg>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px;min-height:52px;font-size:16px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .fg>summary::-webkit-details-marker{display:none}
+  .fg>summary .n{font-size:13px;font-weight:700;color:#0f1013;background:#d3f60b;border-radius:999px;padding:1px 9px}
+  .fg>summary .ar{margin-left:auto;font-size:15px;color:var(--mute);transition:transform .2s}
+  .fg[open]>summary .ar{transform:rotate(180deg)}
+  .fr{border-top:1px solid var(--line)}
+  .fr .rw{display:flex;align-items:stretch}
+  .fx{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:10px 6px 10px 14px;min-height:56px;font:inherit;color:inherit}
+  .fx .nm{flex:1;min-width:0}
+  .fx .nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fx .nm small{display:block;font-size:12px;color:var(--sub);margin-top:1px}
+  .fx .v{flex:none;font-weight:800;font-size:15px}
+  .fx .ar{flex:none;width:18px;text-align:center;color:var(--mute);font-size:13px;transition:transform .2s}
+  .fx[aria-expanded="true"] .ar{transform:rotate(180deg)}
+  .del{flex:none;width:52px;border:0;border-left:1px solid var(--line);background:#fff;color:#8b9199;font-size:24px;line-height:1}
+  .del:active{background:#fdeceb;color:var(--up)}
+  .fa{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 14px 12px}
+  .fa a,.fa button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;border:1px solid #cfdcf3;background:#f2f6fd;color:#2a6fdb;border-radius:10px;font-size:13.5px;font-weight:700;text-decoration:none;padding:6px}
+  .fa .pri{background:#0f1013;color:#d3f60b;border-color:#0f1013}
+  .fa .nv{border-color:#bfe6cf;background:#eefaf3;color:#11873f}
+  .fa[hidden]{display:none}
+  .fe{padding:4px 14px 14px;font-size:13px;color:var(--sub);line-height:1.6}
+  .fe a{font-weight:700}
+  .gclr{display:block;width:calc(100% - 28px);margin:0 14px 14px;min-height:44px;border:1px solid #f3c7c3;background:#fff;color:var(--up);border-radius:10px;font-size:14px;font-weight:700}
+  .allclr{display:block;width:100%;min-height:50px;margin:16px 0 4px;border:1.5px solid var(--up);background:#fff;color:var(--up);border-radius:14px;font-size:15px;font-weight:800}
+  .undo{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(84px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:center;gap:12px;background:#0f1013;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
+  .undo span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .undo button{flex:none;border:0;background:#d3f60b;color:#0f1013;font-weight:800;border-radius:999px;padding:9px 14px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>관심</h1><span class="meta" id="meta"></span></div>
+  <p class="lead">화면 곳곳의 <b>☆</b>를 누른 생활권·아파트가 여기 모여요. 줄을 누르면 바로 갈 곳이 열리고, <b>×</b>로 하나씩 뺄 수 있어요. <span class="sv-on">내 계정에 저장되어 어느 기기에서든 보여요.</span><span class="sv-off">이 기기에만 저장돼요. 로그인하면 다른 기기에서도 볼 수 있어요.</span></p>
+  <div id="list"><div class="empty" style="margin-top:12px">불러오는 중…</div></div>
+</div>
+<script src="x.js?v=20261218"></script>
+<script src="fav.js?v=20261218"></script>
+<script src="nav.js?v=20261218"></script>
+<script>
+const $ = id => document.getElementById(id);
+const MKEY = "silgeorae_mine_v1", TKEY = "silgeorae_target_v1";
+let C = null, ALL = [], OPEN = new Set(), UNDO = null, UT = 0;
+// 펼침 상태(▾)는 다시 그려도 유지
+const SEC = { me: true, zone: true, cx: true };
+
+X.get("data/x/cx.json").then(c => {
+  C = c; $("meta").textContent = `기준 ${X.ym(c.기준월)}`;
+  c.생활권.forEach(z => (c.단지[z.구][z.이름] || []).forEach(x => ALL.push({ z, c: x, id: z.구 + "|" + z.이름 + "|" + x.이름 })));
+  render();
+}).catch(e => { console.error(e); C = { 생활권: [] }; render(); });
+window.addEventListener("fav:change", () => render());
+
+function cxArea(y) { const A = y && (y.c["84"] && y.c["84"].시세 ? "84" : y.c["59"] && y.c["59"].시세 ? "59" : null); return A ? { A, a: y.c[A] } : null; }
+function zoneOf(gu, name) { return C && C.생활권.find(q => q.구 === gu && q.이름 === name); }
+function zoneUrl(z, gu, name, tab) { return `./?gu=${encodeURIComponent(gu)}&lz=${encodeURIComponent(z ? (z.id || z.이름) : name)}&tab=${tab || "view"}`; }
+
+function cxRow(it, kind) {
+  const y = ALL.find(q => q.id === it.id), p = cxArea(y), key = kind + "|" + it.id, op = OPEN.has(key);
+  const nm = y ? y.c.이름 : it.name, gu = y ? y.z.구 : it.gu, zn = y ? y.z.이름 : (it.zone || "");
+  const acts = [
+    kind !== "me" ? `<button type="button" class="pri" data-act="me" data-id="${X.esc(it.id)}">내 집으로 진단</button>` : `<a class="pri" href="mine.html?tab=me">내 집 진단 보기</a>`,
+    `<button type="button" data-act="tg" data-id="${X.esc(it.id)}">가고 싶은 집으로 비교</button>`,
+    y && y.c.id ? `<a href="cycle.html?cx=${encodeURIComponent(y.c.id)}">시세 흐름(상승·하락)</a>` : "",
+    `<a href="${zoneUrl(y && y.z, gu, zn)}">생활권 보기</a>`,
+    `<a class="nv" href="${X.naver(y ? (y.c.검색명 || y.c.이름) : nm)}" target="_blank" rel="noopener">네이버 호가 ↗</a>`,
+  ].filter(Boolean).join("");
+  return `<div class="fr"><div class="rw"><button type="button" class="fx" data-key="${X.esc(key)}" aria-expanded="${op}"><span class="nm"><b>${X.esc(nm)}</b><small>${X.esc(gu)} · ${X.esc(zn)}${p ? " · " + p.A + "㎡" : ""}</small></span><span class="v num">${p ? X.eok1(p.a.시세) : "-"}</span><span class="ar" aria-hidden="true">▾</span></button>` +
+    (kind === "me" ? "" : `<button type="button" class="del" data-k="cx" data-id="${X.esc(it.id)}" data-nm="${X.esc(nm)}" aria-label="${X.esc(nm)} 관심에서 빼기">×</button>`) + `</div>` +
+    `<div class="fa"${op ? "" : " hidden"}>${acts}</div></div>`;
+}
+function zRow(it) {
+  const z = zoneOf(it.gu, it.name), key = "zone|" + it.id, op = OPEN.has(key);
+  const acts = `<a class="pri" href="${zoneUrl(z, it.gu, it.name)}">생활권 보기</a><a href="${zoneUrl(z, it.gu, it.name, "jb")}">정비사업 보기</a>` +
+    `<a href="dong.html?gu=${encodeURIComponent(it.gu)}">${X.esc(it.gu)} 동별 순위</a><a href="cycle.html?gu=${encodeURIComponent(it.gu)}">${X.esc(it.gu)} 상승·하락</a>`;
+  return `<div class="fr"><div class="rw"><button type="button" class="fx" data-key="${X.esc(key)}" aria-expanded="${op}"><span class="nm"><b>${X.esc(it.name)}</b><small>${X.esc(it.gu)}${z && z.중간순위 ? " · 서열 " + z.중간순위 + "위" : ""}</small></span><span class="v num">${z && z.중간 ? X.eok1(z.중간) : "-"}</span><span class="ar" aria-hidden="true">▾</span></button>` +
+    `<button type="button" class="del" data-k="zone" data-id="${X.esc(it.id)}" data-nm="${X.esc(it.name)}" aria-label="${X.esc(it.name)} 관심에서 빼기">×</button></div>` +
+    `<div class="fa"${op ? "" : " hidden"}>${acts}</div></div>`;
+}
+const grp = (k, title, n, body) => `<details class="fg" data-sec="${k}"${SEC[k] ? " open" : ""}><summary>${title}${n != null ? ` <span class="n">${n}</span>` : ""}<span class="ar" aria-hidden="true">▾</span></summary>${body}</details>`;
+
+function render() {
+  if (!C) return;
+  const zl = Fav.list("zone"), cl = Fav.list("cx"), me = X.store.get(MKEY, null), my = me && ALL.find(y => y.id === me.id);
+  let h = grp("me", "내 집", null, my ? cxRow({ id: my.id }, "me") : `<div class="fe">아직 고르지 않았어요. <a href="mine.html?tab=me">내 집 진단에서 고르기 ›</a></div>`);
+  h += grp("zone", "관심 생활권", zl.length, zl.length ? zl.map(zRow).join("") + `<button type="button" class="gclr" data-clr="zone">관심 생활권 ${zl.length}곳 모두 빼기</button>`
+    : `<div class="fe">서울 지도에서 구를 누르면 나오는 생활권 목록, 시세 그룹 화면의 ☆를 누르면 여기 모여요. <a href="home.html">서울 지도 ›</a></div>`);
+  h += grp("cx", "관심 아파트", cl.length, cl.length ? cl.map(it => cxRow(it, "cx")).join("") + `<button type="button" class="gclr" data-clr="cx">관심 아파트 ${cl.length}곳 모두 빼기</button>`
+    : `<div class="fe">시세 그룹 → 생활권별 보기에서 단지 이름 옆 ☆를 누르면 여기 모여요. <a href="group.html">시세·순위 ›</a></div>`);
+  if (zl.length + cl.length) h += `<button type="button" class="allclr" data-clr="all">전체 삭제 (관심 ${zl.length + cl.length}개)</button>`;
+  $("list").innerHTML = h;
+}
+// 삭제 뒤 몇 초 동안 '되돌리기'
+function undoBar(msg, snap) {
+  clearTimeout(UT); if (UNDO) UNDO.remove();
+  UNDO = document.createElement("div"); UNDO.className = "undo"; UNDO.setAttribute("role", "status");
+  UNDO.innerHTML = `<span>${X.esc(msg)}</span><button type="button">되돌리기</button>`;
+  UNDO.querySelector("button").onclick = () => { Fav.replace(snap); try { Fav.refresh(); } catch (e) {} UNDO.remove(); UNDO = null; X.toast("되돌렸어요"); };
+  document.body.appendChild(UNDO);
+  UT = setTimeout(() => { if (UNDO) { UNDO.remove(); UNDO = null; } }, 5000);
+}
+$("list").addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.sec) SEC[d.dataset.sec] = d.open; }, true);
+$("list").addEventListener("click", e => {
+  const fx = e.target.closest(".fx");
+  if (fx) { const k = fx.dataset.key, op = !OPEN.has(k); op ? OPEN.add(k) : OPEN.delete(k); fx.setAttribute("aria-expanded", op); fx.closest(".fr").querySelector(".fa").hidden = !op; return; }
+  const d = e.target.closest(".del");
+  if (d) { const snap = Fav.snapshot(); Fav.remove(d.dataset.k, d.dataset.id); undoBar(`‘${d.dataset.nm}’ 뺐어요`, snap); return; }
+  const c = e.target.closest("[data-clr]");
+  if (c) {
+    const k = c.dataset.clr, n = k === "all" ? Fav.list("zone").length + Fav.list("cx").length : Fav.list(k).length;
+    const lb = k === "zone" ? "관심 생활권" : k === "cx" ? "관심 아파트" : "관심 생활권·아파트";
+    if (!confirm(`${lb} ${n}개를 모두 뺄까요?`)) return;
+    const snap = Fav.snapshot(); Fav.clear(k === "all" ? undefined : k); undoBar(`${lb} ${n}개를 뺐어요`, snap); return;
+  }
+  const a = e.target.closest("[data-act]");
+  if (a) {   // 이 단지를 내 집 / 가고 싶은 집으로 정하고 내집마련 화면의 해당 탭으로
+    const y = ALL.find(q => q.id === a.dataset.id); if (!y) { X.toast("대표 단지 목록에 없는 단지예요"); return; }
+    if (a.dataset.act === "me") { X.store.set(MKEY, { id: y.id, area: y.c["84"] ? "84" : "59" }); location.href = "mine.html?tab=me"; }
+    else { X.store.set(TKEY, { id: y.id }); location.href = "mine.html?tab=target"; }
+  }
+});
+</script>
+</body>
+</html>

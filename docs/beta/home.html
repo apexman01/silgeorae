@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <title>서울 아파트 지도 · 아파트 데이터</title>
-<link rel="stylesheet" href="x.css?v=20261217">
+<link rel="stylesheet" href="x.css?v=20261218">
 <style>
   #splash{position:fixed;inset:0;z-index:100;background:#0f1013;display:flex;align-items:center;justify-content:center;animation:spOut .5s ease 4.3s forwards}
   #splash .sl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#e9ebee;font-weight:600;font-size:clamp(24px,7vw,30px);letter-spacing:1px;white-space:nowrap;opacity:0;animation:slIn 1s ease .25s forwards,slOut .4s ease 2.6s forwards}
@@ -49,6 +49,12 @@
   .ymbig.show{opacity:.9}
   .legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);margin:4px 2px 0}
   .legend .bar{flex:1;height:8px;border-radius:4px}
+  /* 내 예산: 미입력이면 지도 위 작은 칩 하나, 입력했으면 범례 옆 짧은 태그 (긴 배너 없음) */
+  .budchip{position:absolute;right:6px;bottom:6px;z-index:2;display:inline-flex;align-items:center;gap:4px;background:rgba(15,16,19,.88);color:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;text-decoration:none;min-height:34px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .budchip b{color:#d3f60b}
+  .budchip[hidden]{display:none}
+  .budtag{flex:none;border:1px solid #0f1013;background:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;color:#0f1013;white-space:nowrap;min-height:28px}
+  .budtag.on{background:#0f1013;color:#d3f60b}
   .play{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
   .play button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center}
   .play button svg{width:18px;height:18px;fill:#fff}
@@ -109,7 +115,7 @@
   <div class="card mapcard rise" style="animation-delay:.2s">
     <div class="seg" id="segA" style="margin-bottom:8px"></div>
     <div class="chips" id="metrics"></div>
-    <div class="mapbox"><div class="ymbig" id="ymBig"></div><svg id="map" role="img" aria-label="서울 구별 지도"></svg></div>
+    <div class="mapbox"><div class="ymbig" id="ymBig"></div><svg id="map" role="img" aria-label="서울 구별 지도"></svg><a class="budchip" id="budChip" href="mine.html?tab=cap" hidden>예산 미입력 · <b>입력하기 ›</b></a></div>
     <div class="legend" id="legend"></div>
     <div class="play">
       <button id="btnPlay" aria-label="재생"><svg viewBox="0 0 24 24" id="icPlay"><path d="M7 4v16l13-8z"/></svg></button>
@@ -125,10 +131,10 @@
 
   <p class="foot" id="foot"></p>
 </div>
-<script src="x.js?v=20261217"></script>
-<script src="nav.js?v=20261217"></script>
-<script src="cap.js?v=20261217"></script>
-<script src="fav.js?v=20261217"></script>
+<script src="x.js?v=20261218"></script>
+<script src="nav.js?v=20261218"></script>
+<script src="cap.js?v=20261218"></script>
+<script src="fav.js?v=20261218"></script>
 <script>
 const $ = id => document.getElementById(id);
 const METRICS = [
@@ -147,7 +153,7 @@ let BUDGET = null, BUILD, MAP, G, CX, MONTHS, ROWS = [], playing = false, tIdx =
 
 Promise.all([X.get("data/x/map.json"), X.get("data/x/gu.json"), X.get("data/x/cx_zones.json"), X.get("data/rules.json").catch(() => null)]).then(([m, g, c, rules]) => {
   MAP = m; G = g; CX = c; MONTHS = g.월;
-  try { BUDGET = CAP.budget(rules, X.store.get("silgeorae_cap_v1", {})); } catch (e) { BUDGET = null; }   // 내 집 > 갈 수 있는 곳에 넣어 둔 값이 있으면 지도에 '내 예산 여유' 표시
+  try { BUDGET = CAP.budget(rules, X.store.get("silgeorae_cap_v1", {})); } catch (e) { BUDGET = null; }   // 내집마련 > 갈 수 있는 곳에 넣어 둔 값이 있으면 지도에 '내 예산 여유' 표시
   if (BUDGET != null) METRICS.push({ k: "bud", t: "내 예산 여유", fmt: v => v == null ? "-" : (v < 0 ? "−" : "+") + X.eok1(Math.abs(v) * 1e4), kind: "seq" }); else if (S.m === "bud") S.m = "cur";
   CONF = MONTHS.indexOf(g.확정월); if (CONF < 0) CONF = MONTHS.length - 2;
   if (S.gu && !g.구[S.gu]) S.gu = null;
@@ -230,7 +236,10 @@ function render() {
   $("map").classList.toggle("picked", !!S.gu);
   // 범례
   const stops = [0, .25, .5, .75, 1].map(t => m.kind === "div" && tIdx == null ? X.div(t * 2 - 1) : X.seq(t));
-  $("legend").innerHTML = `<span>${m.fmt(C.lo)}</span><span class="bar" style="background:linear-gradient(90deg,${stops.join(",")})"></span><span>${m.fmt(C.hi)}</span>`;
+  $("legend").innerHTML = `<span>${m.fmt(C.lo)}</span><span class="bar" style="background:linear-gradient(90deg,${stops.join(",")})"></span><span>${m.fmt(C.hi)}</span>` +
+    (BUDGET != null ? `<button type="button" class="budtag${S.m === "bud" ? " on" : ""}" id="budTag" title="구를 누르면 여유·부족 금액">내 최대 ${X.eok1(BUDGET * 1e4)} vs 구 ${AL[S.a].n} 중간값</button>` : "");
+  $("budChip").hidden = BUDGET != null;
+  const bt = $("budTag"); if (bt) bt.onclick = () => { stop(); S.m = S.m === "bud" ? "cur" : "bud"; save(); render(); if (S.m === "bud" && !S.gu) X.toast("구를 누르면 여유·부족 금액이 나와요"); };
   // 재생 표시
   const i = tIdx == null ? CONF : tIdx;
   $("ymBig").textContent = "20" + X.ym(MONTHS[i]) + (i > CONF ? " 잠정" : "");
@@ -261,7 +270,7 @@ function renderDet() {
   const w = 600, h = 120;
   el.innerHTML = `<div class="hd"><h2>${S.gu}</h2><span style="display:flex;gap:6px;align-items:center"><span class="tag ${r.peak > 0 ? "up" : "down"}">전고점 대비 ${X.pct(r.peak)}</span><button class="shr" id="shr">링크 복사</button></span></div>` +
     `<div class="kpi"><div><small>${AL[S.a].n} 시세</small><b class="num">${X.eok1(r.cur)}</b></div><div><small>6개월 변화</small><b class="num ${r.chg6 > 0 ? "up" : "down"}">${X.pct(r.chg6)}</b></div><div><small>전세가율</small><b class="num">${r.jr == null ? "-" : r.jr.toFixed(0) + "%"}</b></div></div>` +
-    (BUDGET != null && r.cur != null ? `<div class="cyc" style="margin:6px 0 2px">내 예산(매수 가능 가격) <b>${X.eok1(BUDGET * 1e4)}</b> · 이 구 ${AL[S.a].n} 시세 ${X.eok1(r.cur)} → <b class="${r.bud >= 0 ? "up" : "down"}">${r.bud >= 0 ? "여유 " + X.eok1(r.bud * 1e4) : "부족 " + X.eok1(-r.bud * 1e4)}</b><br><span style="color:var(--mute)">구 전체 중간 시세 기준이라 단지마다 다릅니다. 내 집 &gt; 갈 수 있는 곳에 넣은 값으로 계산.</span></div>` : "") +
+    (BUDGET != null && r.cur != null ? `<div class="cyc" style="margin:6px 0 2px">내 최대 <b>${X.eok1(BUDGET * 1e4)}</b> · 구 ${AL[S.a].n} 중간값 ${X.eok1(r.cur)} → <b class="${r.bud >= 0 ? "up" : "down"}">${r.bud >= 0 ? "여유 " + X.eok1(r.bud * 1e4) : "부족 " + X.eok1(-r.bud * 1e4)}</b> <a href="mine.html?tab=cap" style="font-size:12px;color:var(--mute)">바꾸기 ›</a></div>` : "") +
     `<div class="lg"><span><i style="background:#2a6fdb"></i>매매</span><span><i style="background:#1f9d6b"></i>전세(신규)</span></div>` +
     `<div style="position:relative">${X.spark(ser, { w, h, c: "#2a6fdb", fill: "#e3ecfb", extra: d.전세.filter(v => v != null), lines: [{ y: d.전고점, c: "#d9443a", t: "전고점 " + X.eok1(d.전고점) }] })}` +
     `<div style="position:absolute;inset:0">${X.spark(jser, { w, h, c: "#1f9d6b", extra: d.매매.filter(v => v != null), dot: true })}</div></div>` +
