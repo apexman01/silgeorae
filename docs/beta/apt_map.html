@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <title>아파트 지도 · 아파트 데이터</title>
 <link rel="stylesheet" href="x.css?v=20261223">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=sg6ebsfsa3"></script>
 <style>
   .wrap{padding-bottom:0}
   .bar1{display:flex;gap:6px;align-items:center;margin-top:2px}
@@ -32,8 +32,10 @@
   .modes::-webkit-scrollbar{display:none}
   .modes button{flex:none;min-height:36px;border:1px solid #d5d9de;background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;color:var(--sub)}
   .modes button.on{background:#0f1013;color:#d3f60b;border-color:#0f1013}
-  #map .leaflet-tile-pane{filter:saturate(.45) brightness(1.05) contrast(.9)}
-  #map{position:relative;height:calc(100vh - 262px - env(safe-area-inset-bottom));height:calc(100dvh - 262px - env(safe-area-inset-bottom));min-height:320px;margin:0 -16px;border-top:1px solid var(--line);background:#eef0f2;z-index:1}
+  #mapbox{position:relative;height:calc(100vh - 262px - env(safe-area-inset-bottom));height:calc(100dvh - 262px - env(safe-area-inset-bottom));min-height:320px;margin:0 -16px;border-top:1px solid var(--line);background:#eef0f2;z-index:1}
+  #map{position:absolute;inset:0}
+  .nvm{position:absolute;left:0;top:0;width:0;height:0}
+  .nvm.dot i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#d3f60b;border:1.5px solid #0f1013;cursor:pointer;box-sizing:border-box}
   .hint{position:absolute;left:8px;top:8px;z-index:500;background:rgba(15,16,19,.86);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;pointer-events:none}
   .hint b{color:#d3f60b}
   .budchip{position:absolute;right:8px;top:8px;z-index:500;background:#fff;border:1px solid #0f1013;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:#0f1013;text-decoration:none}
@@ -48,7 +50,6 @@
   .clu{position:absolute;transform:translate(-50%,-50%);background:rgba(15,16,19,.9);color:#fff;border:2px solid #d3f60b;border-radius:14px;padding:4px 9px;font-size:11.5px;line-height:1.25;text-align:center;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
   .clu b{display:block;font-size:13px;color:#d3f60b}
   .clu small{color:#c7ccd3;font-size:10.5px}
-  .leaflet-div-icon{background:none;border:0}
   /* 하단 카드 */
   .sheet{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:1500;max-width:720px;margin:0 auto;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.22);padding:12px 14px 14px;max-height:62vh;overflow:auto}
   .sheet[hidden]{display:none}
@@ -78,10 +79,9 @@
     <div class="srch"><input type="search" id="q" placeholder="단지 이름으로 이동 (예: 상계주공13)" autocomplete="off" enterkeyhint="search"><div class="sug" id="sug" hidden></div></div>
   </div>
   <div class="modes" id="modes"><button type="button" data-m="p">매매 시세</button><button type="button" data-m="jr">전세가율</button><button type="button" data-m="gap">갭</button><button type="button" data-m="bud">내 예산 가능</button></div>
-  <div id="map"><div class="hint" id="hint"></div></div>
+  <div id="mapbox"><div id="map"></div><div class="hint" id="hint"></div></div>
 </div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-label="단지 정보"></div>
-<script src="vendor/leaflet/leaflet.js"></script>
 <script src="x.js?v=20261223"></script>
 <script src="cap.js?v=20261223"></script>
 <script src="fav.js?v=20261223"></script>
@@ -98,22 +98,50 @@ const save = () => X.store.set(SK, S);
 const ek = v => v == null ? "-" : X.eok1(v);
 const med = a => { const s = a.filter(v => v != null).sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
 
-MAP = L.map("map", { zoomControl: false, attributionControl: true, minZoom: 10, maxZoom: 18, center: S.c, zoom: S.z, maxBounds: [[37.33, 126.6], [37.77, 127.33]] });
-L.control.zoom({ position: "bottomleft" }).addTo(MAP);
-// 배경: OpenStreetMap 기본 타일(키 없음). 라임 핀이 잘 보이게 타일만 채도·대비를 낮춤(아래 .leaflet-tile-pane 필터)
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(MAP);
-LAYER = L.layerGroup().addTo(MAP);
+// ── 지도: 네이버 지도 Web Dynamic Map v3 (Client ID는 apexman01.github.io 도메인 제한 공개 키) ──
+// 핀·묶음은 커스텀 오버레이 하나(LAYER)에 HTML로 그림. 겹침 검사는 지도 투영(fromCoordToOffset)으로 화면 좌표를 구해 함
+const NV = window.naver && naver.maps;
+window.navermap_authFailure = () => { $("hint").innerHTML = "네이버 지도 인증 실패 · <b>apexman01.github.io</b>에서 열어 주세요"; };
+const LL = (la, lo) => new naver.maps.LatLng(la, lo);
+function Layer() { this.el = document.createElement("div"); this.items = []; }
+let PINHIT = 0;   // 핀을 누른 직후의 지도 클릭(시트 닫기)은 무시
+if (NV) {
+  Layer.prototype = new naver.maps.OverlayView();
+  Layer.prototype.constructor = Layer;
+  Layer.prototype.onAdd = function () { this.getPanes().overlayImage.appendChild(this.el); };
+  Layer.prototype.onRemove = function () { this.el.remove(); };
+  Layer.prototype.draw = function () {
+    const pj = this.getProjection(); if (!pj) return;
+    this.items.forEach(it => { const p = pj.fromCoordToOffset(it.ll); it.el.style.left = p.x + "px"; it.el.style.top = p.y + "px"; });
+  };
+  Layer.prototype.clear = function () { this.items = []; this.el.innerHTML = ""; };
+  Layer.prototype.add = function (la, lo, html, cls, z, onClick) {
+    const el = document.createElement("div"); el.className = "nvm" + (cls ? " " + cls : ""); el.innerHTML = html; if (z) el.style.zIndex = z;
+    el.addEventListener("click", e => { e.stopPropagation(); PINHIT = Date.now(); onClick(); });
+    this.el.appendChild(el); this.items.push({ ll: LL(la, lo), el });
+  };
+  MAP = new naver.maps.Map("map", { center: LL(S.c[0], S.c[1]), zoom: S.z, minZoom: 10, maxZoom: 18,
+    maxBounds: new naver.maps.LatLngBounds(LL(37.33, 126.6), LL(37.77, 127.33)),
+    zoomControl: true, zoomControlOptions: { position: naver.maps.Position.LEFT_BOTTOM, style: naver.maps.ZoomControlStyle.SMALL },
+    scaleControl: false, mapDataControl: false, logoControlOptions: { position: naver.maps.Position.BOTTOM_LEFT } });
+  LAYER = new Layer(); LAYER.setMap(MAP);
+} else { setTimeout(() => { $("hint").innerHTML = "네이버 지도를 불러오지 못했어요 · 잠시 후 다시 열어 주세요"; }, 0); }
+// 화면 좌표(겹침 검사용) · 화면 범위 안인지(15% 여유)
+const px = (la, lo) => LAYER.getProjection().fromCoordToOffset(LL(la, lo));
+function inView() { const b = MAP.getBounds(), sw = b.getSW(), ne = b.getNE(), dy = (ne.lat() - sw.lat()) * 0.15, dx = (ne.lng() - sw.lng()) * 0.15;
+  return (la, lo) => la >= sw.lat() - dy && la <= ne.lat() + dy && lo >= sw.lng() - dx && lo <= ne.lng() + dx; }
+function setView(la, lo, z) { MAP.setZoom(z, false); MAP.setCenter(LL(la, lo)); }
 // 지도 높이: 화면 아래 메뉴 바로 위까지 꽉 채움 (위쪽 안내 줄 유무·주소창 변화에 맞춰 다시 잼)
-function fit() { const m = $("map"), nav = document.querySelector(".bnav"), top = m.getBoundingClientRect().top + window.scrollY;
-  const h = Math.max(320, window.innerHeight - top - (nav ? nav.offsetHeight : 64)); if (Math.abs(m.offsetHeight - h) > 2) { m.style.height = h + "px"; MAP.invalidateSize(); } }
+function fit() { const m = $("mapbox"), nav = document.querySelector(".bnav"), top = m.getBoundingClientRect().top + window.scrollY;
+  const h = Math.max(320, window.innerHeight - top - (nav ? nav.offsetHeight : 64));
+  if (Math.abs(m.offsetHeight - h) > 2) { m.style.height = h + "px"; if (MAP && MAP.setSize) MAP.setSize(new naver.maps.Size(m.offsetWidth, h)); } }
 window.addEventListener("resize", fit); setTimeout(fit, 50); setTimeout(fit, 600);
 
 Promise.all([X.get("data/x/apt.json"), X.get("data/x/cx_zones.json"), X.get("data/rules.json").catch(() => null)]).then(([a, z, rules]) => {
   D = a.단지; $("meta").textContent = `기준 ${X.ym(a.기준월)} · ${D.length.toLocaleString()}단지`;
   z.생활권.forEach(q => ZR.set(q.구 + "|" + q.이름, q));
   try { BUD = rules ? CAP.budget(rules, X.store.get("silgeorae_cap_v1", {}) || {}) : null; BUD = BUD ? BUD * 1e4 : null; } catch (e) { BUD = null; }   // 만원
-  paint(); draw();
+  paint(); if (!MAP) return; draw();
   if (Q.id) { const r = D.find(x => x.id === Q.id); if (r) go(r); }
 }).catch(e => { console.error(e); $("hint").textContent = "자료를 불러오지 못했어요"; });
 
@@ -133,21 +161,22 @@ function paint() {
   document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === S.m));
   const old = document.querySelector(".budchip"); if (old) old.remove();
   if (S.m === "bud") { const a = document.createElement("a"); a.className = "budchip"; a.href = "mine.html?tab=cap";
-    a.innerHTML = BUD == null ? "예산 미입력 · 입력하기 ›" : `내 최대 ${ek(BUD)} · 바꾸기 ›`; $("map").appendChild(a); }
+    a.innerHTML = BUD == null ? "예산 미입력 · 입력하기 ›" : `내 최대 ${ek(BUD)} · 바꾸기 ›`; $("mapbox").appendChild(a); }
 }
 // 줌에 따라: 12 이하 = 구 묶음, 13 = 생활권 묶음, 14 이상 = 단지 핀(대표·세대수 큰 단지 먼저)
 // 말풍선끼리 겹치면 뒤 순서는 작은 점으로만 찍음(누르면 정보) → 글씨 겹침 없음
 const BOX = [];
 function free(ll, w, h, dy) {   // 화면 좌표로 겹침 검사 후 자리 차지
-  const p = MAP.latLngToContainerPoint(ll), b = [p.x - w / 2, p.y - h - dy, p.x + w / 2, p.y - dy];
+  const p = px(ll[0], ll[1]), b = [p.x - w / 2, p.y - h - dy, p.x + w / 2, p.y - dy];
   if (BOX.some(q => b[0] < q[2] + 2 && b[2] > q[0] - 2 && b[1] < q[3] + 2 && b[3] > q[1] - 2)) return false;
   BOX.push(b); return true;
 }
 const tw = t => 14 + [...String(t)].reduce((s, c) => s + (/[ -~]/.test(c) ? 6.5 : 11.5), 0);
-function dot(ll, on) { return L.circleMarker(ll, { radius: 5, weight: 1.5, color: "#0f1013", fillColor: "#d3f60b", fillOpacity: 0.9 }).on("click", on).addTo(LAYER); }
+function dot(ll, on) { LAYER.add(ll[0], ll[1], "<i></i>", "dot", 1, on); }
 function draw() {
-  LAYER.clearLayers(); BOX.length = 0;
-  const z = MAP.getZoom(), B = MAP.getBounds().pad(0.15);
+  if (!MAP || !LAYER.getProjection()) return;
+  LAYER.clear(); BOX.length = 0;
+  const z = MAP.getZoom(), inB = inView();
   const L1 = D.filter(r => valOf(r));
   const unit = z <= 12 ? "구" : z <= 13 ? "생활권" : "단지";
   if (unit !== "단지") {
@@ -155,34 +184,35 @@ function draw() {
     L1.forEach(r => { const k = unit === "구" ? r.g : r.g + "|" + r.z; if (!G.has(k)) G.set(k, []); G.get(k).push(r); });
     [...G.entries()].sort((a, b) => b[1].length - a[1].length).forEach(([k, l]) => {
       const la = l.reduce((s, r) => s + r.la, 0) / l.length, lo = l.reduce((s, r) => s + r.lo, 0) / l.length;
-      if (!B.contains([la, lo])) return;
+      if (!inB(la, lo)) return;
       let v;
       if (S.m === "jr") { const m = med(l.map(jr)); v = m == null ? "-" : m.toFixed(0) + "%"; }
       else if (S.m === "gap") v = "갭 " + ek(med(l.map(gap)));
       else if (S.m === "bud" && BUD != null) v = `${l.filter(r => price(r) <= BUD).length}/${l.length}곳 가능`;
       else v = ek(med(l.map(price)));
       const zr = unit === "생활권" ? ZR.get(k) : null, nm = unit === "구" ? k : k.split("|")[1];
-      const zoomIn = () => MAP.setView([la, lo], unit === "구" ? 13 : 15);
+      const zoomIn = () => setView(la, lo, unit === "구" ? 13 : 15);
       if (!free([la, lo], Math.max(tw(v), tw(nm)) + 8, 50, -25)) { dot([la, lo], zoomIn); return; }
-      const ic = L.divIcon({ className: "", html: `<div class="clu"><b>${X.esc(v)}</b>${X.esc(nm)}<br><small>${l.length}단지${zr && zr.중간순위 ? " · " + zr.중간순위 + "위" : ""}</small></div>`, iconSize: [0, 0] });
-      L.marker([la, lo], { icon: ic, keyboard: false }).on("click", zoomIn).addTo(LAYER);
+      LAYER.add(la, lo, `<div class="clu"><b>${X.esc(v)}</b>${X.esc(nm)}<br><small>${l.length}단지${zr && zr.중간순위 ? " · " + zr.중간순위 + "위" : ""}</small></div>`, "", 2, zoomIn);
     });
+    LAYER.draw();
     $("hint").innerHTML = `${unit}별 ${S.a}㎡ ${S.m === "jr" ? "전세가율" : S.m === "gap" ? "갭" : S.m === "bud" ? "내 예산 가능" : "시세"} 중간값 · <b>눌러서 확대</b>`;
     return;
   }
-  const inV = L1.filter(r => B.contains([r.la, r.lo])).sort((a, b) => (b.r - a.r) || ((b.h || 0) - (a.h || 0)));
+  const inV = L1.filter(r => inB(r.la, r.lo)).sort((a, b) => (b.r - a.r) || ((b.h || 0) - (a.h || 0)));
   if (SEL) { const i = inV.findIndex(r => r.id === SEL.id); if (i > 0) inV.unshift(inV.splice(i, 1)[0]); }   // 고른 단지는 늘 말풍선
   let nP = 0;
   inV.slice(0, 400).forEach(r => {
     const v = valOf(r), sel = SEL && SEL.id === r.id;
     if (!free([r.la, r.lo], Math.max(tw(v.t), Math.min(96, tw(r.n + " · 84") * 0.85)) + 4, 36, 0)) { dot([r.la, r.lo], () => open(r)); return; }
     nP++;
-    const ic = L.divIcon({ className: "", html: `<div class="pin ${v.cls}${sel ? " sel" : ""}"><b>${X.esc(v.t)}</b><small>${X.esc(r.n)} · ${S.a}</small></div>`, iconSize: [0, 0] });
-    L.marker([r.la, r.lo], { icon: ic, keyboard: false, zIndexOffset: sel ? 1000 : (r.r ? 100 : 0) }).on("click", () => open(r)).addTo(LAYER);
+    LAYER.add(r.la, r.lo, `<div class="pin ${v.cls}${sel ? " sel" : ""}"><b>${X.esc(v.t)}</b><small>${X.esc(r.n)} · ${S.a}</small></div>`, "", sel ? 1000 : (r.r ? 3 : 2), () => open(r));
   });
+  LAYER.draw();
   $("hint").innerHTML = `단지 ${inV.length}곳${nP < inV.length ? ` · 겹치는 ${inV.length - nP}곳은 점` : ""} · <b>누르면 정보</b>`;
 }
-MAP.on("moveend", () => { const c = MAP.getCenter(); S.c = [+c.lat.toFixed(4), +c.lng.toFixed(4)]; S.z = MAP.getZoom(); save(); draw(); });
+// 이동·확대가 끝나면(idle) 다시 그림 + 위치 저장
+if (MAP) naver.maps.Event.addListener(MAP, "idle", () => { const c = MAP.getCenter(); S.c = [+c.lat().toFixed(4), +c.lng().toFixed(4)]; S.z = MAP.getZoom(); save(); draw(); });
 
 function open(r) {
   SEL = r; draw();
@@ -199,7 +229,7 @@ function open(r) {
     (ov && ov[0] ? `<div class="sub" style="margin-top:6px">${other}㎡ 시세 ${ek(ov[0])}${ov[1] ? " · 전세 " + ek(ov[1]) : ""}</div>` : "") + bud +
     `<div class="acts"><button type="button" class="pri" id="sTg">가고 싶은 집에 담기</button><button type="button" id="sMe">내 집 진단으로 보기</button>` +
     `<a class="nv" href="${X.naver(r.q || r.n)}" target="_blank" rel="noopener">네이버 호가 ↗</a><a href="./?gu=${encodeURIComponent(r.g)}&lz=${encodeURIComponent(z.id || r.z)}&tab=view">생활권 보기</a></div>` +
-    `<div class="cv">시세 = 4층 이상 최근 12개월 최근 3건 중간값, 전세 = 신규 계약 중간값(국토부 실거래). 지도 위치는 <b>법정동 안 대략 위치</b>예요(정확한 단지 위치 아님).</div>`;
+    `<div class="cv">시세 = 4층 이상 최근 12개월 최근 3건 중간값, 전세 = 신규 계약 중간값(국토부 실거래). ${r.p ? `이 단지는 실제 좌표를 찾지 못해 지도 위치가 <b>법정동 안 대략 위치</b>예요(정확한 단지 위치 아님).` : `지도 위치 = 네이버 주소 검색으로 찾은 단지 좌표.`}</div>`;
   $("sheet").hidden = false;
   const it = { id: r.id, name: r.n, gu: r.g, zone: r.z, area: r["84"] ? "84" : "59" };
   $("sheet").querySelector(".x").onclick = close;
@@ -207,8 +237,8 @@ function open(r) {
   $("sMe").onclick = () => { const k = Lists.addMine(it); if (k === "full") { X.toast(`내 집은 ${Lists.MAXM}곳까지예요. 관심 탭에서 하나를 빼 주세요`); return; } location.href = "mine.html?tab=me"; };
 }
 function close() { $("sheet").hidden = true; SEL = null; draw(); }
-function go(r) { MAP.setView([r.la, r.lo], Math.max(15, MAP.getZoom())); open(r); }
-MAP.on("click", () => { if (!$("sheet").hidden) close(); });
+function go(r) { if (MAP) setView(r.la, r.lo, Math.max(15, MAP.getZoom())); open(r); }
+if (MAP) naver.maps.Event.addListener(MAP, "click", () => { if (Date.now() - PINHIT < 400) return; if (!$("sheet").hidden) close(); });
 
 $("segA").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.a = b.dataset.a; save(); paint(); draw(); if (SEL) open(SEL); };
 $("modes").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.m = b.dataset.m; save(); paint(); draw(); if (S.m === "bud" && BUD == null) X.toast("내집마련 > 갈 수 있는 곳에 자본·연소득을 넣으면 살 수 있는 단지를 라임색으로 보여 줘요"); };
