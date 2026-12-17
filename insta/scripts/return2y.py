@@ -19,6 +19,13 @@
 - 같은 단지가 실거래에서 이름이 조금씩 다르게(띄어쓰기·'아파트' 등) 올라온 경우 하나로 합침
 - 대상 단지 = 2024.09~2026.11 사이 매매 거래가 1건 이상 있는 단지
 
+DM용 전체 자료(all_complexes.*)는 '대표 거래 1건 비교' 기준 (릴스 25개는 위 중앙값 기준 그대로)
+- 대표 평형 = 위와 같은 방식
+- 24년 가격 = 같은 평형 2024.09.01~2025.01.31 거래 중 2024년 11월에 가장 가까운 1건
+    (11월 15일과 날짜 차이가 가장 작은 거래 → 같으면 늦은 날짜 → 같은 날 여러 건이면 가운데 가격)
+- 현재 가격 = 같은 평형 2025.02.01 이후 가장 최근 거래 1건(같은 날 여러 건이면 가운데 가격), 2026년 12월 신고분까지
+- 해제 제외, 직거래 포함(표시)
+
 사용: python3 insta/scripts/return2y.py
 결과: insta/2026-11_return2y/
 """
@@ -33,6 +40,10 @@ W2 = ("202609", "202610", "202611")
 P2Y = [f"{y}{m:02d}" for y in (2024, 2025, 2026) for m in range(1, 13)]
 P2Y = [m for m in P2Y if "202411" <= m <= "202611"]
 SCOPE = [m for m in [f"{y}{m:02d}" for y in (2024, 2025, 2026) for m in range(1, 13)] if "202409" <= m <= "202611"]
+LOAD = [m for m in [f"{y}{m:02d}" for y in (2024, 2025, 2026) for m in range(1, 13)] if "202409" <= m <= "202612"]
+import datetime as _dt
+BASE_FROM, BASE_TO, BASE_REF = "20240901", "20250131", _dt.date(2024, 11, 15)
+CUR_FROM = "20250201"
 MIN_N = 3
 
 
@@ -72,7 +83,7 @@ def main():
             continue
         gu = code2gu[code]
         d = json.load(open(f, encoding="utf-8"))
-        for ym in SCOPE:
+        for ym in LOAD:   # 12월은 '현재 가격(가장 최근 1건)'에만 씀 — 중앙값·대상 단지·2년 거래량에는 안 씀
             for r in d.get(ym, []):
                 stat["전체"] += 1
                 if (r.get("cdealType") or "").strip() == "O":
@@ -85,8 +96,9 @@ def main():
                 g["dongs"][r["umdNm"]] += 1
                 g["names"][r["aptNm"]] += 1
                 g["built"][r.get("buildYear") or ""] += 1
+                date8 = f"{ym_r}{int(r['dealDay']):02d}"
                 g["deals"].append((ym_r, float(r["excluUseAr"]), int(r["dealAmount"].replace(",", "")),
-                                   r.get("dealingGbn") or ""))
+                                   (r.get("dealingGbn") or "").strip(), date8, r.get("floor") or ""))
                 stat["사용"] += 1
 
     # ── 2. K-apt 연결(세대수) ─────────────────────────────────
@@ -157,10 +169,13 @@ def main():
     # ── 4. 단지별 계산 ────────────────────────────────────────
     rows = []
     for k, g in groups.items():
-        deals = g["deals"]
+        all_deals = g["deals"]
+        deals = [d for d in all_deals if d[0] in SCOPE]
+        if not deals:   # 대상 단지 = 2024.09~2026.11 거래 1건 이상 (12월 거래만 있는 단지는 제외)
+            continue
         vol2y = sum(1 for d in deals if d[0] in P2Y)
         by_type = defaultdict(lambda: dict(w1=[], w2=[], p2y=0))
-        for ym, a, p, _ in deals:
+        for ym, a, p, *_ in deals:
             t = by_type[area_type(a)]
             if ym in W1: t["w1"].append(p)
             if ym in W2: t["w2"].append(p)
@@ -183,6 +198,45 @@ def main():
         if n1 < MIN_N: reason.append(f"24.11 거래 부족({n1}건)")
         if n2 < MIN_N: reason.append(f"26.11 거래 부족({n2}건)")
         rate = round((m2 - m1) / m1 * 100 + 1e-9, 1) if (m1 and m2) else None
+        # DM용: 대표 거래 1건 비교
+        rd = [d for d in all_deals if area_type(d[1]) == rep]
+        def pick_mid(ds):
+            ds = sorted(ds, key=lambda d: d[2]); return ds[(len(ds) - 1) // 2]
+        def dday(d8):
+            return abs((_dt.date(int(d8[:4]), int(d8[4:6]), int(d8[6:])) - BASE_REF).days)
+        bc = [d for d in rd if BASE_FROM <= d[4] <= BASE_TO]
+        b = None
+        if bc:
+            best = min(dday(d[4]) for d in bc)
+            bc = [d for d in bc if dday(d[4]) == best]
+            last = max(d[4] for d in bc)
+            b = pick_mid([d for d in bc if d[4] == last])
+        cc = [d for d in rd if d[4] >= CUR_FROM]
+        c = None
+        if cc:
+            last = max(d[4] for d in cc)
+            c = pick_mid([d for d in cc if d[4] == last])
+        one_reason = []
+        if not b: one_reason.append("24년 기준 거래 없음(같은 평형 2024.9~2025.1)")
+        if not c: one_reason.append("2025.2 이후 같은 평형 거래 없음")
+        one_rate = round((c[2] - b[2]) / b[2] * 100 + 1e-9, 1) if (b and c) else None
+        fmt = lambda d8: f"{d8[:4]}.{d8[4:6]}.{d8[6:]}"
+        gbn = lambda d: "직거래" if d[3] == "직거래" else ("중개" if d[3] == "중개거래" else "구분 없음")
+        cur_age = None
+        if c:
+            cd = _dt.date(int(c[4][:4]), int(c[4][4:6]), int(c[4][6:]))
+            cur_age = (_dt.date(2026, 12, 13) - cd).days // 30
+        one = {
+            "24년 거래일": fmt(b[4]) if b else None, "24년 가격(억)": eok(b[2]) if b else None,
+            "24년 거래 구분": gbn(b) if b else None, "24년 층": b[5] if b else None,
+            "24년 전용면적": b[1] if b else None, "24년 가격(만원)": b[2] if b else None,
+            "현재 거래일": fmt(c[4]) if c else None, "현재 가격(억)": eok(c[2]) if c else None,
+            "현재 거래 구분": gbn(c) if c else None, "현재 층": c[5] if c else None,
+            "현재 전용면적": c[1] if c else None, "현재 가격(만원)": c[2] if c else None,
+            "1건 상승률(%)": one_rate, "계산 불가 사유": " / ".join(one_reason),
+            "직거래 포함": "직거래 포함" if any(x and x[3] == "직거래" for x in (b, c)) else "",
+            "현재 거래 경과": (f"{cur_age}개월 전 거래" if cur_age is not None and cur_age >= 6 else ""),
+        }
         kp = g["kapt"]
         built = g["built"].most_common(1)[0][0] or (kp or {}).get("use") or ""
         name = g["names"].most_common(1)[0][0]
@@ -203,6 +257,7 @@ def main():
                           ("" if kp and kp["hh"] else "K-apt 단지 목록에서 찾지 못함")),
             "K-apt 단지명": kp["kname"] if kp else "", "K-apt 코드": "+".join(kp["codes"]) if kp else "",
             "실거래 이름(합친 것)": " / ".join(g["names"]),
+            **one,
         })
     return rows, stat, merged_log
 
@@ -241,38 +296,60 @@ if __name__ == "__main__":
     write_csv(os.path.join(OUT, "reels25_by_return.csv"), by_ret, RC)
     write_csv(os.path.join(OUT, "reels25_by_gu.csv"), reels, RC)
 
-    AC = ["구", "동", "단지명", "대표 평형", "세대수", "준공연도", "2년 거래량", "24.11 가격(억)", "26.11 가격(억)",
-          "상승률(%)", "거래 부족", "빈칸 사유", "24.11 계산 건수", "26.11 계산 건수", "대표평형 2년 거래량",
-          "24.11 중앙값(만원)", "26.11 중앙값(만원)", "세대수 사유", "K-apt 단지명", "K-apt 코드", "실거래 이름(합친 것)"]
+    AC = ["구", "동", "단지명", "대표 평형", "세대수", "준공연도", "2년 거래량",
+          "24년 거래일", "24년 가격(억)", "24년 거래 구분", "현재 거래일", "현재 가격(억)", "현재 거래 구분",
+          "1건 상승률(%)", "계산 불가 사유", "직거래 포함", "현재 거래 경과",
+          "24년 층", "현재 층", "24년 전용면적", "현재 전용면적", "24년 가격(만원)", "현재 가격(만원)",
+          "대표평형 2년 거래량", "세대수 사유", "K-apt 단지명", "K-apt 코드", "실거래 이름(합친 것)"]
     write_csv(os.path.join(OUT, "all_complexes.csv"), rows, AC)
 
     n_all = len(rows)
     n_ok = sum(1 for r in rows if r["상승률(%)"] is not None)
     n_short = n_all - n_ok
+    n1_ok = sum(1 for r in rows if r["1건 상승률(%)"] is not None)
+    n1_direct = sum(1 for r in rows if r["직거래 포함"])
+    n1_old = sum(1 for r in rows if r["1건 상승률(%)"] is not None and r["현재 거래 경과"])
     n_hh = sum(1 for r in rows if not r["세대수"])
-    note = (f"이 자료는 국토교통부 아파트 매매 실거래가 공개자료를 바탕으로 서울 25개 구 {n_all:,}개 단지의 "
-            f"2년 가격 변화를 정리한 것입니다(단지는 실거래가에 신고된 단지명 기준이며 띄어쓰기 등 표기 차이만 하나로 합쳤고, 2024년 9월~2026년 11월에 매매가 1건 이상 있는 단지만 셌습니다). 전세·월세와 분양권·입주권 거래는 포함하지 않았고, 계약 후 해제된 거래는 제외했습니다. "
+    head = (f"이 자료는 국토교통부 아파트 매매 실거래가 공개자료를 바탕으로 서울 25개 구 {n_all:,}개 단지의 "
+            f"2년 가격 변화를 정리한 것입니다(단지는 실거래가에 신고된 단지명 기준이며 띄어쓰기 등 표기 차이만 하나로 합쳤고, "
+            f"2024년 9월~2026년 11월에 매매가 1건 이상 있는 단지만 셌습니다). 전세·월세와 분양권·입주권 거래는 포함하지 않았고, "
+            f"계약 후 해제된 거래는 제외했습니다. ")
+    note_reels = head + (
             f"두 비교 시점(2024년 11월, 2026년 11월)의 가격은 각각 그 달까지 3개월(2024년 9~11월, 2026년 9~11월) "
             f"실거래가의 중앙값이며(12월 거래는 신고 지연으로 불완전해 제외), 단지마다 대표 평형 하나를 정해(전용 84㎡ 우선, 84㎡를 비교할 수 없으면 거래가 가장 많은 평형) "
             f"두 시점 모두 같은 평형으로 비교했습니다. 한 시점의 거래가 3건 미만인 단지는 '거래 부족'으로 표시하고 상승률을 계산하지 않았습니다"
             f"(상승률 계산 {n_ok:,}개, 거래 부족 {n_short:,}개). 가격은 억 원 단위 소수점 첫째 자리, 상승률은 만원 단위 중앙값으로 계산해 "
             f"소수점 첫째 자리까지 표시했습니다. 세대수는 공동주택관리정보시스템(K-apt) 자료를 연결했으며, 연결되지 않은 단지는 빈칸입니다. "
             f"실거래 신고는 계약 후 30일 이내에 하면 되므로, 11월 거래 일부는 신고 지연으로 미반영될 수 있습니다(자료 갱신일 2026년 12월 13일).")
-    open(os.path.join(OUT, "기준설명.txt"), "w", encoding="utf-8").write(note + "\n")
+    note = head + (
+            f"단지마다 대표 평형 하나를 정하고(전용 84㎡ 우선, 84㎡를 비교할 수 없으면 거래가 가장 많은 평형), 같은 평형의 실거래 2건을 비교했습니다. "
+            f"24년 가격은 2024년 9월~2025년 1월 거래 중 2024년 11월에 가장 가까운 1건(11월 15일과 날짜 차이가 가장 작은 거래)이고, "
+            f"현재 가격은 2025년 2월 이후 가장 최근 거래 1건(2026년 12월 13일 자료 갱신분까지)이며, 두 거래의 계약일을 함께 적었습니다. "
+            f"상승률은 (현재 가격 − 24년 가격) ÷ 24년 가격 × 100을 소수점 첫째 자리까지, 가격은 억 원 단위 소수점 첫째 자리로 표시했습니다. "
+            f"직거래도 포함했으며 해당 거래는 '직거래'로 표시했습니다. 두 거래 중 하나라도 없는 단지는 상승률을 비우고 사유를 적었습니다"
+            f"(상승률 계산 {n1_ok:,}개, 계산 불가 {n_all - n1_ok:,}개). "
+            f"단지별 대표 거래 1건 비교이며 층·동·수리 상태에 따라 실제 시세와 다를 수 있습니다. "
+            f"세대수는 공동주택관리정보시스템(K-apt) 자료를 연결했으며, 연결되지 않은 단지는 빈칸입니다. "
+            f"실거래 신고는 계약 후 30일 이내에 하면 되므로 최근 거래 일부는 신고 지연으로 미반영될 수 있습니다.")
+    open(os.path.join(OUT, "기준설명_DM.txt"), "w", encoding="utf-8").write(note + "\n")
+    open(os.path.join(OUT, "기준설명_릴스.txt"), "w", encoding="utf-8").write(note_reels + "\n")
+    if os.path.exists(os.path.join(OUT, "기준설명.txt")):
+        os.remove(os.path.join(OUT, "기준설명.txt"))
 
-    # 엑셀
+    # 엑셀 (DM용)
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
     wb = Workbook()
     ws = wb.active; ws.title = "기준 설명"
-    ws["A1"] = f"서울 25개구 아파트 2년 수익률 (2024.11 → 2026.11) · 전체 {n_all:,}개 단지"
+    ws["A1"] = f"서울 25개구 아파트 2년 수익률 · 전체 {n_all:,}개 단지 (상승률 계산 {n1_ok:,}개)"
     ws["A1"].font = Font(bold=True, size=14)
     ws["A3"] = note; ws["A3"].alignment = Alignment(wrap_text=True, vertical="top")
-    ws.column_dimensions["A"].width = 120; ws.row_dimensions[3].height = 260
-    ws["A5"] = f"전체 단지 {n_all:,}개 · 상승률 계산 {n_ok:,}개 · 거래 부족 {n_short:,}개 · 세대수 미연결 {n_hh:,}개"
+    ws.column_dimensions["A"].width = 120; ws.row_dimensions[3].height = 300
+    ws["A5"] = (f"전체 단지 {n_all:,}개 · 상승률 계산 {n1_ok:,}개 · 계산 불가 {n_all - n1_ok:,}개 · "
+                f"직거래 포함 {n1_direct:,}개 · 현재 거래가 6개월 이상 전 {n1_old:,}개 · 세대수 빈칸 {n_hh:,}개")
 
-    def sheet(title, data, cols):
+    def sheet(title, data, cols, gray_if):
         s = wb.create_sheet(title)
         s.append(cols)
         for c in s[1]:
@@ -280,18 +357,17 @@ if __name__ == "__main__":
         gray = PatternFill("solid", fgColor="F3F3F3")
         for r in data:
             s.append([r.get(c) for c in cols])
-            if r.get("거래 부족"):
+            if gray_if(r):
                 for c in s[s.max_row]:
                     c.fill = gray
         for i, c in enumerate(cols, 1):
             s.column_dimensions[get_column_letter(i)].width = max(10, min(40, len(c) * 2 + 2))
         s.freeze_panes = "A2"; s.auto_filter.ref = s.dimensions
-    sheet("전체 단지", rows, AC)
-    sheet("릴스 25 (상승률순)", by_ret, RC)
-    sheet("릴스 25 (구 이름순)", reels, RC)
+    sheet("전체 단지", rows, AC, lambda r: r["1건 상승률(%)"] is None)
     if mlog:
-        sheet("이름 합친 단지(검증)", mlog, list(mlog[0]))
+        sheet("이름 합친 단지(검증)", mlog, list(mlog[0]), lambda r: False)
     wb.save(os.path.join(OUT, "all_complexes.xlsx"))
+    print(f"DM 1건 기준: 계산 {n1_ok} · 계산 불가 {n_all - n1_ok} · 직거래 포함 {n1_direct} · 현재거래 6개월↑ {n1_old}")
 
     print(dict(stat))
     print(f"전체 {n_all} · 계산 {n_ok} · 거래부족 {n_short} · 세대수 미연결 {n_hh} · 이름 합침 {len(mlog)}")
