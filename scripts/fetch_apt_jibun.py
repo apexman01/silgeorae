@@ -28,13 +28,18 @@ def main():
     ms = month_list(cfg["start_ym"])
     plan = [("sale", m) for m in ms[-36:]] + [("rent", m) for m in ms[-24:]]
     J, R, N = defaultdict(Counter), defaultdict(Counter), Counter()
+    fails = 0   # 연속 실패 수: 서버가 아예 응답하지 않으면 몇 시간 헛돌지 않도록 일찍 멈춘다
     for gu, lawd in gus.items():
         t0 = time.time(); n0 = sum(N.values())
         for kind, ym in plan:
             try:
                 items = call(APIS[kind], key, lawd, ym)
             except Exception as e:
-                print(f"  건너뜀 {gu} {kind} {ym}: {e}", file=sys.stderr); continue
+                print(f"  건너뜀 {gu} {kind} {ym}: {e}", file=sys.stderr, flush=True)
+                fails += 1
+                if fails >= 6: sys.exit("국토부 API가 연속 6번 응답하지 않아 멈춥니다. 잠시 뒤 다시 실행하세요.")
+                continue
+            fails = 0
             for it in items:
                 nm, dong = (it.get("aptNm") or "").strip(), (it.get("umdNm") or "").strip()
                 if not nm or not dong: continue
