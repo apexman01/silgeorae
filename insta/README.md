@@ -18,3 +18,16 @@ python3 insta/scripts/top5_84.py --brand "@계정"  # 상단에 계정명
 - `caption.txt` — 본문·해시태그
 
 기준: 구별 84㎡(전용 80~90㎡) 매매 3개월 이동 중간값, 국토부 실거래(해제·직거래 제외). 대표 단지 = apt.json 대표(r=1) 단지 중 84㎡ 시세 최고.
+
+## 서울 25개구 아파트 2년 수익률 — `scripts/return2y.py`
+```bash
+python3 insta/scripts/return2y.py
+```
+결과: `insta/2026-11_return2y/`
+- `reels25_by_return.csv`, `reels25_by_gu.csv` — 구별 대표 단지 25개(상승률순 / 구 이름순)
+- `all_complexes.csv`, `all_complexes.xlsx` — 25개구 전체 단지(엑셀: 기준 설명·전체·릴스 25·이름 합친 단지 시트)
+- `기준설명.txt` — 자료 첫 페이지용 문구
+
+기준: 국토부 아파트 매매 실거래(해제 제외, 분양권·입주권 제외). 시점 가격 = 2024.09~11 / 2026.09~11 중앙값
+(12월은 신고 지연으로 제외). 3건 미만 = 거래 부족(상승률 빈칸). 대표 평형 84㎡(전용 83~85㎡대) 우선.
+세대수 = K-apt 자동 연결(`scripts/kapt_match.js`, 사이트 `scripts/lib/names.js` 규칙), 공동 등록·미연결은 빈칸+사유.
