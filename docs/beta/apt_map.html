@@ -19,33 +19,67 @@
 <link rel="stylesheet" href="x.css?v=20261223">
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=sg6ebsfsa3"></script>
 <style>
-  .wrap{padding-bottom:0}
-  .bar1{display:flex;gap:6px;align-items:center;margin-top:2px}
-  .bar1 .seg{flex:none;width:118px}
-  .srch{position:relative;flex:1;min-width:0}
-  .srch input{width:100%;font-size:16px;padding:8px 10px;border:1px solid #d5d9de;border-radius:10px;background:#fff;min-height:38px}
-  .srch .sug{position:absolute;left:0;right:0;top:42px;z-index:1200;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.15)}
-  .srch .sug button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:#fff;padding:10px 12px;font-size:14.5px}
-  .srch .sug button:first-child{border-top:0}
-  .srch .sug small{display:block;font-size:12px;color:var(--mute)}
-  .modes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 6px}
-  .modes::-webkit-scrollbar{display:none}
-  .modes button{flex:none;min-height:36px;border:1px solid #d5d9de;background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;color:var(--sub)}
-  .modes button.on{background:#0f1013;color:#d3f60b;border-color:#0f1013}
-  #mapbox{position:relative;height:calc(100vh - 262px - env(safe-area-inset-bottom));height:calc(100dvh - 262px - env(safe-area-inset-bottom));min-height:320px;margin:0 -16px;border-top:1px solid var(--line);background:#eef0f2;z-index:1}
+  /* 지도 페이지: 브랜드 바 바로 아래부터 지도, 위쪽 조작은 지도 위에 띄움(이슈 #9) */
+  body[data-page="aptmap"] .subnav{display:none}
+  body[data-page="aptmap"] .wrap{padding:0;max-width:720px}
+  #mapbox{position:relative;height:calc(100vh - 118px - env(safe-area-inset-bottom));height:calc(100dvh - 118px - env(safe-area-inset-bottom));min-height:320px;background:#eef0f2;z-index:1;overflow:hidden}
   #map{position:absolute;inset:0}
   .nvm{position:absolute;left:0;top:0;width:0;height:0}
   .nvm.dot i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#d3f60b;border:1.5px solid #0f1013;cursor:pointer;box-sizing:border-box}
-  .hint{position:absolute;left:8px;top:8px;z-index:500;background:rgba(15,16,19,.86);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;pointer-events:none}
+  .nvm.dot.b2 i{background:#ff8a1f}
+  .nvm.dot.dim{opacity:.35}
+  /* 위쪽 떠 있는 조작부: 1줄 = 지도 전환 + 검색, 2줄 = 필터 칩 */
+  .ftop{position:absolute;left:0;right:0;top:0;z-index:600;padding:8px 8px 6px;background:linear-gradient(rgba(255,255,255,.96),rgba(255,255,255,.9));box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .row1{display:flex;gap:6px;align-items:center}
+  .seg2{flex:none;display:flex;width:96px;height:34px;border:1px solid #0f1013;border-radius:999px;overflow:hidden;background:#fff}
+  .seg2 a{flex:1;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:#5b616b;text-decoration:none}
+  .seg2 a.on{background:#0f1013;color:#d3f60b}
+  .srch{position:relative;flex:1;min-width:0}
+  .srch input{width:100%;font-size:16px;height:34px;padding:0 10px;border:1px solid #d5d9de;border-radius:999px;background:#fff;box-sizing:border-box}
+  .srch .sug{position:absolute;left:0;right:0;top:38px;z-index:1200;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+  .srch .sug button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:#fff;padding:10px 12px;font-size:14.5px}
+  .srch .sug button:first-child{border-top:0}
+  .srch .sug small{display:block;font-size:12px;color:var(--mute)}
+  .filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:6px;-webkit-overflow-scrolling:touch}
+  .filters::-webkit-scrollbar{display:none}
+  .filters button{flex:none;height:34px;border:1px solid #d5d9de;background:#fff;border-radius:999px;padding:0 11px;font-size:13px;font-weight:700;color:#3a3f47;white-space:nowrap}
+  .filters button.on{background:#0f1013;color:#d3f60b;border-color:#0f1013}
+  .filters button .cv2{font-size:10px;margin-left:2px;opacity:.7}
+  .filters button.rs{color:#8b9199;font-weight:600}
+  .pop{position:absolute;z-index:1300;background:#fff;border:1px solid #d5d9de;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:4px;min-width:140px}
+  .pop button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600;color:#1d1f23}
+  .pop button.on{background:#0f1013;color:#d3f60b}
+  /* 지도 위 안내·예산·기준 배지·전체 보기 */
+  .hint{position:absolute;left:8px;top:94px;z-index:500;max-width:calc(100% - 16px);background:rgba(15,16,19,.86);color:#fff;border-radius:14px;padding:5px 11px;font-size:12px;line-height:1.45;pointer-events:none}
   .hint b{color:#d3f60b}
-  .budchip{position:absolute;right:8px;top:8px;z-index:500;background:#fff;border:1px solid #0f1013;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:#0f1013;text-decoration:none}
+  .budchip{position:absolute;right:8px;top:94px;z-index:500;background:#fff;border:1.5px solid #0f1013;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;color:#0f1013;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .budchip.has{background:#0f1013;color:#d3f60b}
+  .refbadge{position:absolute;right:12px;bottom:106px;z-index:500;background:rgba(255,255,255,.85);color:#3a3f47;border-radius:999px;padding:3px 9px;font-size:11px;pointer-events:none;white-space:nowrap}
+  .allsee{position:absolute;right:12px;bottom:64px;z-index:550;background:#fff;color:#0f1013;border:1.5px solid #0f1013;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+  /* 지도 위 예산 입력 바 */
+  .budbar{position:absolute;left:8px;right:8px;top:94px;z-index:700;background:#fff;border:1.5px solid #0f1013;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.2);padding:10px 12px 12px}
+  .budbar h3{font-size:14px;margin:0 30px 6px 0}
+  .budbar .x{position:absolute;right:2px;top:2px;width:40px;height:40px;border:0;background:none;font-size:22px;color:#8b9199}
+  .budbar .in{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+  .budbar label{display:flex;align-items:center;gap:4px}
+  .budbar input{width:72px;font-size:16px;height:34px;padding:0 8px;border:1px solid #d5d9de;border-radius:8px}
+  .budbar input#bIn{width:84px}
+  .budbar .bt{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+  .budbar .bt button{height:36px;border-radius:10px;padding:0 14px;font-size:13.5px;font-weight:800;border:1px solid #0f1013;background:#fff;color:#0f1013}
+  .budbar .bt button.pri{background:#0f1013;color:#d3f60b}
+  .budbar .bt a{font-size:12.5px;color:#2a6fdb;font-weight:700;text-decoration:none;margin-left:auto}
+  .budbar .res{font-size:13px;margin-top:6px;line-height:1.5}
   /* 핀: 이름 + 평형 + 값 말풍선 */
-  .pin{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:#0f1013;color:#fff;border-radius:8px;padding:3px 7px 4px;font-size:11.5px;line-height:1.25;box-shadow:0 2px 6px rgba(0,0,0,.28);cursor:pointer;font-family:inherit;text-align:center}
+  .pin{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:#0f1013;color:#fff;border-radius:8px;padding:3px 7px 4px;font-size:11.5px;line-height:1.25;box-shadow:0 2px 6px rgba(0,0,0,.28);cursor:pointer;font-family:inherit;text-align:center;box-sizing:border-box}
   .pin::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:inherit;border-top-color:#0f1013}
   .pin b{display:block;font-size:12.5px;color:#d3f60b}
   .pin small{display:block;font-size:10px;color:#c7ccd3;max-width:96px;overflow:hidden;text-overflow:ellipsis}
   .pin.no{background:#fff;color:#5b616b;border:1px solid #c9ced5}.pin.no b{color:#5b616b}.pin.no small{color:#8b9199}.pin.no::after{border-top-color:#c9ced5}
   .pin.ok{background:#d3f60b;color:#0f1013}.pin.ok b{color:#0f1013}.pin.ok small{color:#3a3f12}.pin.ok::after{border-top-color:#d3f60b}
+  /* 내 예산 3단계(예산이 있을 때 모든 모드): 살 수 있음 / 도전 가능(+1억) / 초과 */
+  .pin.b1{border:2px solid #d3f60b;color:#d3f60b}.pin.b1 small{color:#e6f98a}.pin.b1::after{border-top-color:#d3f60b}
+  .pin.b2{border:2px dashed #ff8a1f}.pin.b2::after{border-top-color:#ff8a1f}
+  .pin.dim{opacity:.4}
   .pin.sel{outline:3px solid #2a6fdb;z-index:999!important}
   .clu{position:absolute;transform:translate(-50%,-50%);background:rgba(15,16,19,.9);color:#fff;border:2px solid #d3f60b;border-radius:14px;padding:4px 9px;font-size:11.5px;line-height:1.25;text-align:center;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
   .clu b{display:block;font-size:13px;color:#d3f60b}
@@ -68,18 +102,34 @@
   .sheet .acts .pri{background:#0f1013;color:#d3f60b;border-color:#0f1013}
   .sheet .acts .nv{border-color:#bfe6cf;background:#eefaf3;color:#11873f}
   .sheet .cv{font-size:11.5px;color:var(--mute);margin-top:8px;line-height:1.5}
+  /* 미니 차트: 최근 24개월 월별 실거래 중간값 */
+  .mchart{margin-top:10px}
+  .mchart[data-loading]{min-height:0}
+  .mchart .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:#5b616b}
+  .mchart .mh b{font-size:13px;color:#0f1013}
+  .mchart .mh .up{color:#d63a3a;font-weight:800}.mchart .mh .down{color:#2a6fdb;font-weight:800}
+  .mchart svg{display:block;width:100%;height:auto;margin-top:4px;background:#0f1013;border-radius:10px}
+  .mchart .lg{font-size:10.5px;color:#8b9199;margin-top:3px}
   body.has-bnav .xoff{display:none}
 </style>
 </head>
-<body>
+<body data-page="aptmap">
 <div class="wrap">
-  <div class="top"><h1>아파트 지도</h1><span class="meta" id="meta"></span></div>
-  <div class="bar1">
-    <div class="seg" id="segA"><button type="button" data-a="59">59㎡</button><button type="button" data-a="84">84㎡</button></div>
-    <div class="srch"><input type="search" id="q" placeholder="단지 이름으로 이동 (예: 상계주공13)" autocomplete="off" enterkeyhint="search"><div class="sug" id="sug" hidden></div></div>
+  <div id="mapbox"><div id="map"></div>
+    <div class="ftop">
+      <div class="row1">
+        <nav class="seg2" aria-label="지도 메뉴"><a href="home.html">구별</a><a href="apt_map.html" class="on" aria-current="page">아파트</a></nav>
+        <div class="srch"><input type="search" id="q" placeholder="단지·동·생활권 검색" autocomplete="off" enterkeyhint="search" aria-label="단지·동·생활권 검색"><div class="sug" id="sug" hidden></div></div>
+      </div>
+      <div class="filters" id="filters" role="toolbar" aria-label="필터"></div>
+    </div>
+    <div class="pop" id="pop" hidden></div>
+    <div class="hint" id="hint"></div>
+    <a class="budchip" id="budchip" href="mine.html?tab=cap">예산 미입력 · 입력하기 ›</a>
+    <div class="budbar" id="budbar" hidden></div>
+    <button type="button" class="allsee" id="allsee">서울 전체 보기</button>
+    <div class="refbadge" id="meta"></div>
   </div>
-  <div class="modes" id="modes"><button type="button" data-m="p">매매 시세</button><button type="button" data-m="jr">전세가율</button><button type="button" data-m="gap">갭</button><button type="button" data-m="bud">내 예산 가능</button></div>
-  <div id="mapbox"><div id="map"></div><div class="hint" id="hint"></div></div>
 </div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-label="단지 정보"></div>
 <script src="x.js?v=20261223"></script>
@@ -89,13 +139,35 @@
 <script src="nav.js?v=20261223"></script>
 <script>
 const $ = id => document.getElementById(id);
-const SK = "silgeorae_aptmap_v1", Q = X.qs();
-const S = Object.assign({ a: "84", m: "p", c: [37.5565, 126.99], z: 12 }, X.store.get(SK, {}) || {});
+const SK = "silgeorae_aptmap_v1", CKEY = "silgeorae_cap_v1", Q = X.qs();
+const HOME = [37.5565, 126.99, 12];   // 서울 전체 보기
+const S = Object.assign({ a: "84", m: "p", c: [HOME[0], HOME[1]], z: HOME[2], f: {}, bo: false }, X.store.get(SK, {}) || {});
+if (!S.f || typeof S.f !== "object") S.f = {};
+// 필터 정의: 평형·지표는 단일 선택(기본 84㎡·매매 시세), 나머지는 '' = 전체
+const FD = {
+  a: { t: "평형", o: [["84", "84㎡"], ["59", "59㎡"]] },
+  m: { t: "지표", o: [["p", "매매 시세"], ["jr", "전세가율"], ["gap", "갭"], ["bud", "내 예산 여유"]] },
+  price: { t: "가격대", o: [["", "전체"], ["10", "10억↓"], ["12", "12억↓"], ["15", "15억↓"], ["20", "20억↓"], ["g5", "갭5억↓"]] },
+  hh: { t: "세대수", o: [["", "전체"], ["300", "300+"], ["500", "500+"], ["1000", "1,000+"]] },
+  age: { t: "연식", o: [["", "전체"], ["5", "5년↓"], ["10", "10년↓"], ["15", "15년↓"], ["o30", "30년↑"]] },
+};
+const FK = ["price", "hh", "age"];
+// 주소로 받기: ?a=59 ?m=gap ?bud=1 ?f=price:12,hh:500,age:15 (공유·뒤로가기)
 if (Q.a === "59" || Q.a === "84") S.a = Q.a;
 if (["p", "jr", "gap", "bud"].includes(Q.m)) S.m = Q.m;
-let D = [], ZR = new Map(), BUD = null, SEL = null, MAP, LAYER;
-const save = () => X.store.set(SK, S);
+if (Q.bud != null) S.bo = Q.bud === "1";
+if (Q.f != null) { S.f = {}; String(Q.f).split(",").forEach(kv => { const [k, v] = kv.split(":"); if (FK.includes(k) && FD[k].o.some(o => o[0] === v)) S.f[k] = v; }); }
+FK.forEach(k => { if (!FD[k].o.some(o => o[0] === S.f[k])) delete S.f[k]; });
+let D = [], ZR = new Map(), BUD = null, BTMP = false, RULES = null, SEL = null, MAP, LAYER, AB = 2026;
+function save() {
+  X.store.set(SK, S);
+  const p = new URLSearchParams(); if (S.a !== "84") p.set("a", S.a); if (S.m !== "p") p.set("m", S.m); if (S.bo) p.set("bud", "1");
+  const f = FK.filter(k => S.f[k]).map(k => k + ":" + S.f[k]).join(","); if (f) p.set("f", f); if (SEL) p.set("id", SEL.id);
+  const u = location.pathname + (p.toString() ? "?" + p.toString().replace(/%3A/g, ":").replace(/%2C/g, ",").replace(/%7C/g, "|") : "");
+  try { history.replaceState(null, "", u); } catch (e) {}
+}
 const ek = v => v == null ? "-" : X.eok1(v);
+const sgn = v => (v >= 0 ? "+" : "−") + X.eok1(Math.abs(v));
 const med = a => { const s = a.filter(v => v != null).sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
 
 // ── 지도: 네이버 지도 Web Dynamic Map v3 (Client ID는 apexman01.github.io 도메인 제한 공개 키) ──
@@ -131,17 +203,24 @@ const px = (la, lo) => LAYER.getProjection().fromCoordToOffset(LL(la, lo));
 function inView() { const b = MAP.getBounds(), sw = b.getSW(), ne = b.getNE(), dy = (ne.lat() - sw.lat()) * 0.15, dx = (ne.lng() - sw.lng()) * 0.15;
   return (la, lo) => la >= sw.lat() - dy && la <= ne.lat() + dy && lo >= sw.lng() - dx && lo <= ne.lng() + dx; }
 function setView(la, lo, z) { MAP.setZoom(z, false); MAP.setCenter(LL(la, lo)); }
-// 지도 높이: 화면 아래 메뉴 바로 위까지 꽉 채움 (위쪽 안내 줄 유무·주소창 변화에 맞춰 다시 잼)
+// 지도 높이 = 화면 높이 − 지도 위쪽(브랜드 바, 안내 줄이 있으면 그만큼) − 아래 메뉴. 주소창 변화·회전 때 다시 잼
 function fit() { const m = $("mapbox"), nav = document.querySelector(".bnav"), top = m.getBoundingClientRect().top + window.scrollY;
-  const h = Math.max(320, window.innerHeight - top - (nav ? nav.offsetHeight : 64));
+  const vh = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+  const h = Math.max(320, Math.min(window.innerHeight, vh) - top - (nav ? nav.offsetHeight : 64));
   if (Math.abs(m.offsetHeight - h) > 2) { m.style.height = h + "px"; if (MAP && MAP.setSize) MAP.setSize(new naver.maps.Size(m.offsetWidth, h)); } }
-window.addEventListener("resize", fit); setTimeout(fit, 50); setTimeout(fit, 600);
+window.addEventListener("resize", fit); window.addEventListener("orientationchange", () => setTimeout(fit, 300));
+if (window.visualViewport) visualViewport.addEventListener("resize", fit);
+setTimeout(fit, 50); setTimeout(fit, 600);
 
+// 내 예산(만원): 저장된 '갈 수 있는 곳' 입력값으로 CAP.budget (mine.html과 같은 계산)
+function calcBud(IN) { try { const b = RULES ? CAP.budget(RULES, IN || {}) : null; return b ? b * 1e4 : null; } catch (e) { return null; } }
 Promise.all([X.get("data/x/apt.json"), X.get("data/x/cx_zones.json"), X.get("data/rules.json").catch(() => null)]).then(([a, z, rules]) => {
-  D = a.단지; $("meta").textContent = `기준 ${X.ym(a.기준월)} · ${D.length.toLocaleString()}단지`;
+  D = a.단지; AB = Math.floor(a.기준월 / 100) || AB;
+  $("meta").textContent = `기준 ${X.ym(a.기준월)} · ${D.length.toLocaleString()}단지`;
   z.생활권.forEach(q => ZR.set(q.구 + "|" + q.이름, q));
-  try { BUD = rules ? CAP.budget(rules, X.store.get("silgeorae_cap_v1", {}) || {}) : null; BUD = BUD ? BUD * 1e4 : null; } catch (e) { BUD = null; }   // 만원
-  paint(); if (!MAP) return; draw();
+  RULES = rules; BUD = calcBud(X.store.get(CKEY, {}) || {});
+  paint(); if (S.bo && BUD == null) budBar(true);
+  if (!MAP) return; draw();
   if (Q.id) { const r = D.find(x => x.id === Q.id); if (r) go(r); }
 }).catch(e => { console.error(e); $("hint").textContent = "자료를 불러오지 못했어요"; });
 
@@ -149,22 +228,41 @@ Promise.all([X.get("data/x/apt.json"), X.get("data/x/cx_zones.json"), X.get("dat
 const V = r => r[S.a] || null;
 const price = r => (V(r) || [])[0] || null, jeon = r => (V(r) || [])[1] || null;
 const gap = r => price(r) && jeon(r) ? price(r) - jeon(r) : null, jr = r => price(r) && jeon(r) ? jeon(r) / price(r) * 100 : null;
-function valOf(r) {   // 핀에 보일 값 + 강조 여부
-  const p = price(r);
-  if (S.m === "jr") { const v = jr(r); return v == null ? null : { t: v.toFixed(0) + "%", cls: v >= 70 ? "ok" : "" }; }
-  if (S.m === "gap") { const g = gap(r); return g == null ? null : { t: "갭 " + ek(g), cls: g <= 5e4 ? "ok" : "" }; }
-  if (S.m === "bud") { if (p == null) return null; return { t: ek(p), cls: BUD == null ? "" : p <= BUD ? "ok" : "no" }; }
-  return p == null ? null : { t: ek(p), cls: "" };
+const room = r => BUD != null && price(r) != null ? BUD - price(r) : null;   // 예산 여유(+)/부족(−)
+// 예산 3단계: b1 살 수 있음(시세 ≤ 예산) · b2 도전 가능(예산 +1억까지) · dim 초과
+function tier(r) { const p = price(r); if (BUD == null || p == null) return ""; return p <= BUD ? "b1" : p <= BUD + 1e4 ? "b2" : "dim"; }
+// 필터 통과 여부 (세대수·연식 정보가 없는 단지는 그 필터가 '전체'가 아닐 때 제외)
+function pass(r) {
+  const f = S.f;
+  if (f.price) { if (f.price === "g5") { const g = gap(r); if (g == null || g > 5e4) return false; } else { const p = price(r); if (p == null || p > +f.price * 1e4) return false; } }
+  if (f.hh && (!r.h || r.h < +f.hh)) return false;
+  if (f.age) { if (!r.y) return false; const ag = AB - (+r.y); if (f.age === "o30" ? ag < 30 : ag > +f.age) return false; }
+  if (S.bo && BUD != null) { const p = price(r); if (p == null || p > BUD) return false; }
+  return true;
 }
+const nF = () => FK.filter(k => S.f[k]).length + (S.bo ? 1 : 0);
+function valOf(r) {   // 핀에 보일 값 + 강조
+  const p = price(r), t = tier(r);
+  if (S.m === "bud") { if (p == null) return null; if (BUD == null) return { t: ek(p), cls: "" }; const d = BUD - p; return { t: sgn(d), cls: d >= 0 ? "ok" : "no dim" }; }
+  // 예산이 있으면 3단계 강조가 우선(전세가율·갭 라임 배경 강조와 겹치지 않게), 없으면 예전 강조 그대로
+  if (S.m === "jr") { const v = jr(r); return v == null ? null : { t: v.toFixed(0) + "%", cls: t || (v >= 70 ? "ok" : "") }; }
+  if (S.m === "gap") { const g = gap(r); return g == null ? null : { t: "갭 " + ek(g), cls: t || (g <= 5e4 ? "ok" : "") }; }
+  return p == null ? null : { t: ek(p), cls: t };
+}
+const lab = (k, v) => (FD[k].o.find(o => o[0] === v) || FD[k].o[0])[1];
 function paint() {
-  document.querySelectorAll("#segA button").forEach(b => b.classList.toggle("on", b.dataset.a === S.a));
-  document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === S.m));
-  const old = document.querySelector(".budchip"); if (old) old.remove();
-  if (S.m === "bud") { const a = document.createElement("a"); a.className = "budchip"; a.href = "mine.html?tab=cap";
-    a.innerHTML = BUD == null ? "예산 미입력 · 입력하기 ›" : `내 최대 ${ek(BUD)} · 바꾸기 ›`; $("mapbox").appendChild(a); }
+  const ch = (k, on, txt) => `<button type="button" data-k="${k}" class="${on ? "on" : ""}" aria-haspopup="true">${txt}<span class="cv2">▾</span></button>`;
+  $("filters").innerHTML =
+    ch("a", S.a !== "84", `평형 · ${lab("a", S.a)}`) + ch("m", S.m !== "p", `지표 · ${lab("m", S.m)}`) +
+    FK.map(k => ch(k, !!S.f[k], S.f[k] ? `${FD[k].t} · ${lab(k, S.f[k])}` : FD[k].t)).join("") +
+    `<button type="button" data-k="bo" class="${S.bo ? "on" : ""}" aria-pressed="${S.bo}">내 예산만</button>` +
+    `<button type="button" data-k="reset" class="rs">초기화</button>`;
+  const c = $("budchip");
+  c.classList.toggle("has", BUD != null);
+  c.innerHTML = BUD == null ? "예산 미입력 · 입력하기 ›" : `내 최대 ${ek(BUD)}${BTMP ? "(임시)" : ""} · 바꾸기 ›`;
 }
-// 줌에 따라: 12 이하 = 구 묶음, 13 = 생활권 묶음, 14 이상 = 단지 핀(대표·세대수 큰 단지 먼저)
-// 말풍선끼리 겹치면 뒤 순서는 작은 점으로만 찍음(누르면 정보) → 글씨 겹침 없음
+// 줌에 따라: 12 이하 = 구 묶음, 13 = 생활권 묶음, 14 이상 = 단지 핀(대표·세대수 큰 단지 먼저, 예산 여유 모드는 여유 큰 순)
+// 말풍선끼리 겹치면 뒤 순서는 작은 점으로만 찍음(누르면 정보) → 글씨 겹침 없음. 묶음도 필터를 통과한 단지만 셈
 const BOX = [];
 function free(ll, w, h, dy) {   // 화면 좌표로 겹침 검사 후 자리 차지
   const p = px(ll[0], ll[1]), b = [p.x - w / 2, p.y - h - dy, p.x + w / 2, p.y - dy];
@@ -172,12 +270,17 @@ function free(ll, w, h, dy) {   // 화면 좌표로 겹침 검사 후 자리 차
   BOX.push(b); return true;
 }
 const tw = t => 14 + [...String(t)].reduce((s, c) => s + (/[ -~]/.test(c) ? 6.5 : 11.5), 0);
-function dot(ll, on) { LAYER.add(ll[0], ll[1], "<i></i>", "dot", 1, on); }
+function dot(ll, on, cls) { LAYER.add(ll[0], ll[1], "<i></i>", "dot" + (cls ? " " + cls : ""), 1, on); }
+function hint(h) { const el = $("hint"), c = $("budchip"); el.innerHTML = h; el.style.top = "";
+  const a = el.getBoundingClientRect(), b = c.getBoundingClientRect();
+  if (a.right > b.left - 6 && a.top < b.bottom) el.style.top = (c.offsetTop + c.offsetHeight + 6) + "px"; }
+const MNAME = { p: "시세", jr: "전세가율", gap: "갭", bud: "내 예산 여유" };
 function draw() {
   if (!MAP || !LAYER.getProjection()) return;
   LAYER.clear(); BOX.length = 0;
-  const z = MAP.getZoom(), inB = inView();
-  const L1 = D.filter(r => valOf(r));
+  const z = MAP.getZoom(), inB = inView(), n = nF();
+  const L1 = D.filter(r => valOf(r) && pass(r));
+  const pre = n ? `필터 ${n}개 · 단지 ${L1.length.toLocaleString()}곳 · ` : "";
   const unit = z <= 12 ? "구" : z <= 13 ? "생활권" : "단지";
   if (unit !== "단지") {
     const G = new Map();
@@ -185,42 +288,100 @@ function draw() {
     [...G.entries()].sort((a, b) => b[1].length - a[1].length).forEach(([k, l]) => {
       const la = l.reduce((s, r) => s + r.la, 0) / l.length, lo = l.reduce((s, r) => s + r.lo, 0) / l.length;
       if (!inB(la, lo)) return;
-      let v;
+      let v, extra = "";
       if (S.m === "jr") { const m = med(l.map(jr)); v = m == null ? "-" : m.toFixed(0) + "%"; }
       else if (S.m === "gap") v = "갭 " + ek(med(l.map(gap)));
-      else if (S.m === "bud" && BUD != null) v = `${l.filter(r => price(r) <= BUD).length}/${l.length}곳 가능`;
+      else if (S.m === "bud" && BUD != null) { const m = med(l.map(room)); v = m == null ? "-" : sgn(m); }
       else v = ek(med(l.map(price)));
+      if (BUD != null) extra = ` · 가능 ${l.filter(r => price(r) != null && price(r) <= BUD).length}`;
       const zr = unit === "생활권" ? ZR.get(k) : null, nm = unit === "구" ? k : k.split("|")[1];
       const zoomIn = () => setView(la, lo, unit === "구" ? 13 : 15);
       if (!free([la, lo], Math.max(tw(v), tw(nm)) + 8, 50, -25)) { dot([la, lo], zoomIn); return; }
-      LAYER.add(la, lo, `<div class="clu"><b>${X.esc(v)}</b>${X.esc(nm)}<br><small>${l.length}단지${zr && zr.중간순위 ? " · " + zr.중간순위 + "위" : ""}</small></div>`, "", 2, zoomIn);
+      LAYER.add(la, lo, `<div class="clu"><b>${X.esc(v)}</b>${X.esc(nm)}<br><small>${l.length}단지${extra}${zr && zr.중간순위 ? " · " + zr.중간순위 + "위" : ""}</small></div>`, "", 2, zoomIn);
     });
     LAYER.draw();
-    $("hint").innerHTML = `${unit}별 ${S.a}㎡ ${S.m === "jr" ? "전세가율" : S.m === "gap" ? "갭" : S.m === "bud" ? "내 예산 가능" : "시세"} 중간값 · <b>눌러서 확대</b>`;
+    hint(pre + `${unit}별 ${S.a}㎡ ${MNAME[S.m]} 중간값 · <b>눌러서 확대</b>`);
     return;
   }
-  const inV = L1.filter(r => inB(r.la, r.lo)).sort((a, b) => (b.r - a.r) || ((b.h || 0) - (a.h || 0)));
+  const inV = L1.filter(r => inB(r.la, r.lo)).sort(S.m === "bud" && BUD != null ? (a, b) => room(b) - room(a) : (a, b) => (b.r - a.r) || ((b.h || 0) - (a.h || 0)));
   if (SEL) { const i = inV.findIndex(r => r.id === SEL.id); if (i > 0) inV.unshift(inV.splice(i, 1)[0]); }   // 고른 단지는 늘 말풍선
   let nP = 0;
   inV.slice(0, 400).forEach(r => {
-    const v = valOf(r), sel = SEL && SEL.id === r.id;
-    if (!free([r.la, r.lo], Math.max(tw(v.t), Math.min(96, tw(r.n + " · 84") * 0.85)) + 4, 36, 0)) { dot([r.la, r.lo], () => open(r)); return; }
+    const v = valOf(r), sel = SEL && SEL.id === r.id, t = tier(r);
+    if (!free([r.la, r.lo], Math.max(tw(v.t), Math.min(96, tw(r.n + " · 84") * 0.85)) + 4, 36, 0)) { dot([r.la, r.lo], () => open(r), t === "b1" ? "" : t); return; }
     nP++;
-    LAYER.add(r.la, r.lo, `<div class="pin ${v.cls}${sel ? " sel" : ""}"><b>${X.esc(v.t)}</b><small>${X.esc(r.n)} · ${S.a}</small></div>`, "", sel ? 1000 : (r.r ? 3 : 2), () => open(r));
+    LAYER.add(r.la, r.lo, `<div class="pin ${v.cls}${sel ? " sel" : ""}"><b>${X.esc(v.t)}</b><small>${X.esc(r.n)} · ${S.a}</small></div>`, "", sel ? 1000 : (t === "b1" ? 4 : r.r ? 3 : 2), () => open(r));
   });
   LAYER.draw();
-  $("hint").innerHTML = `단지 ${inV.length}곳${nP < inV.length ? ` · 겹치는 ${inV.length - nP}곳은 점` : ""} · <b>누르면 정보</b>`;
+  hint(n ? `필터 ${n}개 · 단지 ${L1.length.toLocaleString()}곳 · 화면 ${inV.length}곳${nP < inV.length ? `(점 ${inV.length - nP})` : ""} · <b>누르면 정보</b>`
+    : `단지 ${inV.length}곳${nP < inV.length ? ` · 겹치는 ${inV.length - nP}곳은 점` : ""} · <b>누르면 정보</b>`);
 }
 // 이동·확대가 끝나면(idle) 다시 그림 + 위치 저장
 if (MAP) naver.maps.Event.addListener(MAP, "idle", () => { const c = MAP.getCenter(); S.c = [+c.lat().toFixed(4), +c.lng().toFixed(4)]; S.z = MAP.getZoom(); save(); draw(); });
 
+// ── 필터 칩: 누르면 작은 팝오버(옵션 목록). 내 예산만 = 토글, 초기화 = 기본값으로 ──
+function closePop() { $("pop").hidden = true; $("pop").dataset.k = ""; }
+function redraw() { save(); paint(); draw(); if (SEL) open(SEL); }
+$("filters").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k;
+  if (k === "reset") { S.a = "84"; S.m = "p"; S.f = {}; S.bo = false; closePop(); budBar(false); redraw(); X.toast("필터를 처음 상태로 돌렸어요"); return; }
+  if (k === "bo") { S.bo = !S.bo; closePop(); if (S.bo && BUD == null) budBar(true); redraw(); return; }
+  const pop = $("pop"); if (!pop.hidden && pop.dataset.k === k) { closePop(); return; }
+  const cur = k === "a" ? S.a : k === "m" ? S.m : (S.f[k] || "");
+  pop.innerHTML = FD[k].o.map(([v, t]) => `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}">${t}</button>`).join("");
+  pop.dataset.k = k; pop.hidden = false;
+  const mb = $("mapbox").getBoundingClientRect(), br = b.getBoundingClientRect();
+  pop.style.top = (br.bottom - mb.top + 4) + "px";
+  pop.style.left = Math.max(8, Math.min(br.left - mb.left, mb.width - pop.offsetWidth - 8)) + "px";
+};
+$("pop").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const k = $("pop").dataset.k, v = b.dataset.v;
+  if (k === "a") S.a = v; else if (k === "m") S.m = v; else if (v) S.f[k] = v; else delete S.f[k];
+  closePop(); redraw();
+  if (k === "m" && v === "bud" && BUD == null) budBar(true);
+};
+document.addEventListener("click", e => {
+  if (!e.target.closest("#pop") && !e.target.closest("#filters")) closePop();
+  if (!e.target.closest(".srch")) $("sug").hidden = true;
+});
+$("allsee").onclick = () => { if (MAP) setView(HOME[0], HOME[1], HOME[2]); };
+
+// ── 예산 입력 바: 자본(억)·연소득(만원) → CAP.budget. '계산'은 이 화면에서만, '저장'하면 silgeorae_cap_v1에 두 칸만 합쳐 넣음 ──
+function budBar(show) {
+  const bb = $("budbar"); if (!show) { bb.hidden = true; return; }
+  const IN = X.store.get(CKEY, {}) || {};
+  bb.innerHTML = `<button type="button" class="x" aria-label="닫기">×</button>
+    <h3>내 예산으로 살 수 있는 단지 보기</h3>
+    <div class="in"><label>가용 자본 <input id="bCap" type="text" inputmode="decimal" value="${X.esc(IN.자본 || "")}" placeholder="5"> 억</label>
+      <label>부부 연소득 <input id="bIn" type="text" inputmode="numeric" value="${X.esc(IN.소득 || "")}" placeholder="10000"> 만원</label></div>
+    <div class="bt"><button type="button" id="bCalc">계산</button><button type="button" class="pri" id="bSave">저장</button><a href="mine.html?tab=cap">갈 수 있는 곳에서 자세히 넣기 ›</a></div>
+    <div class="res" id="bRes">${IN.갈 ? "갈아타기 입력(매도가 등)도 함께 반영해요." : "대출 한도·세금을 반영한 최대 매수가로 계산해요."}</div>`;
+  bb.hidden = false;
+  const read = () => { const c = parseFloat($("bCap").value), i = parseFloat(String($("bIn").value).replace(/,/g, "")); return isFinite(c) && c > 0 && isFinite(i) && i > 0 ? { c, i } : null; };
+  const run = keep => {
+    const v = read(); if (!v) { $("bRes").textContent = "가용 자본(억)과 부부 연소득(만원)을 둘 다 넣어 주세요."; return null; }
+    if (!RULES) { $("bRes").innerHTML = "지금은 계산 기준을 불러오지 못했어요. <a href='mine.html?tab=cap'>갈 수 있는 곳</a>에서 넣어 주세요."; return null; }
+    const base = X.store.get(CKEY, {}) || {}, IN2 = Object.assign({}, base, { 자본: String(v.c), 소득: String(v.i) });
+    const b = calcBud(IN2); if (b == null) { $("bRes").textContent = "계산할 수 없는 값이에요. 숫자를 확인해 주세요."; return null; }
+    if (keep) { base.자본 = String(v.c); base.소득 = String(v.i); X.store.set(CKEY, base); }   // 다른 칸(매도·잔대·금리·기타·월·첫·갈)은 그대로
+    BUD = b; BTMP = !keep; redraw();
+    $("bRes").innerHTML = `내 최대 매수가 <b>${ek(b)}</b>${keep ? " · 저장했어요" : " · 저장하지 않으면 이 화면에서만 써요"}`;
+    return b;
+  };
+  bb.querySelector(".x").onclick = () => budBar(false);
+  $("bCalc").onclick = () => run(false);
+  $("bSave").onclick = () => { if (run(true) != null) { X.toast("예산을 저장했어요. 내집마련 계산기에도 같은 값이 들어가요"); budBar(false); } };
+}
+$("budchip").onclick = e => { e.preventDefault(); budBar($("budbar").hidden); };
+
+// ── 하단 시트 ──
 function open(r) {
-  SEL = r; draw();
+  SEL = r; draw(); save();
   const z = ZR.get(r.g + "|" + r.z) || {}, p = price(r), j = jeon(r), g = gap(r), q = jr(r);
   const other = S.a === "84" ? "59" : "84", ov = r[other];
   let bud = "";
-  if (p != null) bud = BUD == null ? `<div class="bud">예산을 넣으면 이 집을 살 수 있는지 바로 알려 줘요. <a href="mine.html?tab=cap">입력하기 ›</a></div>`
-    : `<div class="bud">내 최대 매수가 <b>${ek(BUD)}</b> → <b class="${p <= BUD ? "down" : "up"}">${p <= BUD ? "여유 " + ek(BUD - p) : "부족 " + ek(p - BUD)}</b> <small style="color:var(--mute)">(대출·세금 반영 최대 가격 기준)</small></div>`;
+  if (p != null) bud = BUD == null ? `<div class="bud">예산을 넣으면 이 집을 살 수 있는지 바로 알려 줘요. <a href="mine.html?tab=cap" id="sBud">입력하기 ›</a></div>`
+    : `<div class="bud">내 최대 매수가 <b>${ek(BUD)}</b> → <b class="${p <= BUD ? "down" : "up"}">${p <= BUD ? "여유 " + ek(BUD - p) : "부족 " + ek(p - BUD)}</b>${p > BUD && p <= BUD + 1e4 ? " · 도전 가능권" : ""} <small style="color:var(--mute)">(대출·세금 반영 최대 가격 기준)</small></div>`;
   $("sheet").innerHTML = `<button type="button" class="x" aria-label="닫기">×</button>
     <h2>${X.esc(r.n)} <span class="tag">${S.a}㎡</span>${r.r ? ' <span class="tag">대표 단지</span>' : ""}</h2>
     <div class="sub">${X.esc(r.g)} ${X.esc(r.z)} · ${X.esc(r.d)}${r.h ? " · " + r.h.toLocaleString() + "세대" : ""}${r.y ? " · " + r.y + "년 준공" : ""} · 생활권 서열 ${z.중간순위 ? "<b>" + z.중간순위 + "위</b>" : "-"}</div>
@@ -229,25 +390,75 @@ function open(r) {
     (ov && ov[0] ? `<div class="sub" style="margin-top:6px">${other}㎡ 시세 ${ek(ov[0])}${ov[1] ? " · 전세 " + ek(ov[1]) : ""}</div>` : "") + bud +
     `<div class="acts"><button type="button" class="pri" id="sTg">가고 싶은 집에 담기</button><button type="button" id="sMe">내 집 진단으로 보기</button>` +
     `<a class="nv" href="${X.naver(r.q || r.n)}" target="_blank" rel="noopener">네이버 호가 ↗</a><a href="./?gu=${encodeURIComponent(r.g)}&lz=${encodeURIComponent(z.id || r.z)}&tab=view">생활권 보기</a></div>` +
+    `<div class="mchart" id="mchart" data-loading></div>` +
     `<div class="cv">시세 = 4층 이상 최근 12개월 최근 3건 중간값, 전세 = 신규 계약 중간값(국토부 실거래). ${r.p ? `이 단지는 실제 좌표를 찾지 못해 지도 위치가 <b>법정동 안 대략 위치</b>예요(정확한 단지 위치 아님).` : `지도 위치 = 네이버 주소 검색으로 찾은 단지 좌표.`}</div>`;
   $("sheet").hidden = false;
   const it = { id: r.id, name: r.n, gu: r.g, zone: r.z, area: r["84"] ? "84" : "59" };
   $("sheet").querySelector(".x").onclick = close;
+  const sb = $("sBud"); if (sb) sb.onclick = e => { e.preventDefault(); budBar(true); };
   $("sTg").onclick = () => { const k = Lists.addTarget(it); X.toast(k === "added" ? `가고 싶은 집에 담았어요 (관심 아파트에도 추가)` : k === "exists" ? "이미 가고 싶은 집에 있어요" : `가고 싶은 집은 ${Lists.MAXT}곳까지예요. 관심 탭에서 하나를 빼 주세요`); };
   $("sMe").onclick = () => { const k = Lists.addMine(it); if (k === "full") { X.toast(`내 집은 ${Lists.MAXM}곳까지예요. 관심 탭에서 하나를 빼 주세요`); return; } location.href = "mine.html?tab=me"; };
+  chart(r, S.a);
 }
-function close() { $("sheet").hidden = true; SEL = null; draw(); }
+function close() { $("sheet").hidden = true; SEL = null; draw(); save(); }
 function go(r) { if (MAP) setView(r.la, r.lo, Math.max(15, MAP.getZoom())); open(r); }
-if (MAP) naver.maps.Event.addListener(MAP, "click", () => { if (Date.now() - PINHIT < 400) return; if (!$("sheet").hidden) close(); });
+if (MAP) naver.maps.Event.addListener(MAP, "click", () => { if (Date.now() - PINHIT < 400) return; closePop(); if (!$("sheet").hidden) close(); });
 
-$("segA").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.a = b.dataset.a; save(); paint(); draw(); if (SEL) open(SEL); };
-$("modes").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.m = b.dataset.m; save(); paint(); draw(); if (S.m === "bud" && BUD == null) X.toast("내집마련 > 갈 수 있는 곳에 자본·연소득을 넣으면 살 수 있는 단지를 라임색으로 보여 줘요"); };
-// 단지 이름 검색 → 이동
+// ── 미니 차트: 시트를 처음 열 때만 history 파일을 받음(첫 화면 요청 없음), 받은 파일은 메모리에 보관 ──
+// apt.json id(구|생활권|이름) ≠ history id(K-apt 코드) → 구 + 이름/별칭(공백 없앤 소문자)으로 찾음
+const HC = new Map();
+const hget = u => { if (!HC.has(u)) HC.set(u, X.get(u).catch(e => { HC.delete(u); throw e; })); return HC.get(u); };
+async function hist(r) {
+  const idx = await hget("data/history/index.json"), gi = (idx.구 || []).find(x => x.구 === r.g); if (!gi) return null;
+  const gf = await hget("data/history/" + gi.파일), keys = [r.n, r.q].filter(Boolean).map(X.nz);
+  for (const z of gf.생활권 || []) for (const d of z.단지 || [])
+    if ([d.이름, ...(d.별칭 || [])].some(nm => keys.includes(X.nz(nm)))) {
+      const pf = await hget("data/history/" + z.가격파일), hit = (pf.단지 || []).find(x => x.id === d.id);
+      return hit ? { d: hit, ref: (pf.기준일 || idx.기준일 || {}).자료 } : null;
+    }
+  return null;
+}
+const mAdd = (ym, k) => { let y = Math.floor(ym / 100), m = ym % 100 + k; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y * 100 + m; };
+const mIdx = (ym, s) => (Math.floor(ym / 100) - Math.floor(s / 100)) * 12 + ym % 100 - s % 100;
+function chart(r, a) {
+  const box = $("mchart");
+  hist(r).then(h => {
+    if (!h || !SEL || SEL.id !== r.id || S.a !== a || !box.isConnected) { if (box.isConnected && SEL && SEL.id === r.id) box.remove(); return; }
+    const pv = h.d.평형 && h.d.평형[a], ref = h.ref || 202612;
+    const st = mAdd(ref, -23), rows = (pv && pv.월별 || []).filter(x => x[0] >= st && x[0] <= ref);
+    if (!pv || rows.length < 3) { box.remove(); return; }
+    box.removeAttribute("data-loading"); box.innerHTML = svg(rows, st, ref, pv.지금);
+  }).catch(() => { if (box.isConnected) box.remove(); });   // 받기 실패·매칭 실패 = 조용히 생략
+}
+function svg(rows, st, ref, now) {
+  const W = 320, H = 96, L = 8, R = 312, T = 8, B = 74;
+  const lo = Math.min(...rows.map(x => x[2])), hi = Math.max(...rows.map(x => x[3])), pad = (hi - lo) * .08 || hi * .05;
+  const y = v => B - (v - (lo - pad)) / ((hi + pad) - (lo - pad)) * (B - T), x = ym => L + mIdx(ym, st) / 23 * (R - L);
+  const P = rows.map(r => [x(r[0]), y(r[1])]);
+  const band = rows.map(r => `${x(r[0]).toFixed(1)},${y(r[3]).toFixed(1)}`).concat(rows.slice().reverse().map(r => `${x(r[0]).toFixed(1)},${y(r[2]).toFixed(1)}`)).join(" ");
+  const last = rows[rows.length - 1], prov = last[0] === ref;   // 마지막 달(기준월) = 신고기한 남은 잠정
+  const main = (prov ? P.slice(0, -1) : P).map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 24개월 월별 실거래 중간값">`;
+  for (let k = 0; k < 24; k++) { const ym = mAdd(st, k), m = ym % 100; if (k !== 0 && m !== 1 && m !== 7 && k !== 23) continue;
+    const X0 = x(ym), t = (k === 0 || m === 1) ? `${String(Math.floor(ym / 100)).slice(2)}.${m}` : `${m}`;
+    s += `<line x1="${X0.toFixed(1)}" y1="${T}" x2="${X0.toFixed(1)}" y2="${B}" stroke="#2a2d33" stroke-width="1"/><text x="${X0.toFixed(1)}" y="${H - 8}" fill="#8b9199" font-size="9" text-anchor="${k === 0 ? "start" : k === 23 ? "end" : "middle"}">${t}</text>`; }
+  s += `<polygon points="${band}" fill="#ffffff" fill-opacity=".13"/>`;
+  if (main.includes(" ")) s += `<polyline points="${main}" fill="none" stroke="#d3f60b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (prov && P.length >= 2) { const a = P[P.length - 2], b = P[P.length - 1]; s += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#9aa0a8" stroke-width="2" stroke-dasharray="3 3"/>`; }
+  rows.forEach((r, i) => { const pr = prov && i === rows.length - 1; s += `<circle cx="${P[i][0].toFixed(1)}" cy="${P[i][1].toFixed(1)}" r="${r[4] <= 1 ? 1.6 : 2.6}" fill="${pr ? "#9aa0a8" : "#d3f60b"}"/>`; });
+  s += `<text x="${L + 2}" y="${T + 9}" fill="#c7ccd3" font-size="9">${X.eok1(hi)}</text><text x="${L + 2}" y="${B - 3}" fill="#c7ccd3" font-size="9">${X.eok1(lo)}</text></svg>`;
+  const first = rows[0], base = (prov && rows.length > 1 ? rows[rows.length - 2] : last)[1], ch = (base - first[1]) / first[1] * 100;
+  const cur = now && now.시세 ? now.시세 : base;
+  return `<div class="mh"><span>최근 24개월 실거래 <small>(월별 중간값)</small></span><span>지금 <b>${X.eok1(cur)}</b> · ${X.ym(first[0])} 대비 <span class="${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "+" : ""}${ch.toFixed(1)}%</span></span></div>` + s +
+    `<div class="lg">— 월별 중간값 · 옅은 띠 = 그 달 최저~최고 · 작은 점 = 1건${prov ? ` · <span style="color:#9aa0a8">┄ ${X.ym(ref)} 잠정(신고기한 남음)</span>` : ""}</div>`;
+}
+
+// 단지·동·생활권 검색 → 이동 (초성 검색 포함, 최대 8건)
 $("q").oninput = () => {
   const t = X.nz($("q").value), isC = /^[ㄱ-ㅎ]+$/.test(t), sug = $("sug");
   if (!t) { sug.hidden = true; return; }
-  const r = D.filter(x => isC ? X.cho(X.nz(x.n + x.q)).includes(t) : X.nz(x.n + x.q + x.z + x.g).includes(t)).sort((a, b) => b.r - a.r || (b.h || 0) - (a.h || 0)).slice(0, 8);
-  sug.innerHTML = r.length ? r.map(x => `<button type="button" data-id="${X.esc(x.id)}">${X.esc(x.n)}<small>${X.esc(x.g)} ${X.esc(x.z)}${x.h ? " · " + x.h.toLocaleString() + "세대" : ""}</small></button>`).join("") : `<div style="padding:10px 12px;font-size:13.5px;color:var(--sub)">찾는 단지가 없어요</div>`;
+  const r = D.filter(x => isC ? X.cho(X.nz(x.n + x.q)).includes(t) : X.nz(x.n + x.q + x.z + x.g + x.d).includes(t)).sort((a, b) => b.r - a.r || (b.h || 0) - (a.h || 0)).slice(0, 8);
+  sug.innerHTML = r.length ? r.map(x => `<button type="button" data-id="${X.esc(x.id)}">${X.esc(x.n)}<small>${X.esc(x.g)} ${X.esc(x.z)}${x.d && x.d !== x.z ? " · " + X.esc(x.d) : ""}${x.h ? " · " + x.h.toLocaleString() + "세대" : ""}</small></button>`).join("") : `<div style="padding:10px 12px;font-size:13.5px;color:var(--sub)">찾는 단지가 없어요</div>`;
   sug.hidden = false;
 };
 $("sug").onclick = e => { const b = e.target.closest("button"); if (!b) return; const r = D.find(x => x.id === b.dataset.id); $("sug").hidden = true; $("q").value = ""; $("q").blur(); if (r) { if (!V(r)) { S.a = r["84"] ? "84" : "59"; paint(); } go(r); } };
