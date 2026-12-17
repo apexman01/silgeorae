@@ -141,8 +141,12 @@
 const $ = id => document.getElementById(id);
 const SK = "silgeorae_aptmap_v1", CKEY = "silgeorae_cap_v1", Q = X.qs();
 const HOME = [37.5565, 126.99, 12];   // 서울 전체 보기
-const S = Object.assign({ a: "84", m: "p", c: [HOME[0], HOME[1]], z: HOME[2], f: {}, bo: false }, X.store.get(SK, {}) || {});
+const S = Object.assign({ a: "84", m: "p", c: [HOME[0], HOME[1]], z: HOME[2], f: {} }, X.store.get(SK, {}) || {});
 if (!S.f || typeof S.f !== "object") S.f = {};
+// 내 예산 표시(이슈 #10): off = 끔(기본) · tier = 가능·도전 강조 · only = 내 예산만(초과 숨김). 예전 저장값 bo:true(내 예산만)는 only로 옮김
+const BM = { off: "끄기", tier: "가능·도전 강조", only: "내 예산만" };
+if (!BM[S.bm]) S.bm = S.bo ? "only" : "off";
+delete S.bo;
 // 필터 정의: 평형·지표는 단일 선택(기본 84㎡·매매 시세), 나머지는 '' = 전체
 const FD = {
   a: { t: "평형", o: [["84", "84㎡"], ["59", "59㎡"]] },
@@ -155,13 +159,13 @@ const FK = ["price", "hh", "age"];
 // 주소로 받기: ?a=59 ?m=gap ?bud=1 ?f=price:12,hh:500,age:15 (공유·뒤로가기)
 if (Q.a === "59" || Q.a === "84") S.a = Q.a;
 if (["p", "jr", "gap", "bud"].includes(Q.m)) S.m = Q.m;
-if (Q.bud != null) S.bo = Q.bud === "1";
+if (Q.bud != null) S.bm = Q.bud === "1" || Q.bud === "only" ? "only" : Q.bud === "tier" ? "tier" : Q.bud === "0" || Q.bud === "off" ? "off" : S.bm;   // ?bud=1(예전 딥링크) = 내 예산만
 if (Q.f != null) { S.f = {}; String(Q.f).split(",").forEach(kv => { const [k, v] = kv.split(":"); if (FK.includes(k) && FD[k].o.some(o => o[0] === v)) S.f[k] = v; }); }
 FK.forEach(k => { if (!FD[k].o.some(o => o[0] === S.f[k])) delete S.f[k]; });
 let D = [], ZR = new Map(), BUD = null, BTMP = false, RULES = null, SEL = null, MAP, LAYER, AB = 2026;
 function save() {
   X.store.set(SK, S);
-  const p = new URLSearchParams(); if (S.a !== "84") p.set("a", S.a); if (S.m !== "p") p.set("m", S.m); if (S.bo) p.set("bud", "1");
+  const p = new URLSearchParams(); if (S.a !== "84") p.set("a", S.a); if (S.m !== "p") p.set("m", S.m); if (S.bm === "only") p.set("bud", "1"); else if (S.bm === "tier") p.set("bud", "tier");
   const f = FK.filter(k => S.f[k]).map(k => k + ":" + S.f[k]).join(","); if (f) p.set("f", f); if (SEL) p.set("id", SEL.id);
   const u = location.pathname + (p.toString() ? "?" + p.toString().replace(/%3A/g, ":").replace(/%2C/g, ",").replace(/%7C/g, "|") : "");
   try { history.replaceState(null, "", u); } catch (e) {}
@@ -219,7 +223,7 @@ Promise.all([X.get("data/x/apt.json"), X.get("data/x/cx_zones.json"), X.get("dat
   $("meta").textContent = `기준 ${X.ym(a.기준월)} · ${D.length.toLocaleString()}단지`;
   z.생활권.forEach(q => ZR.set(q.구 + "|" + q.이름, q));
   RULES = rules; BUD = calcBud(X.store.get(CKEY, {}) || {});
-  paint(); if (S.bo && BUD == null) budBar(true);
+  paint(); save(); if (S.bm !== "off" && BUD == null) budBar(true);
   if (!MAP) return; draw();
   if (Q.id) { const r = D.find(x => x.id === Q.id); if (r) go(r); }
 }).catch(e => { console.error(e); $("hint").textContent = "자료를 불러오지 못했어요"; });
@@ -231,18 +235,19 @@ const gap = r => price(r) && jeon(r) ? price(r) - jeon(r) : null, jr = r => pric
 const room = r => BUD != null && price(r) != null ? BUD - price(r) : null;   // 예산 여유(+)/부족(−)
 // 예산 3단계: b1 살 수 있음(시세 ≤ 예산) · b2 도전 가능(예산 +1억까지) · dim 초과
 function tier(r) { const p = price(r); if (BUD == null || p == null) return ""; return p <= BUD ? "b1" : p <= BUD + 1e4 ? "b2" : "dim"; }
+const tShow = r => S.bm === "off" ? "" : tier(r);   // 화면 표시용: 끄기면 강조·흐림 없음
 // 필터 통과 여부 (세대수·연식 정보가 없는 단지는 그 필터가 '전체'가 아닐 때 제외)
 function pass(r) {
   const f = S.f;
   if (f.price) { if (f.price === "g5") { const g = gap(r); if (g == null || g > 5e4) return false; } else { const p = price(r); if (p == null || p > +f.price * 1e4) return false; } }
   if (f.hh && (!r.h || r.h < +f.hh)) return false;
   if (f.age) { if (!r.y) return false; const ag = AB - (+r.y); if (f.age === "o30" ? ag < 30 : ag > +f.age) return false; }
-  if (S.bo && BUD != null) { const p = price(r); if (p == null || p > BUD) return false; }
+  if (S.bm === "only" && BUD != null) { const p = price(r); if (p == null || p > BUD) return false; }
   return true;
 }
-const nF = () => FK.filter(k => S.f[k]).length + (S.bo ? 1 : 0);
+const nF = () => FK.filter(k => S.f[k]).length + (S.bm === "only" ? 1 : 0);   // tier는 필터가 아니라 표시 방식
 function valOf(r) {   // 핀에 보일 값 + 강조
-  const p = price(r), t = tier(r);
+  const p = price(r), t = tShow(r);
   if (S.m === "bud") { if (p == null) return null; if (BUD == null) return { t: ek(p), cls: "" }; const d = BUD - p; return { t: sgn(d), cls: d >= 0 ? "ok" : "no dim" }; }
   // 예산이 있으면 3단계 강조가 우선(전세가율·갭 라임 배경 강조와 겹치지 않게), 없으면 예전 강조 그대로
   if (S.m === "jr") { const v = jr(r); return v == null ? null : { t: v.toFixed(0) + "%", cls: t || (v >= 70 ? "ok" : "") }; }
@@ -255,7 +260,7 @@ function paint() {
   $("filters").innerHTML =
     ch("a", S.a !== "84", `평형 · ${lab("a", S.a)}`) + ch("m", S.m !== "p", `지표 · ${lab("m", S.m)}`) +
     FK.map(k => ch(k, !!S.f[k], S.f[k] ? `${FD[k].t} · ${lab(k, S.f[k])}` : FD[k].t)).join("") +
-    `<button type="button" data-k="bo" class="${S.bo ? "on" : ""}" aria-pressed="${S.bo}">내 예산만</button>` +
+    ch("bm", S.bm !== "off", S.bm === "tier" ? "내 예산 · 강조" : S.bm === "only" ? "내 예산 · 만" : "내 예산") +
     `<button type="button" data-k="reset" class="rs">초기화</button>`;
   const c = $("budchip");
   c.classList.toggle("has", BUD != null);
@@ -293,7 +298,7 @@ function draw() {
       else if (S.m === "gap") v = "갭 " + ek(med(l.map(gap)));
       else if (S.m === "bud" && BUD != null) { const m = med(l.map(room)); v = m == null ? "-" : sgn(m); }
       else v = ek(med(l.map(price)));
-      if (BUD != null) extra = ` · 가능 ${l.filter(r => price(r) != null && price(r) <= BUD).length}`;
+      if (BUD != null && S.bm !== "off") extra = ` · 가능 ${l.filter(r => price(r) != null && price(r) <= BUD).length}`;
       const zr = unit === "생활권" ? ZR.get(k) : null, nm = unit === "구" ? k : k.split("|")[1];
       const zoomIn = () => setView(la, lo, unit === "구" ? 13 : 15);
       if (!free([la, lo], Math.max(tw(v), tw(nm)) + 8, 50, -25)) { dot([la, lo], zoomIn); return; }
@@ -307,7 +312,7 @@ function draw() {
   if (SEL) { const i = inV.findIndex(r => r.id === SEL.id); if (i > 0) inV.unshift(inV.splice(i, 1)[0]); }   // 고른 단지는 늘 말풍선
   let nP = 0;
   inV.slice(0, 400).forEach(r => {
-    const v = valOf(r), sel = SEL && SEL.id === r.id, t = tier(r);
+    const v = valOf(r), sel = SEL && SEL.id === r.id, t = tShow(r);
     if (!free([r.la, r.lo], Math.max(tw(v.t), Math.min(96, tw(r.n + " · 84") * 0.85)) + 4, 36, 0)) { dot([r.la, r.lo], () => open(r), t === "b1" ? "" : t); return; }
     nP++;
     LAYER.add(r.la, r.lo, `<div class="pin ${v.cls}${sel ? " sel" : ""}"><b>${X.esc(v.t)}</b><small>${X.esc(r.n)} · ${S.a}</small></div>`, "", sel ? 1000 : (t === "b1" ? 4 : r.r ? 3 : 2), () => open(r));
@@ -319,16 +324,15 @@ function draw() {
 // 이동·확대가 끝나면(idle) 다시 그림 + 위치 저장
 if (MAP) naver.maps.Event.addListener(MAP, "idle", () => { const c = MAP.getCenter(); S.c = [+c.lat().toFixed(4), +c.lng().toFixed(4)]; S.z = MAP.getZoom(); save(); draw(); });
 
-// ── 필터 칩: 누르면 작은 팝오버(옵션 목록). 내 예산만 = 토글, 초기화 = 기본값으로 ──
+// ── 필터 칩: 누르면 작은 팝오버(옵션 목록). 내 예산 = 끄기·강조·내 예산만 3단 선택, 초기화 = 기본값으로 ──
 function closePop() { $("pop").hidden = true; $("pop").dataset.k = ""; }
 function redraw() { save(); paint(); draw(); if (SEL) open(SEL); }
 $("filters").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k;
-  if (k === "reset") { S.a = "84"; S.m = "p"; S.f = {}; S.bo = false; closePop(); budBar(false); redraw(); X.toast("필터를 처음 상태로 돌렸어요"); return; }
-  if (k === "bo") { S.bo = !S.bo; closePop(); if (S.bo && BUD == null) budBar(true); redraw(); return; }
+  if (k === "reset") { S.a = "84"; S.m = "p"; S.f = {}; S.bm = "off"; closePop(); budBar(false); redraw(); X.toast("필터를 처음 상태로 돌렸어요"); return; }
   const pop = $("pop"); if (!pop.hidden && pop.dataset.k === k) { closePop(); return; }
-  const cur = k === "a" ? S.a : k === "m" ? S.m : (S.f[k] || "");
-  pop.innerHTML = FD[k].o.map(([v, t]) => `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}">${t}</button>`).join("");
+  const cur = k === "a" ? S.a : k === "m" ? S.m : k === "bm" ? S.bm : (S.f[k] || "");
+  pop.innerHTML = (k === "bm" ? Object.entries(BM) : FD[k].o).map(([v, t]) => `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}">${t}</button>`).join("");
   pop.dataset.k = k; pop.hidden = false;
   const mb = $("mapbox").getBoundingClientRect(), br = b.getBoundingClientRect();
   pop.style.top = (br.bottom - mb.top + 4) + "px";
@@ -336,9 +340,9 @@ $("filters").onclick = e => {
 };
 $("pop").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const k = $("pop").dataset.k, v = b.dataset.v;
-  if (k === "a") S.a = v; else if (k === "m") S.m = v; else if (v) S.f[k] = v; else delete S.f[k];
+  if (k === "a") S.a = v; else if (k === "m") S.m = v; else if (k === "bm") S.bm = v; else if (v) S.f[k] = v; else delete S.f[k];
   closePop(); redraw();
-  if (k === "m" && v === "bud" && BUD == null) budBar(true);
+  if (((k === "m" && v === "bud") || (k === "bm" && v !== "off")) && BUD == null) budBar(true);
 };
 document.addEventListener("click", e => {
   if (!e.target.closest("#pop") && !e.target.closest("#filters")) closePop();
