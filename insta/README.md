@@ -31,3 +31,10 @@ python3 insta/scripts/return2y.py
 기준: 국토부 아파트 매매 실거래(해제 제외, 분양권·입주권 제외). 시점 가격 = 2024.09~11 / 2026.09~11 중앙값
 (12월은 신고 지연으로 제외). 3건 미만 = 거래 부족(상승률 빈칸). 대표 평형 84㎡(전용 83~85㎡대) 우선.
 세대수 = K-apt 자동 연결(`scripts/kapt_match.js`, 사이트 `scripts/lib/names.js` 규칙), 공동 등록·미연결은 빈칸+사유.
+
+## 연기 배경 한 화면형 TOP 5 — `scripts/top5_smoke.py`
+계정 샘플(어두운 연기 배경 + 번호 목록 + '→ 회색 설명' + 마지막 항목 댓글 CTA) 스타일.
+```bash
+python3 insta/scripts/top5_smoke.py [--keyword 시세] [--sec 3]
+```
+결과: `insta/<YYYY-MM>_top5_smoke/` — `top5_smoke.mp4`(3초, 끊김 없이 반복), `top5_smoke_15s.mp4`(같은 화면 15초), `top5_smoke.png`, `caption.txt`
