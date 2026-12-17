@@ -1,0 +1,32 @@
+name: 단지 지번 1회 수집
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/practical-cray-2yba35]
+    paths: [".github/workflows/jibun.yml", "scripts/fetch_apt_jibun.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  jibun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 국토부 실거래 지번·도로명 수집
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 scripts/fetch_apt_jibun.py
+      - name: 결과 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/geo
+          if ! git diff --cached --quiet; then
+            git commit -m "단지 지번·도로명 수집 결과 (이슈 #8)"
+            git push
+          fi
