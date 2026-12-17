@@ -334,9 +334,9 @@ fs.writeFileSync(path.join(OUT, "map.json"), JSON.stringify(buildMap()));
 const { GU, CX, ZONES } = buildData();
 
 /* ---------- 아파트 지도·챗봇용 apt.json: 단지별 위치 + 59·84㎡ 시세·전세 (대표 + 생활권 후보 전체) ----------
-   위치: 단지별 정확한 좌표 자료가 없어, 단지의 법정동 경계(data/geo/seoul_dong_2015_simple.geojson,
-   도로명주소 2015 법정동 경계 — github.com/southkorea/seoul-maps) 안에 단지 id 순서대로 고르게(할턴 수열) 나눠 찍음.
-   → '동 안 대략 위치'(정확한 단지 위치 아님). 동을 못 찾으면 구 경계 안에 같은 방식. */
+   위치: ① 실제 단지 좌표 = docs/beta/data/x/apt_coords.json(scripts/geocode_apt.py가 네이버 클라우드 Geocoding으로 1회 만든 캐시).
+   ② 캐시에 없는 단지만 법정동 경계(data/geo/seoul_dong_2015_simple.geojson, 도로명주소 2015 — github.com/southkorea/seoul-maps)
+   안에 단지 id 순서대로 고르게(할턴 수열) 나눠 찍은 '동 안 대략 위치'(p:"동"). 동을 못 찾으면 구 경계 안에 같은 방식(p:"구"). */
 function buildApt() {
   const DONG = path.join(ROOT, "data/geo/seoul_dong_2015_simple.geojson");
   if (!fs.existsSync(DONG)) return null;
@@ -374,9 +374,15 @@ function buildApt() {
   for (const { P, L, prec } of byDong.values()) {
     L.sort((a, b) => hash(a.id) - hash(b.id));
     const sp = spots(P, L.length);
-    L.forEach((r, i) => { r.la = Math.round(sp[i][0] * 1e5) / 1e5; r.lo = Math.round(sp[i][1] * 1e5) / 1e5; if (prec === "구") r.p = "구"; else nD++; });
+    L.forEach((r, i) => { r.la = Math.round(sp[i][0] * 1e5) / 1e5; r.lo = Math.round(sp[i][1] * 1e5) / 1e5; r.p = prec; });
   }
-  return { rows, nD };
+  // 실제 단지 좌표 캐시(scripts/geocode_apt.py가 네이버 Geocoding으로 1회 만든 apt_coords.json)가 있으면 그 값 우선.
+  // 캐시에 없는 단지만 위의 '동 안 대략 위치'(p:"동"/"구")로 남음 → 빌드 때 API를 다시 부르지 않음
+  const CF = path.join(OUT, "apt_coords.json");
+  const RC = fs.existsSync(CF) ? JSON.parse(fs.readFileSync(CF, "utf8")).좌표 || {} : {};
+  let nR = 0;
+  rows.forEach(r => { const c = RC[r.id]; if (c && isFinite(c.la) && isFinite(c.lo)) { r.la = Math.round(c.la * 1e5) / 1e5; r.lo = Math.round(c.lo * 1e5) / 1e5; delete r.p; nR++; } else if (r.p === "동") nD++; });
+  return { rows, nD, nR };
 }
 fs.writeFileSync(path.join(OUT, "gu.json"), JSON.stringify({ ...meta, 설명: "구별 84㎡(전용 80~90㎡) 3개월 이동 중간값(만원). 구.평형 = 다른 평형(59=55~66㎡, 74=70~80㎡, 100=95㎡↑) 같은 방식. 매매=해제·직거래 제외, 전세=신규 계약. 전고점=2021~22년 최고, 전저점=그 뒤 최저.", 구: GU }));
 // 생활권 화면용 작은 파일: 생활권마다 사이클 성적(하락기 거래·낙폭·상승률·회복률)과 '하락기에도 잘 팔린 단지' 상위 3
@@ -401,8 +407,8 @@ ZONES.forEach(z => {
 });
 fs.writeFileSync(path.join(OUT, "cycle.json"), JSON.stringify({ ...meta, 월: undefined, 하락기: SEOUL_WIN, 설명: "생활권별 사이클 성적. 하락기 = 서울 84㎡ 시세(25개 구 3개월 이동 중간값의 중간값)의 2021~22 전고점 달 ~ 그 뒤 전저점 달. 거래 = 그 구간 일반 매매 건수. 낙폭 = 단지 전고점→전저점(%), 상승률 = 전저점→지금 시세(%), 회복률 = (지금-저)/(고-저). 잘팔린 = 대표 단지 안 거래 순위 + 낙폭 순위 합이 작은 상위 3(단지 2곳 이상일 때, 성적표용). 생활권전체.84/59.잘팔린 = 생활권 동네 범위 안 모든 단지(80세대 이상) 중 사이클 판단 가능하고 하락기 거래 3건 이상인 단지에서 같은 기준 상위 5 (생활권 화면 카드).", 생활권: CY }));
 { const AP = buildApt(); if (AP) fs.writeFileSync(path.join(OUT, "apt.json"), JSON.stringify({ ...meta, 월: undefined,
-    설명: "아파트 지도·챗봇용 단지 목록(대표 + 생활권 후보). n=이름 q=검색명 g=구 z=생활권 d=법정동 h=세대수 y=준공 r=대표(1) 59/84=[시세, 전세](만원) la/lo=위도/경도. 위치는 단지의 법정동 경계 안에 고르게 나눠 찍은 '동 안 대략 위치'(p:'구'면 구 경계 안). 경계: 도로명주소 2015 법정동(github.com/southkorea/seoul-maps).",
-    위치: { 동: AP.nD, 구: AP.rows.length - AP.nD }, 단지: AP.rows })); }
+    설명: "아파트 지도·챗봇용 단지 목록(대표 + 생활권 후보). n=이름 q=검색명 g=구 z=생활권 d=법정동 h=세대수 y=준공 r=대표(1) 59/84=[시세, 전세](만원) la/lo=위도/경도. 위치는 네이버 클라우드 Geocoding으로 찾은 실제 단지 좌표(apt_coords.json 캐시, scripts/geocode_apt.py). 좌표를 못 찾은 단지만 p 표시: p:'동' = 법정동 경계 안에 고르게 나눠 찍은 '동 안 대략 위치', p:'구' = 구 경계 안. 경계: 도로명주소 2015 법정동(github.com/southkorea/seoul-maps).",
+    위치: { 실좌표: AP.nR, 동: AP.nD, 구: AP.rows.length - AP.nR - AP.nD }, 단지: AP.rows })); }
 fs.writeFileSync(path.join(OUT, "cx.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "생활권 대표 단지 59·84㎡ 지표 (scripts/build_beta.js 머리말 참고). 가격 만원, 날짜 YYYYMMDD.", 생활권: ZONES, 단지: CX }));
 // 가벼운 판(첫 화면용): 생활권 목록만 (단지 상세 제외)
 { // 매전갭(gap.html): 단지별 오늘의 갭 + 하락기 갭 복기, 생활권별 지금 갭 중간값(서열 점프 계산용)
