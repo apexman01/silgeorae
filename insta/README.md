@@ -38,3 +38,10 @@ python3 insta/scripts/return2y.py
 python3 insta/scripts/top5_smoke.py [--keyword 시세] [--sec 3]
 ```
 결과: `insta/<YYYY-MM>_top5_smoke/` — `top5_smoke.mp4`(3초, 끊김 없이 반복), `top5_smoke_15s.mp4`(같은 화면 15초), `top5_smoke.png`, `caption.txt`
+
+## 연기 배경 한 화면형 25개 구 2년 상승률 — `scripts/return25_smoke.py`
+`2026-11_return2y/reels25_by_return.csv`(중앙값 기준)를 한 화면에. 마지막 줄 = 댓글 CTA(DM 전체 자료).
+```bash
+python3 insta/scripts/return25_smoke.py [--keyword 시세]
+```
+결과: `insta/2026-11_return25_smoke/` — `return25.mp4`(3초 루프), `return25_15s.mp4`, `return25.png`, `caption.txt`
