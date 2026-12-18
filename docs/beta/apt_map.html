@@ -397,7 +397,7 @@ function open(r) {
     `<div class="mchart" id="mchart" data-loading></div>` +
     `<div class="cv">시세 = 4층 이상 최근 12개월 최근 3건 중간값, 전세 = 신규 계약 중간값(국토부 실거래). ${r.p ? `이 단지는 실제 좌표를 찾지 못해 지도 위치가 <b>법정동 안 대략 위치</b>예요(정확한 단지 위치 아님).` : `지도 위치 = 네이버 주소 검색으로 찾은 단지 좌표.`}</div>`;
   $("sheet").hidden = false;
-  const it = { id: r.id, name: r.n, gu: r.g, zone: r.z, area: r["84"] ? "84" : "59" };
+  const it = { id: r.id, name: r.n, gu: r.g, zone: r.z, area: V(r) && V(r)[0] ? S.a : (r["84"] && r["84"][0] ? "84" : "59") };   // 지금 지도 평형으로 담기·진단
   $("sheet").querySelector(".x").onclick = close;
   const sb = $("sBud"); if (sb) sb.onclick = e => { e.preventDefault(); budBar(true); };
   $("sTg").onclick = () => { const k = Lists.addTarget(it); X.toast(k === "added" ? `가고 싶은 집에 담았어요 (관심 아파트에도 추가)` : k === "exists" ? "이미 가고 싶은 집에 있어요" : `가고 싶은 집은 ${Lists.MAXT}곳까지예요. 관심 탭에서 하나를 빼 주세요`); };

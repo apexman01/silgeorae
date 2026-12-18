@@ -83,14 +83,15 @@ Promise.all([X.get("data/x/cx.json"), X.get("data/x/cx_pool.json").catch(() => n
 window.addEventListener("fav:change", () => render());
 window.addEventListener("storage", e => { if (e.key === MKEY || e.key === TKEY) render(); });   // 다른 탭에서 바꿨을 때
 
-function cxArea(y) { const A = y && (y.c["84"] && y.c["84"].시세 ? "84" : y.c["59"] && y.c["59"].시세 ? "59" : null); return A ? { A, a: y.c[A] } : null; }
+// 평형: pref(가고 싶은 집에 저장한 평형)에 시세가 있으면 그것, 아니면 84㎡ → 59㎡
+function cxArea(y, pref) { const has = A => !!(y && y.c[A] && y.c[A].시세); const A = has(pref) ? pref : has("84") ? "84" : has("59") ? "59" : null; return A ? { A, a: y.c[A] } : null; }
 function zoneOf(gu, name) { return C && C.생활권.find(q => q.구 === gu && q.이름 === name); }
 function zoneUrl(z, gu, name, tab) { return `./?gu=${encodeURIComponent(gu)}&lz=${encodeURIComponent(z ? (z.id || z.이름) : name)}&tab=${tab || "view"}`; }
 const B = (act, id, t, cls) => `<button type="button"${cls ? ` class="${cls}"` : ""} data-act="${act}" data-id="${X.esc(id)}">${t}</button>`;
 
 // kind: me(내 집) · tg(가고 싶은 집) · cx(관심 아파트)
 function cxRow(it, kind, M, T) {
-  const y = ALL.find(q => q.id === it.id), p = cxArea(y), key = kind + "|" + it.id, op = OPEN.has(key);
+  const y = ALL.find(q => q.id === it.id), p = cxArea(y, kind === "tg" ? it.area : null), key = kind + "|" + it.id, op = OPEN.has(key);
   const nm = y ? y.c.이름 : it.name, gu = y ? y.z.구 : it.gu, zn = y ? y.z.이름 : (it.zone || "");
   const inM = M.list.some(x => x.id === it.id), act = M.id === it.id, inT = T.list.some(x => x.id === it.id), fav = Fav.has("cx", it.id);
   const badges = [kind !== "me" && inM ? `<span class="bd me">내 집${act ? " ●" : ""}</span>` : "", kind === "me" && act ? `<span class="bd me">활성</span>` : "",
@@ -176,7 +177,7 @@ $("list").addEventListener("click", e => {
     case "tgadd":
       if (!y) return;
       if (T.list.length >= MAXT) { X.toast(`가고 싶은 집은 ${MAXT}곳까지예요. 하나를 빼고 담아 주세요`); return; }
-      T.list.push({ id }); T.id = id; if (T.cmp.length < 2) T.cmp.push(id); setT(T);
+      T.list.push({ id, area: (cxArea(y) || { A: "84" }).A }); T.id = id; if (T.cmp.length < 2) T.cmp.push(id); setT(T);
       if (!Fav.has("cx", id)) Fav.toggle("cx", { id, gu: y.z.구, zone: y.z.이름, name: y.c.이름 });
       render(); X.toast(`‘${nm}’ 가고 싶은 집에 담았어요 (${T.list.length}/${MAXT})`); return;
     case "tgdel": T.list = T.list.filter(x => x.id !== id); setT(T); render(); undoBar(`‘${nm}’ 가고 싶은 집에서 뺐어요`, () => setT(T0)); return;

@@ -24,6 +24,7 @@
   .sug button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:#fff;padding:10px 12px;font-size:14.5px}
   .sug button:first-child{border-top:0}
   .sug button small{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+  .sug button small.pp{color:var(--sub)}.sug button small.pp b{color:var(--ink);font-weight:800}
   .hd{display:flex;align-items:flex-start;gap:10px}
   .hd .t{flex:1;min-width:0}
   .hd h2{font-size:20px;margin:0}
@@ -239,7 +240,7 @@ $("mtabs").onclick = e => { const b = e.target.closest("button"); if (b) setTab(
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-tab]"); if (!b) return; e.preventDefault(); setTab(b.dataset.tab); });
 const KEY = "silgeorae_mine_v1", TKEY = "silgeorae_target_v1";   // 내 집 · 가고 싶은 집 (이 기기에만 저장)
 // 내 집은 최대 3개 저장 + 1개만 활성(갈아타기 계산에 씀), 가고 싶은 집은 최대 5개 + 2개 비교.
-// 저장 모양은 예전과 호환: 내 집 {id, area, list:[{id, area}]}, 가고 싶은 집 {id, list:[{id}], cmp:[id, id]} (id = 지금 활성/보고 있는 단지)
+// 저장 모양은 예전과 호환: 내 집 {id, area, list:[{id, area}]}, 가고 싶은 집 {id, list:[{id, area}], cmp:[id, id]} (id = 지금 활성/보고 있는 단지, area = 그 단지를 볼 평형 "59"|"84" · 예전 {id}만 있는 항목은 자료를 읽은 뒤 84㎡ 우선으로 채움)
 const MAXM = 3, MAXT = 5;
 function normM(v) { v = v || {}; const list = (v.list || (v.id ? [{ id: v.id, area: v.area }] : [])).filter(x => x && x.id).slice(0, MAXM); return { id: list.some(x => x.id === v.id) ? v.id : null, list }; }
 function normT(v) { v = v || {}; const list = (v.list || (v.id ? [{ id: v.id }] : [])).filter(x => x && x.id).slice(0, MAXT);
@@ -263,7 +264,9 @@ Promise.all([X.get("data/x/cx.json"), X.get("data/x/cx_pool.json").catch(() => n
     `· 시세 = 4층 이상 매매(분양권·입주권 포함) 최근 12개월 중 최근 3건 중간값. 전세 = 신규 계약 4층 이상 최근 6개월 중간값.<br>` +
     `· 전고점 = 2021~22년 일반 매매 최고가, 전저점 = 그 뒤 일반 매매 최저가(가장 낮은 1건은 급매로 보고 뺌). 분양권·입주권은 사이클 판단에서 뺍니다. 생활권 서열 = 대표 단지 84㎡ 시세 중간값 순. 순위·같은 금액대 비교는 찾아볼 수 있는 단지 전체 기준, 추천 생활권은 대표 단지 기준입니다.`;
   MS.list = MS.list.filter(m => find(m)); if (ME && !find(ME)) ME = null;
-  { const n = TS.list.length; TS.list = TS.list.filter(t => find(t)); if (TS.list.length !== n) saveT(); else TG = TS.id ? TS : null; }
+  { const n = TS.list.length; TS.list = TS.list.filter(t => find(t));
+    let fill = false; TS.list.forEach(t => { if (t.area !== "59" && t.area !== "84") { t.area = defArea(find(t)); fill = true; } });   // 예전 {id}만 있던 항목: 평형 채움
+    if (TS.list.length !== n || fill) saveT(); else TG = TS.id ? TS : null; }
   meSearch();
   if (ME) show(); else selRender();
   if (RULES) capRender();
@@ -282,7 +285,7 @@ function searchBox(box, ph, onPick, onType) {   // 단지 검색 (이름·초성
     const r = t ? ALL.filter(x => isC ? X.cho(X.nz(x.c.이름 + x.c.검색명)).includes(t) : X.nz(x.c.이름 + x.c.검색명 + x.z.이름 + x.z.구).includes(t)).slice(0, 12) : [];
     sug.hidden = !r.length && !t;
     if (!r.length && t) { sug.innerHTML = `<div class="nf" style="padding:10px 12px;font-size:13.5px;line-height:1.55">‘${X.esc(q.value.trim())}’는 서울 생활권 단지 ${ALL.length.toLocaleString()}곳 목록에 없어요.<button data-fb="1" class="chg" style="display:block;margin-top:8px">가까운 생활권 평균으로 진단하기</button></div>`; return; }
-    sug.innerHTML = r.map(x => `<button data-id="${X.esc(x.id)}">${X.esc(x.c.이름)}<small>${x.z.구} ${X.esc(x.z.이름)} · ${x.c.준공 || "-"}년${x.c.세대수 ? " · " + x.c.세대수.toLocaleString() + "세대" : ""}${x.c["84"] && x.c["84"].시세 ? " · 84㎡ " + X.eok1(x.c["84"].시세) : x.c["59"] && x.c["59"].시세 ? " · 59㎡ " + X.eok1(x.c["59"].시세) : ""}</small></button>`).join("");
+    sug.innerHTML = r.map(x => `<button data-id="${X.esc(x.id)}">${X.esc(x.c.이름)}<small>${x.z.구} ${X.esc(x.z.이름)} · ${x.c.준공 || "-"}년${x.c.세대수 ? " · " + x.c.세대수.toLocaleString() + "세대" : ""}</small>${(pp => pp ? `<small class="pp">${pp}</small>` : "")(["59", "84"].filter(a => x.c[a] && x.c[a].시세).map(a => a + "㎡ <b>" + X.eok1(x.c[a].시세) + "</b>").join(" · "))}</button>`).join("");
   };
   sug.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.fb) { sug.hidden = true; fallback(q.value.trim(), box); return; } q.value = ""; sug.hidden = true; sug.innerHTML = ""; onPick(ALL.find(y => y.id === b.dataset.id)); };
   return q;
@@ -351,17 +354,22 @@ function ranks(x, A) {
   return { z: zone.filter(w => w > v).length + 1, zn: zone.length, s: all.filter(w => w > v).length + 1, sn: all.length };
 }
 // 가고 싶은 집 탭: 여러 개(최대 5) 담기 → 체크한 2개 나란히 비교 → 고른 1개 자세히(내 예산 대비 · 순위 · 내 집과 가격 차이 추이)
-function tArea(y) { const A = ME && y.c[ME.area] && y.c[ME.area].시세 ? ME.area : (y.c["84"] && y.c["84"].시세 ? "84" : y.c["59"] && y.c["59"].시세 ? "59" : (y.c["84"] ? "84" : "59")); return A; }
+// 평형: 가고 싶은 집 목록에 저장한 그 단지의 area 우선(내 집 평형과 무관). 저장값이 없거나 그 평형 시세가 없으면 84㎡ → 59㎡
+const hasA = (y, A) => !!(y && y.c[A] && y.c[A].시세);
+function defArea(y) { return hasA(y, "84") ? "84" : hasA(y, "59") ? "59" : (y && y.c["84"] ? "84" : "59"); }
+const tAreas = y => ["59", "84"].filter(A => hasA(y, A));
+function tArea(y) { const t = TS.list.find(q => q.id === y.id); return t && hasA(y, t.area) ? t.area : defArea(y); }
 function tGap(y, A) {   // 내 예산 대비: + 이면 더 필요한 현금, − 이면 여유 (억)
   const a = y.c[A]; if (!LAST || !a || !a.시세) return null;
   const tp = Math.round(a.시세 / 1e4 * 10) / 10, q = LAST.r.at(tp); if (!q) return null;
   return { gap: Math.round((q.필요현금 - LAST.자본) * 100) / 100, q, tp };
 }
 const gapTxt = g => g == null ? "예산 미입력" : g.gap > 0 ? "부족 " + ek(g.gap) : "여유 " + ek(-g.gap);
-function addTarget(y, quiet) {
-  if (TS.list.some(t => t.id === y.id)) { TS.id = y.id; saveT(); return true; }
+function addTarget(y, quiet, area) {
+  const ex = TS.list.find(t => t.id === y.id);
+  if (ex) { if (ex.area !== "59" && ex.area !== "84") ex.area = hasA(y, area) ? area : defArea(y); TS.id = y.id; saveT(); return true; }   // 이미 담김: 평형 유지, 활성만
   if (TS.list.length >= MAXT) { X.toast(`가고 싶은 집은 ${MAXT}개까지 담을 수 있어요. 하나를 × 로 빼고 다시 담아 주세요`); return false; }
-  TS.list.push({ id: y.id }); TS.id = y.id; if (TS.cmp.length < 2) TS.cmp.push(y.id); saveT();
+  TS.list.push({ id: y.id, area: hasA(y, area) ? area : defArea(y) }); TS.id = y.id; if (TS.cmp.length < 2) TS.cmp.push(y.id); saveT();
   const f = favAdd(y); if (!quiet) X.toast(f ? "가고 싶은 집에 담고 관심 아파트에도 넣었어요" : "가고 싶은 집에 담았어요");
   return true;
 }
@@ -394,6 +402,7 @@ function targetRender() {
   o.innerHTML = h;
   if ($("tgBox")) searchBox($("tgBox"), "가고 싶은 단지 이름·초성", y => { if (addTarget(y)) { statusRender(); capRender(); targetRender(); } });
   o.querySelectorAll("[data-fadd]").forEach(b => b.onclick = () => { const y = ALL.find(q => q.id === b.dataset.fadd); if (y && addTarget(y, true)) { X.toast("가고 싶은 집에 담았어요"); statusRender(); capRender(); targetRender(); } });
+  const sT = $("segT"); if (sT) sT.onclick = e => { const b = e.target.closest("button"); if (!b) return; const it = TS.list.find(q => q.id === TS.id); if (!it || it.area === b.dataset.v) return; it.area = b.dataset.v; saveT(); statusRender(); capRender(); targetRender(); };   // 가고 싶은 집 평형 전환 (내 집 #segA와 따로)
   o.querySelectorAll("[data-tsel]").forEach(b => b.onclick = () => { TS.id = b.dataset.tsel; saveT(); statusRender(); capRender(); targetRender(); const d = $("tgDet"); if (d) d.scrollIntoView({ behavior: "smooth", block: "start" }); });
   o.querySelectorAll("[data-tdel]").forEach(b => b.onclick = () => { TS.list = TS.list.filter(q => q.id !== b.dataset.tdel); saveT(); statusRender(); capRender(); targetRender(); X.toast("가고 싶은 집에서 뺐어요 (관심 아파트에는 남아 있어요)"); });
   o.querySelectorAll("[data-cmp]").forEach(c => c.onchange = () => {
@@ -426,7 +435,8 @@ function detailHtml(t, me) {
   else bud = `<div class="tgres"><small>아직 예산을 넣지 않았어요. 가용 자본·연소득을 넣으면 이 집을 살 때 <b style="display:inline;font-size:inherit">더 필요한 현금</b>을 바로 계산해요.</small></div><button type="button" class="xlink" data-tab="cap">자본·연소득 넣으러 가기 ›</button>`;
   let h = `<div class="card" id="tgDet"><h2>자세히 <small>담은 단지 중 고른 곳</small></h2>` +
     `<div class="hd"><div class="t"><h2 style="font-size:18px">${X.esc(t.c.이름)} <span class="tag">${TA}㎡</span></h2><small>${t.z.구} ${X.esc(t.z.이름)} · 생활권 서열 ${t.z.중간순위 || "-"}위 ${X.nvl(t.c.검색명 || t.c.이름)}</small></div></div>` +
-    `<div class="kpi"><div><small>목표 시세</small><b class="num">${ta.시세 ? X.eok(ta.시세) : "-"}</b><em>${ta.시세근거 ? ta.시세근거.층조건 + " 최근 " + ta.시세근거.건수 + "건 중간값" : "최근 거래 없음"}</em></div>` +
+    (tAreas(t).length > 1 ? `<div class="seg" id="segT" style="margin-top:10px" aria-label="평형">${tAreas(t).map(v => `<button type="button" data-v="${v}" class="${v === TA ? "on" : ""}">${v}㎡</button>`).join("")}</div>` : "") +
+    `<div class="kpi"><div><small>목표 시세</small><b class="num">${ta.시세 ? X.eok(ta.시세) : "-"}</b><em>${ta.시세근거 ? ta.시세근거.층조건 + " 최근 " + ta.시세근거.건수 + "건 중간값" : "최근 거래 없음"}${ta.전세 && ta.전세[0] ? " · 전세 " + X.eok1(ta.전세[0]) : ""}</em></div>` +
     `<div><small>생활권 안 순위</small><b class="num">${rk ? rk.z : "-"}<span style="font-size:13px;color:var(--mute)"> / ${rk ? rk.zn : "-"}</span></b><em>${X.esc(t.z.이름)} 단지 ${TA}㎡ 시세 순</em></div>` +
     `<div><small>서울 순위</small><b class="num">${rk ? rk.s : "-"}<span style="font-size:13px;color:var(--mute)"> / ${rk ? rk.sn : "-"}</span></b><em>서울 단지 ${TA}㎡</em></div>`;
   const ma = me && me.c[TA];
@@ -668,7 +678,7 @@ function capRender() {
   const diff = b.가격 - r.강의;
   const swH = sw ? `<div class="swres"><b>갈아타기 순 현금 ${ek(sw.순)}</b><br>매도가 ${ek(sw.매도)} − 남은 주담대 ${ek(sw.잔대)} − 매도 중개보수 ${ek(sw.중개)}(부가세 포함)${num(CIN.자본) ? ` + 따로 가진 현금 ${ek(num(CIN.자본))}` : ""} = <b>가용 현금 ${ek(자본)}</b>${sw.순 < 0 ? `<br><span class="down">팔아도 대출을 다 못 갚아 ${ek(-sw.순)} 부족해요(이 부분은 계산에서 0으로 봤어요).</span>` : ""}</div>` : "";
   // 부대비용 + 가고 싶은 집 기준 추가 필요 현금
-  const tgY = TG && ALL.find(y => y.id === TG.id), tgA = tgY && (tgY.c["84"] && tgY.c["84"].시세 ? "84" : tgY.c["59"] && tgY.c["59"].시세 ? "59" : null);
+  const tgY = TG && ALL.find(y => y.id === TG.id), tgA = tgY && hasA(tgY, tArea(tgY)) ? tArea(tgY) : null;   // 가고 싶은 집에 저장한 평형
   let tgH = "";
   if (tgY && tgA) { const tp = Math.round(tgY.c[tgA].시세 / 1e4 * 10) / 10, q = r.at(tp);
     if (q) { const gap = Math.round((q.필요현금 - 자본) * 100) / 100;
