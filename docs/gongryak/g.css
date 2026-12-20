@@ -84,6 +84,7 @@ h2.sec .more{margin-left:auto;font:500 13px/1 var(--sans);color:var(--acc);lette
 .row .rt b{display:block;color:var(--ink);font:700 17px/1.2 var(--serif);letter-spacing:-.4px}
 .row .rt small{display:block;margin-top:3px;font-size:12px;font-weight:700}
 .up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--sub)}
+.row .rt b.up,.stat b.up{color:var(--up)}.row .rt b.down,.stat b.down{color:var(--down)}
 
 /* 카드 */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;margin:12px 0}
@@ -116,6 +117,7 @@ dl.dict dd{margin:2px 0 0;color:var(--txt)}
 
 /* 버튼·입력 */
 .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;border-radius:12px;border:1px solid var(--gl);background:var(--gc);color:var(--gt);font-weight:700;font-size:15.5px}
+.btn svg{width:19px;height:19px;flex:none}
 .btn.solid{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .btn.ghost{background:none;border-color:var(--line);color:var(--ink)}
 .btn.brown{background:var(--bc);border-color:var(--bl);color:var(--bt)}
@@ -175,9 +177,9 @@ dl.dict dd{margin:2px 0 0;color:var(--txt)}
 
 /* 아래 탭바 */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--tab);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.bar .wrap{display:grid;grid-template-columns:repeat(3,1fr);padding:0}
-.bar a{display:flex;align-items:center;justify-content:center;gap:7px;height:60px;color:var(--sub);font-size:14px;font-weight:600;border-top:2px solid transparent;margin-top:-1px}
-.bar a svg{width:21px;height:21px}
+.bar .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:0}
+.bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:60px;color:var(--sub);font-size:12px;font-weight:600;border-top:2px solid transparent;margin-top:-1px}
+.bar a svg{width:22px;height:22px}
 .bar a.on{color:var(--acc);background:var(--gc);border-top-color:var(--acc)}
 [data-theme=light] .bar a.on{background:var(--gc)}
 

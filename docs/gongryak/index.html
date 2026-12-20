@@ -11,7 +11,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=1">
+<link rel="stylesheet" href="g.css?v=2">
 </head>
 <body>
 <main class="wrap">
@@ -49,8 +49,8 @@
   </section>
 
   <div class="tiles">
-    <a class="tile" href="plan.html"><span id="tlC"></span>예산 계산</a>
-    <a class="tile" href="../beta/apt_map.html" target="_blank" rel="noopener"><span id="tlM"></span>지도로 보기 ↗</a>
+    <a class="tile" href="zone.html"><span id="tlC"></span>생활권 순위</a>
+    <a class="tile" href="map.html"><span id="tlM"></span>서울 지도</a>
     <a class="tile" href="#dict" id="toDict"><span id="tlG"></span>공략 용어</a>
   </div>
 
@@ -85,12 +85,12 @@
 
   <footer class="foot">아파트공략집 · 데이터 <a href="../beta/">아파트 데이터</a><br>투자 판단의 참고 자료이며, 실제 대출·세금은 은행·세무서에서 확인하세요.</footer>
 </main>
-<script src="g.js?v=1"></script>
+<script src="g.js?v=2"></script>
 <script>
 G.shell("home");
 const { $, esc, eok, I } = G;
 $("icW").innerHTML = I.wallet; $("icB").innerHTML = I.building; $("icA1").innerHTML = $("icA2").innerHTML = I.arrow;
-$("tlC").innerHTML = I.calc; $("tlM").innerHTML = I.map; $("tlG").innerHTML = I.guide; $("coachAv").innerHTML = I.guide;
+$("tlC").innerHTML = I.zone; $("tlM").innerHTML = I.map; $("tlG").innerHTML = I.guide; $("coachAv").innerHTML = I.guide;
 $("toDict").onclick = () => { $("dict").open = true; };
 if (location.hash === "#dict") $("dict").open = true;
 
@@ -130,7 +130,7 @@ function guRender() {
     if (TAB === "jr") return `<b>${x.전세가율.toFixed(0)}%</b><small class="mute">갭 ${eok(Math.round(x.현재 * (1 - x.전세가율 / 100)))}</small>`;
     return `<b>${x.거래.toLocaleString()}건</b><small class="mute">${eok(x.현재)}</small>`;
   };
-  $("guRows").innerHTML = show.map((x, i) => `<li><a class="row" href="find.html?g=${encodeURIComponent(x.n)}">
+  $("guRows").innerHTML = show.map((x, i) => `<li><a class="row" href="map.html?mode=gu&g=${encodeURIComponent(x.n)}">
     <span class="no">${i + 1}</span>
     <span class="th">${G.spark(x.sp, { c: x.yoy >= 0 ? "var(--up)" : "var(--down)" })}</span>
     <span class="bd"><b>${esc(x.n)}</b><small>84㎡ ${eok(x.현재)} · 전고점 ${x.고점대비 >= 0 ? "넘음" : "아래"}</small></span>
