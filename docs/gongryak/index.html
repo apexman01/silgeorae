@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191c1b">
+<meta name="description" content="서울 아파트, 예산으로 갈 수 있는 곳과 단지별 시세 흐름을 한 장씩 공략합니다.">
+<meta property="og:title" content="아파트공략집">
+<meta property="og:description" content="서울 아파트, 예산으로 갈 수 있는 곳과 단지별 시세 흐름을 한 장씩 공략합니다.">
+<title>아파트공략집 — 오늘의 공략</title>
+<script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="g.css?v=1">
+</head>
+<body>
+<main class="wrap">
+  <h1 class="pg">오늘의 공략</h1>
+  <p class="lead" id="lead">서울 아파트 실거래로 만든 공략집이에요.</p>
+
+  <div class="doors">
+    <a class="door g" href="plan.html">
+      <div class="ic"><span id="icW"></span><span id="icA1"></span></div>
+      <small>예산으로 시작</small><b>3분 공략</b><span>내 돈으로 갈 수 있는<br>생활권 찾기</span>
+    </a>
+    <a class="door b" href="find.html">
+      <div class="ic"><span id="icB"></span><span id="icA2"></span></div>
+      <small>단지로 시작</small><b>단지 공략</b><span>이름으로 찾아<br>시세·흐름 보기</span>
+    </a>
+  </div>
+  <a class="why" href="#how">이 공략집을 쓰는 법 →</a>
+
+  <section aria-labelledby="t1">
+    <h2 class="sr" id="t1">서울 25개 구 흐름</h2>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tabnote"><span id="tabDesc"></span><b id="tabCnt"></b></div>
+    <ul class="rows" id="guRows"><li><div class="skel"></div><div class="skel" style="width:60%"></div></li></ul>
+  </section>
+
+  <section class="card" aria-labelledby="t2">
+    <h3 id="t2">이번 달 공략 포인트</h3>
+    <ol class="pts" id="pts"><li><div class="skel"></div></li></ol>
+  </section>
+
+  <section aria-labelledby="t3">
+    <h2 class="sec" id="t3">전고점을 넘어선 대장 단지<a class="more" href="find.html">단지 찾기 ›</a></h2>
+    <p class="lead" style="margin:-4px 0 0">2021~22년 최고가보다 비싸게 거래된 생활권 대표 단지, 최근 거래 순</p>
+    <ul class="rows" id="peakRows"><li><div class="skel"></div></li></ul>
+  </section>
+
+  <div class="tiles">
+    <a class="tile" href="plan.html"><span id="tlC"></span>예산 계산</a>
+    <a class="tile" href="../beta/apt_map.html" target="_blank" rel="noopener"><span id="tlM"></span>지도로 보기 ↗</a>
+    <a class="tile" href="#dict" id="toDict"><span id="tlG"></span>공략 용어</a>
+  </div>
+
+  <div class="coach"><div class="av" id="coachAv"></div><p id="coachTx">처음이면 <b>3분 공략</b>부터 해 보세요. 자본과 소득만 넣으면 갈 수 있는 생활권이 나와요.</p></div>
+
+  <details class="acc" id="how">
+    <summary>공략집 쓰는 법</summary>
+    <div class="in">
+      <ol class="pts">
+        <li><b>3분 공략</b>에서 내 자본·소득을 넣으면 대출 규칙(LTV·DSR·주담대 한도)으로 살 수 있는 최대 가격을 계산해요.</li>
+        <li>그 가격으로 갈 수 있는 <b>생활권과 단지</b>가 나와요. 단지를 누르면 공략 카드가 열려요.</li>
+        <li>마음에 드는 단지는 <b>☆ 담기</b>로 내 공략에 모아 두고, 시세가 바뀌면 다시 확인하세요.</li>
+      </ol>
+    </div>
+  </details>
+  <details class="acc" id="dict">
+    <summary>공략 용어 사전</summary>
+    <div class="in">
+      <dl class="dict">
+        <dt>시세</dt><dd>4층 이상 최근 3건 실거래의 중간값. 한 건이 튀어도 덜 흔들리게 했어요.</dd>
+        <dt>전고점</dt><dd>2021~22년 상승장에서 찍은 최고 실거래가.</dd>
+        <dt>회복률</dt><dd>전고점에서 떨어진 만큼을 지금 얼마나 되찾았는지(100% = 전고점 회복).</dd>
+        <dt>전세가율</dt><dd>매매가 대비 전세가 비율. 높을수록 매매와 전세의 차이(갭)가 작아요.</dd>
+        <dt>생활권</dt><dd>같은 역·학군·상권을 쓰는 동네 묶음. 같은 구라도 생활권마다 가격대가 달라요.</dd>
+      </dl>
+    </div>
+  </details>
+  <details class="acc">
+    <summary>자료는 어디서 오나요</summary>
+    <div class="in" id="src">국토교통부 아파트 매매·전월세 실거래가(해제·직거래 제외)를 매일 모아 계산해요. 대출·세금 규칙은 <a href="../beta/terms.html" style="color:var(--acc)">아파트 데이터</a>와 같은 규칙 파일을 써요.</div>
+  </details>
+
+  <footer class="foot">아파트공략집 · 데이터 <a href="../beta/">아파트 데이터</a><br>투자 판단의 참고 자료이며, 실제 대출·세금은 은행·세무서에서 확인하세요.</footer>
+</main>
+<script src="g.js?v=1"></script>
+<script>
+G.shell("home");
+const { $, esc, eok, I } = G;
+$("icW").innerHTML = I.wallet; $("icB").innerHTML = I.building; $("icA1").innerHTML = $("icA2").innerHTML = I.arrow;
+$("tlC").innerHTML = I.calc; $("tlM").innerHTML = I.map; $("tlG").innerHTML = I.guide; $("coachAv").innerHTML = I.guide;
+$("toDict").onclick = () => { $("dict").open = true; };
+if (location.hash === "#dict") $("dict").open = true;
+
+// ── 서울 25개 구: 탭마다 다른 기준으로 줄 세우기 ──
+const TABS = [
+  ["up", "1년 상승", "84㎡ 중간값, 1년 전 대비"],
+  ["peak", "전고점 비교", "2021~22년 최고가 대비 지금"],
+  ["price", "비싼 순", "84㎡ 3개월 중간값"],
+  ["jr", "전세가율", "높을수록 갭이 작아요"],
+  ["vol", "거래 많은 곳", "최근 6개월 84㎡ 거래"],
+];
+let GU = [], TAB = "up", ALLROWS = false;
+G.get("gu.json").then(g => {
+  const M = g.월;
+  $("lead").textContent = `${String(g.기준월).slice(0, 4)}년 ${+String(g.기준월).slice(4)}월 실거래 기준 · ${g.자료갱신.slice(5).replace("-", ".")} 갱신`;
+  GU = Object.entries(g.구).map(([n, s]) => {
+    const a = s.매매, last = a[a.length - 1] != null ? a[a.length - 1] : s.현재, y1 = a[a.length - 13];
+    return { n, y1, 현재: s.현재, yoy: y1 ? (last / y1 - 1) * 100 : null, 고점대비: s.고점대비, 전고점: s.전고점, 회복률: s.회복률, 전세가율: s.전세가율, 거래: s.거래6개월, sp: a.slice(-24) };
+  });
+  $("tabs").innerHTML = TABS.map(([k, l]) => `<button role="tab" data-k="${k}" aria-selected="${k === TAB}" class="${k === TAB ? "on" : ""}">${l}</button>`).join("");
+  $("tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; TAB = b.dataset.k; ALLROWS = false; [...$("tabs").children].forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); guRender(); };
+  guRender();
+  points();
+}).catch(() => { $("guRows").innerHTML = '<li class="empty">자료를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</li>'; });
+
+function guRender() {
+  const T = TABS.find(t => t[0] === TAB);
+  const key = { up: "yoy", peak: "고점대비", price: "현재", jr: "전세가율", vol: "거래" }[TAB];
+  const L = GU.filter(x => x[key] != null).sort((a, b) => b[key] - a[key]);
+  const show = ALLROWS ? L : L.slice(0, 5);
+  $("tabDesc").textContent = T[2];
+  $("tabCnt").innerHTML = ALLROWS ? "" : `<a href="#" id="allBtn">전체 ${L.length}개 ›</a>`;
+  const right = x => {
+    if (TAB === "up") return `<b class="${x.yoy >= 0 ? "up" : "down"}">${G.pct(x.yoy)}</b><small class="mute">1년 전 ${eok(x.y1)}</small>`;
+    if (TAB === "peak") return `<b class="${x.고점대비 >= 0 ? "up" : "down"}">${G.pct(x.고점대비)}</b><small class="mute">전고점 ${eok(x.전고점)}</small>`;
+    if (TAB === "price") return `<b>${eok(x.현재)}</b><small class="${x.yoy >= 0 ? "up" : "down"}">1년 ${G.pct(x.yoy)}</small>`;
+    if (TAB === "jr") return `<b>${x.전세가율.toFixed(0)}%</b><small class="mute">갭 ${eok(Math.round(x.현재 * (1 - x.전세가율 / 100)))}</small>`;
+    return `<b>${x.거래.toLocaleString()}건</b><small class="mute">${eok(x.현재)}</small>`;
+  };
+  $("guRows").innerHTML = show.map((x, i) => `<li><a class="row" href="find.html?g=${encodeURIComponent(x.n)}">
+    <span class="no">${i + 1}</span>
+    <span class="th">${G.spark(x.sp, { c: x.yoy >= 0 ? "var(--up)" : "var(--down)" })}</span>
+    <span class="bd"><b>${esc(x.n)}</b><small>84㎡ ${eok(x.현재)} · 전고점 ${x.고점대비 >= 0 ? "넘음" : "아래"}</small></span>
+    <span class="rt">${right(x)}</span></a></li>`).join("");
+  const ab = $("allBtn"); if (ab) ab.onclick = e => { e.preventDefault(); ALLROWS = true; guRender(); };
+}
+
+function points() {
+  const over = GU.filter(x => x.고점대비 >= 0).sort((a, b) => b.고점대비 - a.고점대비);
+  const up = GU.filter(x => x.yoy != null).sort((a, b) => b.yoy - a.yoy);
+  const jr = GU.slice().sort((a, b) => b.전세가율 - a.전세가율);
+  const P = [
+    `서울 25개 구 중 <b>${over.length}개 구</b>가 2021~22년 전고점을 넘었어요.${over[0] ? ` 가장 크게 넘은 곳은 <b>${esc(over[0].n)}</b>(<span class="up">${G.pct(over[0].고점대비)}</span>).` : ""}`,
+    `지난 1년 가장 많이 오른 구는 <b>${esc(up[0].n)}</b>(<span class="up">${G.pct(up[0].yoy)}</span>), 가장 덜 오른 구는 <b>${esc(up[up.length - 1].n)}</b>(${G.pct(up[up.length - 1].yoy)})예요.`,
+    `전세가율이 가장 높은 <b>${esc(jr[0].n)}</b>(${jr[0].전세가율.toFixed(0)}%)는 84㎡ 기준 매매와 전세 차이가 약 <b>${eok(Math.round(jr[0].현재 * (1 - jr[0].전세가율 / 100)))}</b>이에요.`,
+  ];
+  $("pts").innerHTML = P.map(p => `<li>${p}</li>`).join("");
+}
+
+// ── 전고점을 넘어선 대장 단지: cx.json(생활권 대표 단지) ──
+G.get("cx.json").then(c => {
+  const L = [];
+  Object.entries(c.단지).forEach(([g, zs]) => Object.entries(zs).forEach(([z, xs]) => xs.forEach(x => {
+    const A = x["84"] && x["84"].전고점 ? "84" : x["59"] && x["59"].전고점 ? "59" : null; if (!A) return;
+    const s = x[A]; if (!s.시세 || !s.시세근거 || s.시세 <= s.전고점[0]) return;
+    L.push({ id: g + "|" + z + "|" + x.이름, n: x.이름, g, z, A, 시세: s.시세, 고점: s.전고점[0], 최근: s.시세근거.최근, d: (s.시세 / s.전고점[0] - 1) * 100 });
+  })));
+  L.sort((a, b) => b.최근 - a.최근 || b.d - a.d);
+  $("peakRows").innerHTML = L.slice(0, 5).map(x => `<li><a class="row" href="apt.html?id=${encodeURIComponent(x.id)}&a=${x.A}">
+    <span class="bd"><b>${esc(x.n)}</b><small>${esc(x.g)} · ${esc(x.z)} · ${x.A}㎡</small><span class="tg">${G.ymd(x.최근)} 거래</span></span>
+    <span class="rt"><b>${eok(x.시세)}</b><small class="up">전고점 ${G.pct(x.d)}</small></span></a></li>`).join("") || '<li class="empty">아직 전고점을 넘은 대표 단지가 없어요.</li>';
+}).catch(() => { $("peakRows").innerHTML = '<li class="empty">자료를 불러오지 못했어요.</li>'; });
+
+// 담아 둔 단지가 있으면 코치 말 바꾸기
+const sv = G.saved();
+if (sv.length) $("coachTx").innerHTML = `내 공략에 <b>${sv.length}개 단지</b>를 담아 두었어요. <a href="me.html" style="color:var(--acc);font-weight:700">지금 시세 확인 ›</a>`;
+</script>
+</body>
+</html>

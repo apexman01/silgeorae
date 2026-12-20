@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191c1b">
+<title>내 공략 — 아파트공략집</title>
+<script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="g.css?v=1">
+<style>
+  .li .del{flex:none;width:36px;height:36px;border:0;background:none;color:var(--sub);border-radius:8px;display:grid;place-items:center;font-size:20px;line-height:1}
+  .li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+  .li:last-child{border-bottom:0}
+  .li .row{flex:1;border:0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="pg">내 공략</h1>
+  <p class="lead">담아 둔 단지를 지금 시세로 다시 봐요. 이 기기에만 저장돼요.</p>
+  <div id="bud"></div>
+  <h2 class="sec">담은 단지<span class="more" id="cnt"></span></h2>
+  <ul class="rows" id="list"><li><div class="skel"></div></li></ul>
+</main>
+<script src="../beta/cap.js?v=1"></script>
+<script src="g.js?v=1"></script>
+<script>
+G.shell("me");
+const { $, esc, eok, I } = G;
+let AP, MAXB = null;
+Promise.all([G.apts(), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
+  AP = a;
+  const IN = G.store.get("gongryak_cap", null);
+  if (IN && IN.자본 && IN.소득 && R) { try { const r = CAP.calc(R, { 자본: +IN.자본, 연소득: +IN.소득 / 1e4, 금리: R.DSR.기본금리_가정, 생애최초: !!IN.첫 }); MAXB = r.최대 ? Math.round(r.최대.가격 * 1e4) : null; } catch (e) {} }
+  $("bud").innerHTML = MAXB
+    ? `<a class="big" href="plan.html" style="display:block"><small>내 예산 · 현금 ${IN.자본}억 · 소득 ${(+IN.소득).toLocaleString()}만</small><b>${eok(MAXB)}</b><span>까지 살 수 있어요. 바꾸려면 눌러서 3분 공략으로 →</span></a>`
+    : `<a class="big brown" href="plan.html" style="display:block"><small>아직 예산이 없어요</small><b>3분 공략</b><span>예산을 넣으면 담은 단지마다 남는 돈·부족한 돈이 나와요 →</span></a>`;
+  render();
+});
+
+function render() {
+  const S = G.saved().map(s => ({ s, x: AP.byId[s.id] })).filter(o => o.x);
+  $("cnt").textContent = S.length ? S.length + "곳" : "";
+  if (!S.length) {
+    $("list").innerHTML = `<li class="empty"><b>아직 담은 단지가 없어요</b>단지 공략 카드에서 ☆ 내 공략에 담기를 눌러 보세요.<div style="margin-top:16px"><a class="btn" href="find.html">${I.search}단지 찾으러 가기</a></div></li>`;
+    return;
+  }
+  $("list").innerHTML = S.map(({ s, x }) => {
+    const A = x[s.area] && x[s.area][0] ? s.area : G.defA(x), p = x[A] && x[A][0];
+    const diff = MAXB && p ? MAXB - p : null;
+    return `<li class="li"><a class="row" href="apt.html?id=${encodeURIComponent(x.id)}&a=${A}">
+      <span class="bd"><b>${esc(x.n)}</b><small>${esc(x.g)} · ${esc(x.z)} · ${A}㎡</small></span>
+      <span class="rt"><b>${eok(p)}</b>${diff != null ? `<small class="${diff >= 0 ? "down" : "up"}">${diff >= 0 ? eok(diff) + " 여유" : eok(-diff) + " 부족"}</small>` : `<small class="mute">전세 ${eok(x[A] && x[A][1])}</small>`}</span></a>
+      <button class="del" type="button" data-id="${esc(x.id)}" aria-label="${esc(x.n)} 빼기">×</button></li>`;
+  }).join("");
+}
+$("list").onclick = e => {
+  const b = e.target.closest(".del"); if (!b) return;
+  G.toggleSave(b.dataset.id); render(); G.toast("뺐어요");
+};
+</script>
+</body>
+</html>

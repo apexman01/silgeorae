@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191c1b">
+<title>단지 공략 — 아파트공략집</title>
+<script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="g.css?v=1">
+<style>
+  .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
+  h1.pg{margin-top:4px}
+  .meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;color:var(--sub);font-size:13.5px}
+  .trs{list-style:none;margin:0;padding:0}
+  .trs li{display:grid;grid-template-columns:76px 1fr auto;gap:8px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .trs li:last-child{border-bottom:0}
+  .trs time{color:var(--sub);font-variant-numeric:tabular-nums}
+  .trs b{color:var(--ink);font:700 16px/1 var(--serif)}
+  .save.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+  .save svg,.btn svg{width:19px;height:19px}
+</style>
+</head>
+<body>
+<main class="wrap" id="m">
+  <p class="crumb" id="crumb">&nbsp;</p>
+  <h1 class="pg" id="nm">불러오는 중…</h1>
+  <div class="meta"><span id="meta"></span><div class="seg" id="seg" role="group" aria-label="평형" hidden></div></div>
+  <div id="body"><div class="skel"></div><div class="skel" style="width:70%"></div></div>
+</main>
+<script src="../beta/cap.js?v=1"></script>
+<script src="g.js?v=1"></script>
+<script>
+G.shell("find", { back: "find.html" });
+const { $, esc, eok, I } = G;
+const Q = G.qs(), ID = Q.id;
+let AREA = Q.a, X = null, DT = null, AP = null, RULES = null;
+
+Promise.all([G.apts(), G.detail(ID), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, d, r]) => {
+  AP = a; X = a.byId[ID]; DT = d; RULES = r;
+  if (!X && !d) { $("nm").textContent = "단지를 찾지 못했어요"; $("body").innerHTML = '<p class="empty"><a class="btn ghost" href="find.html">단지 찾기로</a></p>'; return; }
+  const sv = G.saved().find(q => q.id === ID);
+  const areas = ["84", "59"].filter(A => (d && d.c[A] && d.c[A].시세) || G.has(X, A));
+  if (!areas.includes(AREA)) AREA = sv && areas.includes(sv.area) ? sv.area : areas[0] || "84";
+  G.seen(ID);
+  const [g, z] = ID.split("|");
+  document.title = `${(X || {}).n || d.c.이름} — 아파트공략집`;
+  $("crumb").textContent = `${g} · ${z}${X && X.d ? " · " + X.d : ""}`;
+  $("nm").textContent = (X && X.n) || d.c.이름;
+  const y = (X && X.y) || (d && d.c.준공), h = (X && X.h) || (d && d.c.세대수);
+  $("meta").textContent = [y ? y + "년 준공" : "", h ? h.toLocaleString() + "세대" : ""].filter(Boolean).join(" · ");
+  if (areas.length > 1) {
+    $("seg").hidden = false;
+    $("seg").innerHTML = areas.slice().sort().map(A => `<button type="button" data-v="${A}">${A}㎡</button>`).join("");
+    $("seg").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.v === AREA) return; AREA = b.dataset.v; G.setArea(ID, AREA); history.replaceState(null, "", `?id=${encodeURIComponent(ID)}&a=${AREA}`); render(); };
+  }
+  render();
+}).catch(() => { $("body").innerHTML = '<p class="empty">자료를 불러오지 못했어요.</p>'; });
+
+function budget() {
+  const IN = G.store.get("gongryak_cap", null);
+  if (!IN || !RULES || !IN.자본 || !IN.소득) return null;
+  try { const r = CAP.calc(RULES, { 자본: +IN.자본, 연소득: +IN.소득 / 1e4, 금리: RULES.DSR.기본금리_가정, 생애최초: !!IN.첫 }); return r.최대 ? Math.round(r.최대.가격 * 1e4) : null; } catch (e) { return null; }
+}
+
+function render() {
+  [...$("seg").children].forEach(b => b.classList.toggle("on", b.dataset.v === AREA));
+  const A = AREA, c = DT && DT.c[A], row = X && X[A];
+  const 시세 = (c && c.시세) || (row && row[0]), 전세 = (c && c.전세 && c.전세[0]) || (row && row[1]);
+  const 근거 = c && c.시세근거, 고점 = c && c.전고점;
+  const jr = 시세 && 전세 ? Math.round(전세 / 시세 * 100) : null;
+  const pk = 고점 ? (시세 / 고점[0] - 1) * 100 : null;
+  // 같은 생활권 안 순위
+  const peers = AP.단지.filter(q => q.g === X?.g && q.z === X?.z && q[A] && q[A][0]).sort((a, b) => b[A][0] - a[A][0]);
+  const rk = peers.findIndex(q => q.id === ID) + 1;
+  const MAXB = budget();
+
+  const memo = [];
+  if (고점) memo.push(`2021~22년 전고점 <b>${eok(고점[0])}</b>(${G.ymd(고점[1])})보다 <b class="${pk >= 0 ? "up" : "down"}">${G.pct(pk)}</b> ${pk >= 0 ? "위에서" : "아래에서"} 거래되고 있어요.`);
+  else if (c && c.사이클 && c.사이클.이유 === "신축") memo.push(`2021년 이후 입주한 <b>신축</b>이라 전고점과 비교하지 않아요.`);
+  if (시세 && 전세) memo.push(`전세를 끼고 사려면 약 <b>${eok(시세 - 전세)}</b>이 필요해요(전세가율 ${jr}%).`);
+  if (rk > 0) memo.push(`${esc(X.z)} 생활권 ${A}㎡ 단지 <b>${peers.length}곳 중 ${rk}번째</b>로 비싸요.`);
+  if (MAXB && 시세) memo.push(MAXB >= 시세 ? `내 예산(최대 ${eok(MAXB)})으로 <b class="down">${eok(MAXB - 시세)} 여유</b>가 있어요.` : `내 예산(최대 ${eok(MAXB)})보다 <b class="up">${eok(시세 - MAXB)} 부족</b>해요.`);
+  else memo.push(`<a href="plan.html" style="color:var(--acc);font-weight:700">3분 공략</a>에서 예산을 넣으면 이 단지까지 남는 돈·부족한 돈을 알려 줘요.`);
+
+  const on = G.isSaved(ID);
+  $("body").innerHTML = `
+    <div class="big">
+      <small>${A}㎡ 시세</small><b>${시세 ? eok(시세) : "거래 없음"}</b>
+      <span>${근거 ? `${esc(근거.층조건)} 최근 ${근거.건수}건 중간값 · 마지막 거래 ${G.ymd(근거.최근)}` : "생활권 목록 기준 시세"}</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>전세</small><b>${전세 ? eok(전세) : "-"}</b><em>${jr ? "전세가율 " + jr + "%" : "&nbsp;"}</em></div>
+      <div class="stat"><small>전고점</small><b>${고점 ? eok(고점[0]) : "-"}</b><em>${고점 ? G.ym(String(고점[1]).slice(0, 6)) : c && c.사이클 && c.사이클.이유 === "신축" ? "신축" : "&nbsp;"}</em></div>
+      <div class="stat"><small>1년 거래</small><b>${c && c.건수12 != null ? c.건수12 + "건" : "-"}</b><em>${A}㎡ 매매</em></div>
+    </div>
+    <div class="btns">
+      <button class="btn save${on ? " on" : ""}" id="save" type="button" aria-pressed="${on}">${on ? I.starF + "담았어요" : I.star + "내 공략에 담기"}</button>
+      <a class="btn brown" href="${G.naver(X ? X.q || X.n : DT.c.검색명)}" target="_blank" rel="noopener">네이버 매물 ${I.ext}</a>
+    </div>
+    <section class="card"><h3>공략 메모</h3><ol class="pts">${memo.map(m => `<li>${m}</li>`).join("")}</ol></section>
+    ${c && c.월별 && c.월별.length > 1 ? `<section class="card"><h3>${A}㎡ 가격 흐름</h3><div class="chart">${G.chart(c.월별, { ref: 고점 ? [{ y: 고점[0], t: "전고점", c: "var(--warn)" }] : [], label: A + "㎡ 월별 실거래 중간값" })}</div><p class="mute" style="font-size:12px;margin-top:6px">월별 실거래 중간값 · 거래 없는 달은 건너뜀</p></section>` : ""}
+    ${근거 && 근거.거래 && 근거.거래.length ? `<section class="card"><h3>시세를 만든 최근 거래</h3><ul class="trs">${근거.거래.slice().reverse().map(t => `<li><time>${G.ymd(t[0])}</time><span class="mute">${t[2]}층 · ${esc(t[3])}</span><b>${eok(t[1])}</b></li>`).join("")}</ul></section>` : ""}
+    ${peers.length > 1 ? `<h2 class="sec">${esc(X.z)}의 다른 단지<a class="more" href="find.html?g=${encodeURIComponent(X.g)}&z=${encodeURIComponent(X.z)}&a=${A}">전체 ›</a></h2>
+      <ul class="rows">${peers.filter(q => q.id !== ID).sort((a, b) => Math.abs(a[A][0] - 시세) - Math.abs(b[A][0] - 시세)).slice(0, 4).map(q => `<li><a class="row" href="apt.html?id=${encodeURIComponent(q.id)}&a=${A}"><span class="bd"><b>${esc(q.n)}</b><small>${esc(q.d)} · ${q.y ? q.y + "년" : ""}${q.h ? " · " + q.h.toLocaleString() + "세대" : ""}</small></span><span class="rt"><b>${eok(q[A][0])}</b>${q[A][0] === 시세 ? '<small class="mute">같은 값</small>' : `<small class="${q[A][0] > 시세 ? "up" : "down"}">${q[A][0] > 시세 ? "+" : "−"}${eok(Math.abs(q[A][0] - 시세))}</small>`}</span></a></li>`).join("")}</ul>` : ""}
+    <footer class="foot">국토교통부 실거래가 · 해제·직거래 제외</footer>`;
+  $("save").onclick = () => { const now = G.toggleSave(ID, AREA); G.toast(now ? "내 공략에 담았어요" : "내 공략에서 뺐어요"); render(); };
+}
+</script>
+</body>
+</html>

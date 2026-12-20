@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191c1b">
+<title>단지 찾기 — 아파트공략집</title>
+<script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="g.css?v=1">
+<style>
+  .sbox{position:sticky;top:56px;z-index:10;background:var(--bg);padding:6px 0 4px}
+  .ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 0}
+  .zh{display:flex;align-items:baseline;gap:8px;margin:26px 0 2px;color:var(--ink);font:700 18px/1.4 var(--serif);letter-spacing:-.4px;scroll-margin-top:170px}
+  .zh small{font:500 12.5px/1.4 var(--sans);color:var(--sub);letter-spacing:0}
+  .zd{margin:0 0 2px;color:var(--sub);font-size:13px}
+  .zh.hl{color:var(--acc)}
+  .budf{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--txt);font-size:13px;font-weight:600}
+  .budf.on{background:var(--gc);border-color:var(--gl);color:var(--gt)}
+  .row.over{opacity:.45}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="pg">단지 찾기</h1>
+  <div class="sbox">
+    <label class="inp"><span id="icS"></span><span class="sr">단지 검색</span><input id="q" type="search" placeholder="단지 이름, 동, 생활권" enterkeyhint="search"></label>
+  </div>
+  <div id="recent"></div>
+  <div class="chips" id="guChips" role="tablist" aria-label="구"></div>
+  <div class="ctl">
+    <div class="seg" id="seg" role="group" aria-label="평형"><button type="button" data-v="84">84㎡</button><button type="button" data-v="59">59㎡</button></div>
+    <button type="button" class="budf" id="budf" hidden></button>
+  </div>
+  <div id="list"><div class="skel"></div><div class="skel" style="width:70%"></div></div>
+</main>
+<script src="g.js?v=1"></script>
+<script>
+G.shell("find");
+const { $, esc, eok, I } = G;
+$("icS").innerHTML = I.search;
+const Q = G.qs(), FK = "gongryak_find";
+const ST = Object.assign({ g: "강남구", a: "84" }, G.store.get(FK, {}));
+if (Q.g) ST.g = Q.g;
+if (Q.a === "59" || Q.a === "84") ST.a = Q.a;
+const MAX = +Q.max || null;
+let BUD = !!MAX, AP, ZN = [], GUS = [];
+
+Promise.all([G.apts(), G.get("cx_zones.json")]).then(([a, z]) => {
+  AP = a; ZN = z.생활권;
+  GUS = [...new Set(a.단지.map(x => x.g))].sort((x, y) => x.localeCompare(y, "ko"));
+  if (!GUS.includes(ST.g)) ST.g = GUS[0];
+  $("guChips").innerHTML = GUS.map(g => `<button role="tab" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+  $("guChips").onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.g = b.dataset.g; $("q").value = ""; save(); render(); };
+  if (MAX) { $("budf").hidden = false; $("budf").onclick = () => { BUD = !BUD; render(); }; }
+  recent();
+  render();
+  if (Q.z) { const h = document.querySelector(`[data-z="${CSS.escape(Q.z)}"]`); if (h) { h.classList.add("hl"); setTimeout(() => h.scrollIntoView({ block: "start" }), 60); } }
+}).catch(() => { $("list").innerHTML = '<p class="empty">자료를 불러오지 못했어요.</p>'; });
+
+$("seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.a = b.dataset.v; save(); render(); };
+let tq; $("q").oninput = () => { clearTimeout(tq); tq = setTimeout(render, 120); };
+const save = () => G.store.set(FK, { g: ST.g, a: ST.a });
+
+function row(x) {
+  const A = ST.a, p = x[A] && x[A][0], o = A === "84" ? "59" : "84", op = x[o] && x[o][0];
+  const over = BUD && MAX && (!p || p > MAX);
+  return `<li><a class="row${over ? " over" : ""}" href="apt.html?id=${encodeURIComponent(x.id)}&a=${p ? A : o}">
+    <span class="bd"><b>${esc(x.n)}</b><small>${esc(x.z)} · ${esc(x.d)} · ${x.y ? esc(x.y) + "년" : ""}${x.h ? " · " + x.h.toLocaleString() + "세대" : ""}</small>${x.r ? '<span class="tg">생활권 대표</span>' : ""}</span>
+    <span class="rt">${p ? `<b>${eok(p)}</b><small class="mute">전세 ${eok(x[A][1])}</small>` : `<b class="mute" style="font-size:14px">${A}㎡ 없음</b>`}${op && !p ? `<small class="mute">${o}㎡ ${eok(op)}</small>` : ""}</span></a></li>`;
+}
+
+function render() {
+  [...$("seg").children].forEach(b => b.classList.toggle("on", b.dataset.v === ST.a));
+  const q = $("q").value.trim().replace(/\s+/g, "");
+  $("guChips").style.display = q ? "none" : "";
+  $("recent").style.display = q ? "none" : "";
+  if (MAX) { $("budf").textContent = BUD ? `${eok(MAX)} 이하만 ✓` : `${eok(MAX)} 이하만`; $("budf").classList.toggle("on", BUD); }
+  if (q) {
+    const lo = q.toLowerCase(), hit = s => s && s.replace(/\s+/g, "").toLowerCase().includes(lo);
+    const L = AP.단지.filter(x => hit(x.n) || hit(x.q) || hit(x.d) || hit(x.z) || hit(x.g))
+      .map(x => ({ x, s: (x.n.replace(/\s+/g, "").toLowerCase().startsWith(lo) ? 3 : hit(x.n) || hit(x.q) ? 2 : 1) * 1e6 + (x.h || 0) }))
+      .sort((a, b) => b.s - a.s).slice(0, 40).map(o => o.x);
+    $("list").innerHTML = L.length ? `<p class="tabnote"><span>검색 결과 ${L.length}${L.length === 40 ? "+" : ""}곳</span></p><ul class="rows">${L.map(row).join("")}</ul>` : `<p class="empty"><b>찾는 단지가 없어요</b>이름 일부나 동 이름으로 다시 찾아보세요.</p>`;
+    return;
+  }
+  [...$("guChips").children].forEach(b => { const on = b.dataset.g === ST.g; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (on) b.scrollIntoView({ inline: "center", block: "nearest" }); });
+  const A = ST.a, zs = ZN.filter(z => z.구 === ST.g);
+  const by = {}; AP.단지.filter(x => x.g === ST.g).forEach(x => (by[x.z] = by[x.z] || []).push(x));
+  const names = zs.map(z => z.이름).concat(Object.keys(by).filter(n => !zs.some(z => z.이름 === n)));
+  $("list").innerHTML = names.map(n => {
+    const z = zs.find(q => q.이름 === n), L = (by[n] || []).slice().sort((a, b) => ((b[A] && b[A][0]) || 0) - ((a[A] && a[A][0]) || 0));
+    if (!L.length) return "";
+    const okN = MAX ? L.filter(x => x[A] && x[A][0] && x[A][0] <= MAX).length : null;
+    return `<h2 class="zh" data-z="${esc(n)}">${esc(n)}<small>${L.length}곳${okN != null ? ` · 예산 안 ${okN}곳` : ""}</small></h2>${z && z.설명 ? `<p class="zd">${esc(z.설명)}</p>` : ""}<ul class="rows">${L.map(row).join("")}</ul>`;
+  }).join("") || '<p class="empty">이 구에는 아직 단지 자료가 없어요.</p>';
+}
+
+function recent() {
+  const R = G.recent().map(id => AP.byId[id]).filter(Boolean).slice(0, 3);
+  if (!R.length) return;
+  $("recent").innerHTML = `<p class="tabnote" style="margin-top:10px"><span>최근 본 단지</span></p><ul class="rows">${R.map(x => `<li><a class="row" style="padding:10px 0" href="apt.html?id=${encodeURIComponent(x.id)}"><span class="bd"><b style="font-size:14.5px">${esc(x.n)}</b><small>${esc(x.g)} · ${esc(x.z)}</small></span><span class="rt"><b style="font-size:15px">${eok((x["84"] || x["59"] || [])[0])}</b></span></a></li>`).join("")}</ul>`;
+}
+</script>
+</body>
+</html>
