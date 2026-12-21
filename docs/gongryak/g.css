@@ -189,3 +189,7 @@ dl.dict dd{margin:2px 0 0;color:var(--txt)}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .skel{height:14px;border-radius:6px;background:var(--card2);margin:8px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 지도 위 팝업 안(iframe)에서 열린 공략 카드 */
+body.embed{padding-bottom:28px}
+body.embed .toast{bottom:24px}

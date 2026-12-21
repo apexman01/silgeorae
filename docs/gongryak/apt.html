@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=2">
+<link rel="stylesheet" href="g.css?v=3">
 <style>
   .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
   h1.pg{margin-top:4px}
@@ -30,7 +30,7 @@
   <div id="body"><div class="skel"></div><div class="skel" style="width:70%"></div></div>
 </main>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=2"></script>
+<script src="g.js?v=3"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -44,6 +44,7 @@ Promise.all([G.apts(), G.detail(ID), fetch("../beta/data/rules.json", { cache: "
   const areas = ["84", "59"].filter(A => (d && d.c[A] && d.c[A].시세) || G.has(X, A));
   if (!areas.includes(AREA)) AREA = sv && areas.includes(sv.area) ? sv.area : areas[0] || "84";
   G.seen(ID);
+  if (G.EMB && parent !== window) parent.postMessage({ t: "apt", id: ID, n: (X && X.n) || d.c.이름 }, location.origin);
   const [g, z] = ID.split("|");
   document.title = `${(X || {}).n || d.c.이름} — 아파트공략집`;
   $("crumb").innerHTML = `<a href="zone.html?g=${encodeURIComponent(g)}&z=${encodeURIComponent(z)}" style="color:inherit">${esc(g)} · ${esc(z)} 생활권 ›</a>${X && X.d ? `<span class="mute" style="font-weight:500"> · ${esc(X.d)}</span>` : ""}`;
@@ -99,8 +100,8 @@ function render() {
       <button class="btn save${on ? " on" : ""}" id="save" type="button" aria-pressed="${on}">${on ? I.starF + "담았어요" : I.star + "내 공략에 담기"}</button>
       <a class="btn brown" href="${G.naver(X ? X.q || X.n : DT.c.검색명)}" target="_blank" rel="noopener">네이버 매물 ${I.ext}</a>
     </div>
-    <div class="btns" style="margin-top:-6px">
-      <a class="btn ghost" href="map.html?mode=apt&id=${encodeURIComponent(ID)}">${I.map}지도에서 보기</a><a class="btn ghost" href="zone.html?g=${encodeURIComponent(X ? X.g : "")}&z=${encodeURIComponent(X ? X.z : "")}&a=${A}">${I.zone}생활권 비교</a>
+    <div class="btns" style="margin-top:-6px${G.EMB ? ";grid-template-columns:1fr" : ""}">
+      ${G.EMB ? "" : `<a class="btn ghost" href="map.html?mode=apt&id=${encodeURIComponent(ID)}">${I.map}지도에서 보기</a>`}<a class="btn ghost" href="zone.html?g=${encodeURIComponent(X ? X.g : "")}&z=${encodeURIComponent(X ? X.z : "")}&a=${A}">${I.zone}생활권 비교</a>
     </div>
     <section class="card"><h3>공략 메모</h3><ol class="pts">${memo.map(m => `<li>${m}</li>`).join("")}</ol></section>
     ${c && c.월별 && c.월별.length > 1 ? `<section class="card"><h3>${A}㎡ 가격 흐름</h3><div class="chart">${G.chart(c.월별, { ref: 고점 ? [{ y: 고점[0], t: "전고점", c: "var(--warn)" }] : [], label: A + "㎡ 월별 실거래 중간값" })}</div><p class="mute" style="font-size:12px;margin-top:6px">월별 실거래 중간값 · 거래 없는 달은 건너뜀</p></section>` : ""}

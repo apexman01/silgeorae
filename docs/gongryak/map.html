@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=2">
+<link rel="stylesheet" href="g.css?v=3">
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=sg6ebsfsa3"></script>
 <style>
   .mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0}
@@ -64,18 +64,18 @@
   .pin.sel b{outline:3px solid #e7c27a;outline-offset:1px}
   .dot{width:11px;height:11px;border-radius:50%;background:#3e5c4a;border:2px solid #fff;transform:translate(-50%,-50%)}
   .dot.b1{background:#2f6b4c}.dot.b2{background:#c9ad7c}.dot.dim{opacity:.4}
-  .sheet{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:25;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.25);transform:translateY(110%);transition:transform .25s}
-  .sheet.show{transform:none}
-  .sheet .wrap{padding-top:8px;padding-bottom:14px}
-  .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
-  .sheet .x{position:absolute;right:10px;top:10px}
-  .sheet h2{margin:0;color:var(--ink);font:700 19px/1.35 var(--serif);letter-spacing:-.5px;padding-right:40px}
-  .sheet .sub{color:var(--sub);font-size:12.5px;margin:2px 0 10px}
-  .sheet .pr{display:flex;align-items:flex-end;gap:14px;margin-bottom:10px}
-  .sheet .pr b{color:var(--ink);font:700 30px/1 var(--serif);letter-spacing:-1px}
-  .sheet .pr span{color:var(--sub);font-size:13px;line-height:1.5}
-  .sheet .btns{margin:6px 0 0}
-  .sheet .btn{min-height:44px;font-size:14px}
+  /* 공략 카드 팝업: 왼쪽에서 오른쪽으로 밀려 나옴. 오른쪽에 지도가 조금 보이게 남겨 눌러서 닫기 */
+  .scrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .3s}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .pane{position:fixed;top:0;bottom:0;left:0;z-index:60;width:min(calc(100vw - 48px),430px);display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);border-radius:0 20px 20px 0;box-shadow:8px 0 28px rgba(0,0,0,.35);overflow:hidden;transform:translateX(-104%);transition:transform .34s cubic-bezier(.2,.8,.2,1);padding-top:env(safe-area-inset-top);visibility:hidden}
+  .pane.show{transform:none;visibility:visible}
+  .pane.drag{transition:none}
+  .pane .ph{flex:none;display:flex;align-items:center;gap:6px;height:54px;padding:0 6px 0 16px;border-bottom:1px solid var(--line);touch-action:pan-y}
+  .pane .ph b{flex:1;min-width:0;color:var(--ink);font:700 16.5px/1.3 var(--serif);letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pane .ph small{flex:none;color:var(--sub);font-size:11.5px}
+  .pane iframe{flex:1;width:100%;border:0;background:var(--bg)}
+  .pane .ld{position:absolute;left:0;right:0;top:54px;padding:22px 18px}
+  .pane .grip{position:absolute;right:6px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--line)}
 </style>
 </head>
 <body>
@@ -110,15 +110,21 @@
     <div class="hint" id="hint">불러오는 중…</div>
   </section>
 </main>
-<div class="sheet" id="sheet" role="dialog" aria-label="단지 요약"><div class="wrap"><div class="grab"></div><button class="ib x" id="shX" aria-label="닫기">✕</button><div id="shB"></div></div></div>
+<div class="scrim" id="scrim"></div>
+<aside class="pane" id="pane" role="dialog" aria-modal="true" aria-labelledby="pT" aria-hidden="true">
+  <div class="ph" id="ph"><b id="pT"></b><small>← 밀어서 닫기</small><button class="ib" id="pX" type="button" aria-label="닫기">✕</button></div>
+  <div class="ld" id="pL"><div class="skel"></div><div class="skel" style="width:60%"></div><div class="skel" style="height:120px;border-radius:16px"></div></div>
+  <iframe id="pF" title="단지 공략 카드"></iframe>
+  <span class="grip" aria-hidden="true"></span>
+</aside>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=2"></script>
+<script src="g.js?v=3"></script>
 <script>
 G.shell("map");
 const { $, esc, eok, I } = G;
 const Q = G.qs(), SK = "gongryak_map";
 const S = Object.assign({ mode: "gu", met: "price", a: "84", c: [37.545, 126.99], z: 12, f: {} }, G.store.get(SK, {}));
-if (Q.mode === "apt" || Q.mode === "gu") S.mode = Q.mode;
+S.mode = Q.mode === "gu" ? "gu" : "apt";   // 지도 탭은 늘 단지 지도부터 (구 지도는 ?mode=gu)
 const save = () => G.store.set(SK, S);
 const isLight = () => document.documentElement.dataset.theme === "light";
 
@@ -257,7 +263,7 @@ function aptInit() {
     const IN = G.store.get("gongryak_cap", null);
     if (R && IN && IN.자본 && IN.소득) try { const r = CAP.calc(R, { 자본: +IN.자본, 연소득: +IN.소득 / 1e4, 금리: R.DSR.기본금리_가정, 생애최초: !!IN.첫 }); BUD = r.최대 ? Math.round(r.최대.가격 * 1e4) : null; } catch (e) {}
     $("fBud").textContent = BUD ? `내 예산 ${eok(BUD)}` : "내 예산";
-    if (Q.id) { const r = a.byId[Q.id]; if (r && r.la) { MAP.setZoom(15, false); MAP.setCenter(LL(r.la, r.lo)); SELID = r.id; sheet(r); } }
+    if (Q.id) { const r = a.byId[Q.id]; if (r && r.la) { MAP.setZoom(15, false); MAP.setCenter(LL(r.la, r.lo)); SELID = r.id; } }
     else if (GOTO) goGu(GOTO);
     draw();
   });
@@ -300,22 +306,50 @@ function draw() {
   LAYER.draw();
   $("hint").textContent = `${S.a}㎡ · 이 화면 ${L.length}곳${BUD ? " · 초록=예산 안, 갈색=1억 더" : ""}`;
 }
+// iframe 주소 바꾸기: replace로 바꿔 뒤로 가기 기록이 쌓이지 않게(뒤로 = 팝업 닫기)
+function frame(u) { const f = $("pF"); try { f.contentWindow.location.replace(u === "about:blank" ? u : new URL(u, location.href).href); } catch (e) { f.src = u; } }
+// ── 단지를 누르면 공략 카드(apt.html?embed=1)를 왼쪽에서 밀어 넣음 ──
+let OPEN = false;
 function sheet(r) {
   SELID = r.id; draw();
-  const A = price(r) ? S.a : G.defA(r), p = (r[A] || [])[0], j = (r[A] || [])[1];
-  const on = G.isSaved(r.id);
-  $("shB").innerHTML = `<h2>${esc(r.n)}</h2><p class="sub">${esc(r.g)} · ${esc(r.z)} · ${esc(r.d)}${r.y ? " · " + r.y + "년" : ""}${r.h ? " · " + r.h.toLocaleString() + "세대" : ""}</p>
-    <div class="pr"><b>${eok(p)}</b><span>${A}㎡ 시세${j ? ` · 전세 ${eok(j)}` : ""}${BUD && p ? `<br><span class="${BUD >= p ? "down" : "up"}" style="font-weight:700">${BUD >= p ? eok(BUD - p) + " 여유" : eok(p - BUD) + " 부족"}</span>` : ""}</span></div>
-    <div class="btns"><a class="btn solid" href="apt.html?id=${encodeURIComponent(r.id)}&a=${A}">공략 카드 열기</a><button class="btn ghost" id="shSave" type="button">${on ? I.starF + "담았어요" : I.star + "담기"}</button></div>`;
-  $("shSave").onclick = () => { const now = G.toggleSave(r.id, A); G.toast(now ? "내 공략에 담았어요" : "내 공략에서 뺐어요"); sheet(r); };
-  $("sheet").classList.add("show");
+  const A = price(r) ? S.a : G.defA(r);
+  $("pT").textContent = r.n;
+  $("pL").hidden = false; $("pF").style.visibility = "hidden";
+  frame(`apt.html?id=${encodeURIComponent(r.id)}&a=${A}&embed=1`);
+  $("pane").classList.add("show"); $("scrim").classList.add("show"); $("pane").setAttribute("aria-hidden", "false");
+  if (!OPEN) { OPEN = true; history.pushState({ pane: 1 }, ""); }
 }
-function closeSheet() { $("sheet").classList.remove("show"); if (SELID) { SELID = null; draw(); } }
-$("shX").onclick = closeSheet;
+$("pF").onload = () => { $("pL").hidden = true; $("pF").style.visibility = ""; };
+function hidePane() {
+  OPEN = false;
+  $("pane").classList.remove("show"); $("scrim").classList.remove("show"); $("pane").setAttribute("aria-hidden", "true");
+  $("pane").style.transform = "";
+  setTimeout(() => { if (!OPEN) frame("about:blank"); }, 380);
+  if (SELID) { SELID = null; draw(); }
+}
+function closeSheet() { if (OPEN) { if (history.state && history.state.pane) history.back(); else hidePane(); } }
+addEventListener("popstate", () => { if (OPEN) hidePane(); });
+$("pX").onclick = closeSheet;
+$("scrim").onclick = closeSheet;
+addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+// 카드 안에서 다른 단지로 넘어가면 제목·지도 핀도 따라감
+addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data || e.data.t !== "apt") return;
+  $("pT").textContent = e.data.n; SELID = e.data.id;
+  const r = D && D.find(x => x.id === e.data.id); if (r && MAP) MAP.setCenter(LL(r.la, r.lo)); draw();
+});
+// 왼쪽으로 밀어서 닫기 (머리줄·오른쪽 가장자리·바깥 어둠에서)
+(() => {
+  let x0 = null, dx = 0;
+  const st = e => { x0 = e.touches[0].clientX; dx = 0; $("pane").classList.add("drag"); };
+  const mv = e => { if (x0 == null) return; dx = Math.min(0, e.touches[0].clientX - x0); $("pane").style.transform = `translateX(${dx}px)`; };
+  const en = () => { if (x0 == null) return; $("pane").classList.remove("drag"); $("pane").style.transform = ""; if (dx < -70) closeSheet(); x0 = null; };
+  [$("ph"), $("scrim"), document.querySelector(".pane .grip")].forEach(el => { el.addEventListener("touchstart", st, { passive: true }); el.addEventListener("touchmove", mv, { passive: true }); el.addEventListener("touchend", en); });
+})();
 
 setMode(S.mode);
 // 테마를 바꾸면 구 지도 색도 다시
-new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+new MutationObserver(() => { paint(); try { $("pF").contentDocument.documentElement.dataset.theme = document.documentElement.dataset.theme; } catch (e) {} }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 </script>
 </body>
 </html>

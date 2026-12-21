@@ -42,7 +42,21 @@ const G = (() => {
   function setTheme(t) { document.documentElement.dataset.theme = t; store.set(TK, t); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === "light" ? "#f5f3ec" : "#191c1b"; const b = $("thBtn"); if (b) { b.innerHTML = t === "light" ? I.moon : I.sun; b.setAttribute("aria-label", t === "light" ? "어두운 화면으로" : "밝은 화면으로"); } }
 
   // 머리줄 + 아래 탭바
+  // embed=1: 지도 위 팝업(iframe) 안에서 열린 화면 — 머리줄·탭바 없이 본문만. 다른 화면으로 가는 링크는 바깥(지도 화면)에서 열림
+  const EMB = new URLSearchParams(location.search).has("embed");
   function shell(tab, o = {}) {
+    if (EMB) {
+      document.body.classList.add("embed");
+      const tt = document.createElement("div"); tt.className = "toast"; tt.id = "toast"; tt.setAttribute("role", "status"); document.body.append(tt);
+      document.addEventListener("click", e => {
+        const a = e.target.closest("a[href]"); if (!a || a.target === "_blank") return;
+        const h = a.getAttribute("href"); if (h.startsWith("#")) return;
+        e.preventDefault();
+        if (h.startsWith("apt.html")) location.replace(h + (h.includes("?") ? "&" : "?") + "embed=1");
+        else window.top.location.href = new URL(h, location.href).href;
+      });
+      return;
+    }
     const head = document.createElement("header");
     head.className = "top";
     head.innerHTML = `<div class="wrap">${o.back ? `<a class="ib" href="${esc(o.back)}" aria-label="뒤로" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1){history.back();return false}">${I.back}</a>` : ""}<a class="brand" href="index.html">아파트공략집<small id="basis"></small></a>${tab === "find" && !o.back ? "" : `<a class="ib" href="find.html" aria-label="단지 찾기">${I.search}</a>`}<button class="ib" id="thBtn" type="button"></button></div>`;
@@ -124,5 +138,5 @@ const G = (() => {
   }
   const naver = name => "https://m.land.naver.com/search/result/" + encodeURIComponent(name);
 
-  return { get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, naver };
+  return { EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, naver };
 })();
