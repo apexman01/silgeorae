@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=1">
+<link rel="stylesheet" href="g.css?v=2">
 <style>
   .step{display:flex;align-items:center;gap:8px;margin:18px 0 10px;color:var(--acc);font-size:13px;font-weight:700}
   .step i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--gl);background:var(--gc);color:var(--gt);font:700 12px/1 var(--serif)}
@@ -59,7 +59,7 @@
   <footer class="foot">대출: LTV·스트레스 DSR·수도권 주담대 한도, 금리 4% 30년 원리금균등 가정<br>세금: 1주택 취득세·지방교육세, 중개보수(부가세 포함) 반영</footer>
 </main>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=1"></script>
+<script src="g.js?v=2"></script>
 <script>
 G.shell("home", { back: "index.html" });
 const { $, esc, eok, I } = G;
@@ -121,14 +121,14 @@ function zones() {
   const near = Ls.filter(z => !z.ok.length && z.min > MAX && z.min <= MAX * 1.15).sort((a, b) => a.min - b.min);
   $("zDesc").textContent = ok.length ? `서울 ${Ls.length}개 생활권 중 ${ok.length}곳에 ${eok(MAX)} 이하 ${AREA}㎡ 단지가 있어요. 비싼 생활권부터.` : "";
   const show = ZALL ? ok : ok.slice(0, 8);
-  $("zRows").innerHTML = show.map(z => `<li><a class="row zrow" href="find.html?g=${encodeURIComponent(z.g)}&z=${encodeURIComponent(z.z)}&max=${MAX}&a=${AREA}">
+  $("zRows").innerHTML = show.map(z => `<li><a class="row zrow" href="zone.html?g=${encodeURIComponent(z.g)}&z=${encodeURIComponent(z.z)}&a=${AREA}">
     <span class="bd"><b>${esc(z.z)}</b><small>${esc(z.g)} · 갈 수 있는 단지 <b>${z.ok.length}</b>/${z.all}곳</small>
       <span class="tg">가장 비싼 단지: ${esc(z.top.n)}</span><div class="bar2"><i style="width:${Math.round(z.ok.length / z.all * 100)}%"></i></div></span>
     <span class="rt"><b>${eok(z.top[AREA][0])}</b><small class="mute">${MAX - z.top[AREA][0] < 500 ? "예산에 딱 맞음" : "남는 돈 " + eok(MAX - z.top[AREA][0])}</small></span></a></li>`).join("") || '<li class="empty"><b>아직 갈 수 있는 곳이 없어요</b>59㎡로 바꾸거나 아래 \'조금만 더 모으면\'을 보세요.</li>';
   $("zMore").hidden = ZALL || ok.length <= 8;
   $("zMore").textContent = `생활권 ${ok.length - 8}곳 더 보기`;
   $("zMore").onclick = () => { ZALL = true; zones(); };
-  $("nRows").innerHTML = near.slice(0, 5).map(z => `<li><a class="row" href="find.html?g=${encodeURIComponent(z.g)}&z=${encodeURIComponent(z.z)}&a=${AREA}">
+  $("nRows").innerHTML = near.slice(0, 5).map(z => `<li><a class="row" href="zone.html?g=${encodeURIComponent(z.g)}&z=${encodeURIComponent(z.z)}&a=${AREA}">
     <span class="bd"><b>${esc(z.z)}</b><small>${esc(z.g)} · 가장 싼 ${AREA}㎡ ${eok(z.min)}</small></span>
     <span class="rt"><b class="up">+${eok(z.min - MAX)}</b><small class="mute">더 필요</small></span></a></li>`).join("") || '<li class="empty">15% 안쪽으로 더 비싼 생활권은 없어요.</li>';
   const top = ok[0];

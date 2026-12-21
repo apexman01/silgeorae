@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191c1b">
+<title>서울 지도 — 아파트공략집</title>
+<script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="g.css?v=2">
+<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=sg6ebsfsa3"></script>
+<style>
+  .mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0}
+  .mh h1{margin:0;color:var(--ink);font:700 21px/1.3 var(--serif);letter-spacing:-.6px}
+  .opts{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 0}
+  .opts .chips{margin:0;padding:0;flex:1}
+  /* 구 지도 */
+  .gmap{position:relative;margin:12px 0 0;padding:10px 6px 6px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+  #gsvg{display:block;width:100%;height:auto;touch-action:manipulation}
+  #gsvg path{stroke:var(--bg);stroke-width:2.4;stroke-linejoin:round;cursor:pointer;transition:fill .45s ease}
+  #gsvg path.sel{stroke:var(--ink);stroke-width:5}
+  #gsvg text{pointer-events:none;font-family:var(--sans);font-weight:700;paint-order:stroke;stroke-linejoin:round;stroke-width:5px}
+  #gsvg text.n{font-size:25px}
+  #gsvg text.v{font-size:23px;font-family:var(--serif)}
+  .gA{position:absolute;right:10px;top:10px;z-index:2}
+  .gA button{min-width:52px;min-height:30px;font-size:12.5px}
+  .gym{position:absolute;left:14px;top:10px;color:var(--ink);font:700 24px/1 var(--serif);letter-spacing:-.6px;opacity:.85}
+  .legend{display:flex;align-items:center;gap:8px;margin:6px 8px 4px;color:var(--sub);font-size:11.5px}
+  .legend i{flex:1;height:7px;border-radius:4px}
+  .play{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .play button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center}
+  .play button svg{width:16px;height:16px}
+  .play input{flex:1;accent-color:var(--acc)}
+  .play b{flex:none;min-width:48px;text-align:right;color:var(--ink);font:700 15px/1 var(--serif)}
+  .gsel{margin:12px 0 0}
+  .gsel .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .gsel .hd b{font:700 22px/1.2 var(--serif);letter-spacing:-.6px;margin:0;display:inline}
+  .gsel .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--gl)}
+  .gsel .kv small{font-size:11.5px}
+  .gsel .kv b{font:700 15.5px/1.3 var(--serif);margin:2px 0 0;letter-spacing:-.3px}
+  .gsel .btns{margin:14px 0 0}
+  .gsel .btn{min-height:44px;font-size:14px}
+  .row.on{background:linear-gradient(90deg,var(--gc),transparent);margin:0 -18px;padding-left:18px;padding-right:18px}
+  /* 단지 지도 */
+  #aptV{position:relative;margin:12px -18px 0}
+  #nmap{position:relative;z-index:0;width:100%;height:520px;background:var(--card2)}
+  .fl{position:absolute;left:0;right:0;top:10px;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 10px 6px;pointer-events:none}
+  .fl::-webkit-scrollbar{display:none}
+  .fl>*{flex:none}
+  .fl>*{pointer-events:auto}
+  .fl .seg{background:var(--card);box-shadow:var(--sh)}
+  .fl .ch{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:13px;font-weight:700;box-shadow:var(--sh)}
+  .fl .ch.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+  .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--sub);font-size:12px;white-space:nowrap;box-shadow:var(--sh)}
+  .nvm{position:absolute;transform:translate(-50%,-100%);cursor:pointer;white-space:nowrap}
+  .pin{display:flex;flex-direction:column;align-items:center}
+  .pin b{display:block;padding:4px 8px 3px;border-radius:9px;background:#1d2420;color:#e8eae3;border:1px solid #3e5c4a;font:700 12.5px/1.2 "Noto Serif KR",serif;letter-spacing:-.3px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .pin b small{display:block;font:500 10px/1.2 "Noto Sans KR",sans-serif;opacity:.8;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+  .pin i{width:0;height:0;border:5px solid transparent;border-top-color:#3e5c4a;border-bottom:0}
+  .pin.b1 b{background:#9cccb1;color:#0f1a14;border-color:#9cccb1}.pin.b1 i{border-top-color:#9cccb1}
+  .pin.b2 b{background:#e6d2b0;color:#3a2a12;border-color:#c9ad7c}.pin.b2 i{border-top-color:#c9ad7c}
+  .pin.dim{opacity:.45}
+  .pin.sel b{outline:3px solid #e7c27a;outline-offset:1px}
+  .dot{width:11px;height:11px;border-radius:50%;background:#3e5c4a;border:2px solid #fff;transform:translate(-50%,-50%)}
+  .dot.b1{background:#2f6b4c}.dot.b2{background:#c9ad7c}.dot.dim{opacity:.4}
+  .sheet{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:25;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.25);transform:translateY(110%);transition:transform .25s}
+  .sheet.show{transform:none}
+  .sheet .wrap{padding-top:8px;padding-bottom:14px}
+  .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+  .sheet .x{position:absolute;right:10px;top:10px}
+  .sheet h2{margin:0;color:var(--ink);font:700 19px/1.35 var(--serif);letter-spacing:-.5px;padding-right:40px}
+  .sheet .sub{color:var(--sub);font-size:12.5px;margin:2px 0 10px}
+  .sheet .pr{display:flex;align-items:flex-end;gap:14px;margin-bottom:10px}
+  .sheet .pr b{color:var(--ink);font:700 30px/1 var(--serif);letter-spacing:-1px}
+  .sheet .pr span{color:var(--sub);font-size:13px;line-height:1.5}
+  .sheet .btns{margin:6px 0 0}
+  .sheet .btn{min-height:44px;font-size:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="mh">
+    <h1>서울 지도</h1>
+    <div class="seg" id="mode" role="tablist" aria-label="지도 종류"><button type="button" data-v="gu" role="tab">구 지도</button><button type="button" data-v="apt" role="tab">단지 지도</button></div>
+  </div>
+
+  <section id="guV">
+    <div class="chips" id="met" role="tablist" aria-label="지표"></div>
+    <div class="gmap">
+      <span class="gym" id="gym"></span>
+      <div class="seg gA" id="gA" role="group" aria-label="평형"><button type="button" data-v="84">84㎡</button><button type="button" data-v="59">59㎡</button></div>
+      <svg id="gsvg" role="img" aria-label="서울 25개 구 지도"></svg>
+      <div class="legend"><span id="lgLo"></span><i id="lgBar"></i><span id="lgHi"></span></div>
+    </div>
+    <div class="play"><button type="button" id="playB" aria-label="시세 변화 재생"></button><input type="range" id="tm" min="0" max="71" aria-label="달 고르기"><b id="tmL"></b></div>
+    <div class="big gsel" id="gsel" hidden></div>
+    <h2 class="sec" id="rkT">구 순위</h2>
+    <ul class="rows" id="rk"></ul>
+  </section>
+
+  <section id="aptV" hidden>
+    <div id="nmap"></div>
+    <div class="fl">
+      <div class="seg" id="aA" role="group" aria-label="평형"><button type="button" data-v="84">84㎡</button><button type="button" data-v="59">59㎡</button></div>
+      <button type="button" class="ch" data-f="bud" id="fBud">내 예산</button>
+      <button type="button" class="ch" data-f="new">10년 이내</button>
+      <button type="button" class="ch" data-f="big">1천세대+</button>
+    </div>
+    <div class="hint" id="hint">불러오는 중…</div>
+  </section>
+</main>
+<div class="sheet" id="sheet" role="dialog" aria-label="단지 요약"><div class="wrap"><div class="grab"></div><button class="ib x" id="shX" aria-label="닫기">✕</button><div id="shB"></div></div></div>
+<script src="../beta/cap.js?v=1"></script>
+<script src="g.js?v=2"></script>
+<script>
+G.shell("map");
+const { $, esc, eok, I } = G;
+const Q = G.qs(), SK = "gongryak_map";
+const S = Object.assign({ mode: "gu", met: "price", a: "84", c: [37.545, 126.99], z: 12, f: {} }, G.store.get(SK, {}));
+if (Q.mode === "apt" || Q.mode === "gu") S.mode = Q.mode;
+const save = () => G.store.set(SK, S);
+const isLight = () => document.documentElement.dataset.theme === "light";
+
+// ── 모드 ──
+function setMode(m) {
+  S.mode = m; save();
+  [...$("mode").children].forEach(b => { const on = b.dataset.v === m; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  $("guV").hidden = m !== "gu"; $("aptV").hidden = m !== "apt";
+  closeSheet();
+  if (m === "apt") aptInit();
+}
+$("mode").onclick = e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.v); };
+
+// ══════════ 구 지도 ══════════
+const METS = [["price", "시세"], ["yoy", "1년 변화"], ["peak", "전고점 대비"], ["jr", "전세가율"]];
+let GU = null, MAPS = null, T = 71, PLAY = null, SEL = Q.g || null;
+const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return "#" + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, "0")).join(""); };
+const ramp = (st, t) => { t = Math.max(0, Math.min(1, t)); const n = st.length - 1, i = Math.min(n - 1, Math.floor(t * n)); return mix(st[i], st[i + 1], t * n - i); };
+const SEQ = () => isLight() ? ["#e9efe9", "#bcd6c6", "#7fae93", "#3f7a5a", "#1f4a33"] : ["#26332c", "#36574a", "#5f8f75", "#9cccb1", "#dcefe3"];
+const DIV = () => isLight() ? ["#2f69b3", "#9bb8de", "#ece9e0", "#e3a49b", "#c4473b"] : ["#4f86c6", "#3b5370", "#2c312e", "#7a4a44", "#ec8b7f"];
+const inkOn = hex => { const p = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return (p[0] * .299 + p[1] * .587 + p[2] * .114) > 140 ? "#14201a" : "#f1f3ec"; };
+const fill = a => { const o = a.slice(); for (let i = 1; i < o.length; i++) if (o[i] == null) o[i] = o[i - 1]; return o; };
+
+function ser(g) {   // 지금 평형의 매매·전세 월 배열 + 전고점
+  const s = GU.구[g], p = S.a === "84" ? s : (s.평형 || {})[S.a];
+  return p ? { 매: fill(p.매매), 전: fill(p.전세), 고: p.전고점 } : null;
+}
+function val(g, t) {
+  const s = ser(g); if (!s) return null;
+  const m = s.매[t];
+  if (m == null) return null;
+  if (S.met === "price") return m;
+  if (S.met === "yoy") return t >= 12 && s.매[t - 12] ? (m / s.매[t - 12] - 1) * 100 : null;
+  if (S.met === "peak") return s.고 ? (m / s.고 - 1) * 100 : null;
+  return s.전[t] ? s.전[t] / m * 100 : null;
+}
+const fmt = v => v == null ? "-" : S.met === "price" ? eok(v) : S.met === "jr" ? v.toFixed(0) + "%" : (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+const short = v => v == null ? "" : S.met === "price" ? (Math.round(v / 1000) / 10).toString() : S.met === "jr" ? v.toFixed(0) : (v > 0 ? "+" : "") + v.toFixed(0);
+
+Promise.all([G.get("gu.json"), G.get("map.json")]).then(([g, m]) => {
+  GU = g; MAPS = m;
+  T = g.월.length - 1;
+  $("tm").max = T; $("tm").value = T;
+  $("met").innerHTML = METS.map(([k, l]) => `<button type="button" role="tab" data-k="${k}">${l}</button>`).join("");
+  $("met").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.met = b.dataset.k; save(); paint(); };
+  $("gA").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.a = b.dataset.v; save(); paint(); };
+  $("tm").oninput = () => { stop(); T = +$("tm").value; paint(); };
+  $("playB").onclick = () => PLAY ? stop() : play();
+  const order = Object.keys(m.구);
+  $("gsvg").setAttribute("viewBox", m.viewBox);
+  $("gsvg").innerHTML = order.map(n => `<path data-g="${n}" d="${m.구[n].d}"><title>${n}</title></path>`).join("") +
+    order.map(n => `<text class="n" data-g="${n}" x="${m.구[n].cx}" y="${+m.구[n].cy - 6}" text-anchor="middle">${n.replace(/구$/, "")}</text><text class="v" data-g="${n}" x="${m.구[n].cx}" y="${+m.구[n].cy + 22}" text-anchor="middle"></text>`).join("");
+  $("gsvg").onclick = e => { const p = e.target.closest("path"); if (p) pick(p.dataset.g); };
+  paint();
+  if (SEL) pick(SEL, true);
+}).catch(() => { $("rk").innerHTML = '<li class="empty">자료를 불러오지 못했어요.</li>'; });
+
+function paint() {
+  if (!GU) return;
+  [...$("met").children].forEach(b => { const on = b.dataset.k === S.met; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  [...$("gA").children].forEach(b => b.classList.toggle("on", b.dataset.v === S.a));
+  $("playB").innerHTML = PLAY ? '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>' : '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
+  const names = Object.keys(GU.구);
+  // 색 범위는 기간 전체로 고정(재생할 때 색이 흔들리지 않게)
+  const all = []; names.forEach(n => { for (let t = 0; t < GU.월.length; t++) { const v = val(n, t); if (v != null) all.push(v); } });
+  all.sort((a, b) => a - b);
+  const lo = all[Math.floor(all.length * .03)], hi = all[Math.floor(all.length * .97)];
+  const div = S.met === "yoy" || S.met === "peak";
+  const M = div ? Math.max(Math.abs(lo), Math.abs(hi)) : 0;
+  const col = v => v == null ? (isLight() ? "#dedad0" : "#2a2e2c") : div ? ramp(DIV(), (v / M + 1) / 2) : ramp(SEQ(), (v - lo) / (hi - lo || 1));
+  names.forEach(n => {
+    const v = val(n, T), c = col(v), p = $("gsvg").querySelector(`path[data-g="${n}"]`);
+    if (!p) return;
+    p.style.fill = c; p.classList.toggle("sel", n === SEL);
+    $("gsvg").querySelectorAll(`text[data-g="${n}"]`).forEach(t => { t.style.fill = inkOn(c); t.style.stroke = c; if (t.classList.contains("v")) t.textContent = short(v); });
+  });
+  const st = div ? DIV() : SEQ();
+  $("lgBar").style.background = `linear-gradient(90deg,${st.join(",")})`;
+  $("lgLo").textContent = div ? fmt(-M) : fmt(lo); $("lgHi").textContent = div ? fmt(M) : fmt(hi);
+  const ymS = String(GU.월[T]); $("gym").textContent = `${ymS.slice(2, 4)}.${ymS.slice(4)}`; $("tmL").textContent = `${ymS.slice(2, 4)}.${ymS.slice(4)}`; $("tm").value = T;
+  const L = names.map(n => ({ n, v: val(n, T), s: ser(n) })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+  $("rkT").textContent = `${METS.find(m => m[0] === S.met)[1]} 순위 · ${S.a}㎡`;
+  $("rk").innerHTML = L.map((x, i) => `<li><a class="row${x.n === SEL ? " on" : ""}" href="#" data-g="${x.n}"><span class="no">${i + 1}</span><span class="bd"><b>${x.n}</b><small>시세 ${eok(x.s.매[T])}${x.s.전[T] ? " · 전세 " + eok(x.s.전[T]) : ""}</small></span><span class="rt"><b class="${div ? (x.v >= 0 ? "up" : "down") : ""}">${fmt(x.v)}</b></span></a></li>`).join("");
+  if (SEL) selCard();
+}
+$("rk").onclick = e => { const a = e.target.closest(".row"); if (!a) return; e.preventDefault(); pick(a.dataset.g); scrollTo({ top: $("guV").offsetTop - 60, behavior: "smooth" }); };
+
+function pick(g, quiet) { SEL = SEL === g && !quiet ? null : g; paint(); if (!SEL) $("gsel").hidden = true; }
+function selCard() {
+  const s = ser(SEL); if (!s) { $("gsel").hidden = true; return; }
+  const m = s.매[T], y = T >= 12 && s.매[T - 12] ? (m / s.매[T - 12] - 1) * 100 : null, pk = s.고 ? (m / s.고 - 1) * 100 : null, jr = s.전[T] ? s.전[T] / m * 100 : null;
+  $("gsel").hidden = false;
+  $("gsel").innerHTML = `<div class="hd"><span><small>${S.a}㎡ 중간값 · ${G.ym(GU.월[T])}</small><b>${esc(SEL)} ${eok(m)}</b></span>${G.spark(s.매.slice(Math.max(0, T - 23), T + 1), { w: 96, h: 40, c: "currentColor" })}</div>
+    <div class="kv"><div><small>1년 변화</small><b>${G.pct(y)}</b></div><div><small>전고점 대비</small><b>${G.pct(pk)}</b></div><div><small>전세가율</small><b>${jr ? jr.toFixed(0) + "%" : "-"}</b></div><div><small>전세</small><b>${eok(s.전[T])}</b></div></div>
+    <div class="btns"><a class="btn solid" href="zone.html?g=${encodeURIComponent(SEL)}">생활권 보기 ›</a><button class="btn ghost" type="button" id="toApt">단지 지도로 ›</button></div>`;
+  $("toApt").onclick = () => { GOTO = SEL; setMode("apt"); };
+}
+function play() { if (T >= GU.월.length - 1) T = 0; PLAY = setInterval(() => { T++; paint(); if (T >= GU.월.length - 1) stop(); }, 260); paint(); }
+function stop() { if (PLAY) { clearInterval(PLAY); PLAY = null; paint(); } }
+
+// ══════════ 단지 지도 (네이버 지도) ══════════
+const NV = window.naver && naver.maps;
+window.navermap_authFailure = () => { $("hint").textContent = "네이버 지도 인증 실패 · apexman01.github.io에서 열어 주세요"; };
+let MAP = null, LAYER = null, D = null, BUD = null, SELID = null, GOTO = null, PINHIT = 0;
+const LL = (la, lo) => new naver.maps.LatLng(la, lo);
+function Layer() { this.el = document.createElement("div"); this.items = []; }
+if (NV) {
+  Layer.prototype = new naver.maps.OverlayView();
+  Layer.prototype.constructor = Layer;
+  Layer.prototype.onAdd = function () { this.getPanes().overlayImage.appendChild(this.el); };
+  Layer.prototype.onRemove = function () { this.el.remove(); };
+  Layer.prototype.draw = function () { const pj = this.getProjection(); if (!pj) return; this.items.forEach(it => { const p = pj.fromCoordToOffset(it.ll); it.el.style.left = p.x + "px"; it.el.style.top = p.y + "px"; }); };
+  Layer.prototype.clear = function () { this.items = []; this.el.innerHTML = ""; };
+  Layer.prototype.add = function (la, lo, html, cls, z, fn) { const el = document.createElement("div"); el.className = "nvm " + cls; el.innerHTML = html; if (z) el.style.zIndex = z; el.addEventListener("click", e => { e.stopPropagation(); PINHIT = Date.now(); fn(); }); this.el.appendChild(el); this.items.push({ ll: LL(la, lo), el }); };
+}
+function fit() {
+  if ($("aptV").hidden) return;
+  const m = $("nmap"), top = m.getBoundingClientRect().top + scrollY;
+  const h = Math.max(360, innerHeight - top - 60);
+  if (Math.abs(m.offsetHeight - h) > 2) { m.style.height = h + "px"; if (MAP && MAP.setSize) MAP.setSize(new naver.maps.Size(m.offsetWidth, h)); }
+}
+addEventListener("resize", fit);
+function aptInit() {
+  setTimeout(fit, 30);
+  if (D) { if (GOTO) goGu(GOTO); draw(); return; }
+  if (!NV) { $("hint").textContent = "네이버 지도를 불러오지 못했어요"; return; }
+  MAP = new naver.maps.Map("nmap", { center: LL(S.c[0], S.c[1]), zoom: S.z, minZoom: 10, maxZoom: 18,
+    maxBounds: new naver.maps.LatLngBounds(LL(37.33, 126.6), LL(37.77, 127.33)),
+    zoomControl: true, zoomControlOptions: { position: naver.maps.Position.RIGHT_BOTTOM, style: naver.maps.ZoomControlStyle.SMALL },
+    scaleControl: false, mapDataControl: false, logoControlOptions: { position: naver.maps.Position.BOTTOM_LEFT } });
+  LAYER = new Layer(); LAYER.setMap(MAP);
+  naver.maps.Event.addListener(MAP, "idle", () => { const c = MAP.getCenter(); S.c = [+c.lat().toFixed(4), +c.lng().toFixed(4)]; S.z = MAP.getZoom(); save(); draw(); });
+  naver.maps.Event.addListener(MAP, "click", () => { if (Date.now() - PINHIT > 400) closeSheet(); });
+  Promise.all([G.apts(), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
+    D = a.단지.filter(x => x.la);
+    const IN = G.store.get("gongryak_cap", null);
+    if (R && IN && IN.자본 && IN.소득) try { const r = CAP.calc(R, { 자본: +IN.자본, 연소득: +IN.소득 / 1e4, 금리: R.DSR.기본금리_가정, 생애최초: !!IN.첫 }); BUD = r.최대 ? Math.round(r.최대.가격 * 1e4) : null; } catch (e) {}
+    $("fBud").textContent = BUD ? `내 예산 ${eok(BUD)}` : "내 예산";
+    if (Q.id) { const r = a.byId[Q.id]; if (r && r.la) { MAP.setZoom(15, false); MAP.setCenter(LL(r.la, r.lo)); SELID = r.id; sheet(r); } }
+    else if (GOTO) goGu(GOTO);
+    draw();
+  });
+}
+function goGu(g) { const L = D.filter(x => x.g === g); GOTO = null; if (!L.length) return; MAP.setZoom(14, false); MAP.setCenter(LL(L.reduce((s, x) => s + x.la, 0) / L.length, L.reduce((s, x) => s + x.lo, 0) / L.length)); }
+const price = r => (r[S.a] || [])[0] || null;
+const tier = r => { const p = price(r); if (!BUD || !p) return ""; return p <= BUD ? "b1" : p <= BUD + 1e4 ? "b2" : "dim"; };
+function pass(r) {
+  if (!price(r)) return false;
+  if (S.f.bud && BUD && price(r) > BUD + 1e4) return false;
+  if (S.f.new && !(r.y && +r.y >= new Date().getFullYear() - 10)) return false;
+  if (S.f.big && !(r.h >= 1000)) return false;
+  return true;
+}
+document.querySelector(".fl").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.v) { S.a = b.dataset.v; }
+  else if (b.dataset.f) { if (b.dataset.f === "bud" && !BUD) { location.href = "plan.html"; return; } S.f[b.dataset.f] = !S.f[b.dataset.f]; }
+  save(); draw();
+};
+function draw() {
+  if (!MAP || !D || !LAYER.getProjection()) return;
+  [...$("aA").children].forEach(b => b.classList.toggle("on", b.dataset.v === S.a));
+  document.querySelectorAll(".fl .ch").forEach(b => b.classList.toggle("on", !!S.f[b.dataset.f]));
+  const b = MAP.getBounds(), sw = b.getSW(), ne = b.getNE(), z = MAP.getZoom();
+  const inV = r => r.la >= sw.lat() && r.la <= ne.lat() && r.lo >= sw.lng() && r.lo <= ne.lng();
+  const L = D.filter(r => inV(r) && pass(r)).sort((a, b) => (b.id === SELID) - (a.id === SELID) || (b.r || 0) - (a.r || 0) || (b.h || 0) - (a.h || 0));
+  const pj = LAYER.getProjection(), placed = [], W = z >= 15 ? 96 : 60, H = z >= 15 ? 40 : 26;
+  LAYER.clear();
+  let n = 0;
+  L.forEach(r => {
+    const p = pj.fromCoordToOffset(LL(r.la, r.lo));
+    const hit = placed.some(q => Math.abs(q.x - p.x) < W && Math.abs(q.y - p.y) < H);
+    const t = tier(r), sel = r.id === SELID ? " sel" : "";
+    if (hit || (z < 13 && !r.r && r.id !== SELID)) { if (z >= 12) LAYER.add(r.la, r.lo, "", "dot " + t, 1, () => sheet(r)); return; }
+    placed.push(p); n++;
+    const pr = (Math.round(price(r) / 1000) / 10).toString();
+    LAYER.add(r.la, r.lo, `<div class="pin ${t}${sel}"><b>${pr}억${z >= 15 ? `<small>${esc(r.n)}</small>` : ""}</b><i></i></div>`, "", sel ? 50 : t === "b1" ? 20 : 10, () => sheet(r));
+  });
+  LAYER.draw();
+  $("hint").textContent = `${S.a}㎡ · 이 화면 ${L.length}곳${BUD ? " · 초록=예산 안, 갈색=1억 더" : ""}`;
+}
+function sheet(r) {
+  SELID = r.id; draw();
+  const A = price(r) ? S.a : G.defA(r), p = (r[A] || [])[0], j = (r[A] || [])[1];
+  const on = G.isSaved(r.id);
+  $("shB").innerHTML = `<h2>${esc(r.n)}</h2><p class="sub">${esc(r.g)} · ${esc(r.z)} · ${esc(r.d)}${r.y ? " · " + r.y + "년" : ""}${r.h ? " · " + r.h.toLocaleString() + "세대" : ""}</p>
+    <div class="pr"><b>${eok(p)}</b><span>${A}㎡ 시세${j ? ` · 전세 ${eok(j)}` : ""}${BUD && p ? `<br><span class="${BUD >= p ? "down" : "up"}" style="font-weight:700">${BUD >= p ? eok(BUD - p) + " 여유" : eok(p - BUD) + " 부족"}</span>` : ""}</span></div>
+    <div class="btns"><a class="btn solid" href="apt.html?id=${encodeURIComponent(r.id)}&a=${A}">공략 카드 열기</a><button class="btn ghost" id="shSave" type="button">${on ? I.starF + "담았어요" : I.star + "담기"}</button></div>`;
+  $("shSave").onclick = () => { const now = G.toggleSave(r.id, A); G.toast(now ? "내 공략에 담았어요" : "내 공략에서 뺐어요"); sheet(r); };
+  $("sheet").classList.add("show");
+}
+function closeSheet() { $("sheet").classList.remove("show"); if (SELID) { SELID = null; draw(); } }
+$("shX").onclick = closeSheet;
+
+setMode(S.mode);
+// 테마를 바꾸면 구 지도 색도 다시
+new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191c1b">
+<title>생활권 — 아파트공략집</title>
+<script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="g.css?v=2">
+<style>
+  .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
+  .crumb a{color:inherit}
+  .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 2px}
+  .hdr h1{margin:0}
+  .zrow .rt small{white-space:nowrap}
+  .row .tier{flex:none;width:4px;align-self:stretch;border-radius:2px;background:transparent}
+  .row .tier.b1{background:var(--acc)}.row .tier.b2{background:var(--bl)}
+  .leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0 0;font-size:12.5px;color:var(--txt)}
+  .leg span{display:inline-flex;align-items:center;gap:5px}
+  .leg i{width:14px;height:3px;border-radius:2px}
+  .budline{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+  .budline b{color:var(--ink)}
+  .sortbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 0}
+</style>
+</head>
+<body>
+<main class="wrap" id="m">
+  <div id="list" hidden>
+    <h1 class="pg">생활권</h1>
+    <p class="lead" id="lead">같은 역·학군·상권을 쓰는 동네 묶음이에요. 대표 단지 시세로 줄 세웠어요.</p>
+    <div class="tabs" id="sort" role="tablist"></div>
+    <div class="sortbar"><div class="chips" id="guC" style="margin:0;flex:1"></div></div>
+    <div class="sortbar"><span class="mute" style="font-size:12.5px" id="cnt"></span><div class="seg" id="lA" role="group" aria-label="평형"><button type="button" data-v="84">84㎡</button><button type="button" data-v="59">59㎡</button></div></div>
+    <ul class="rows" id="zl"><li><div class="skel"></div></li></ul>
+  </div>
+  <div id="det" hidden></div>
+</main>
+<script src="../beta/cap.js?v=1"></script>
+<script src="g.js?v=2"></script>
+<script>
+G.shell("zone");
+const { $, esc, eok, I } = G;
+const Q = G.qs(), SK = "gongryak_zone";
+const S = Object.assign({ sort: "top", g: "", a: "84" }, G.store.get(SK, {}));
+if (Q.g && !Q.z) S.g = Q.g;
+if (Q.a === "59" || Q.a === "84") S.a = Q.a;
+const save = () => G.store.set(SK, { sort: S.sort, g: S.g, a: S.a });
+const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
+let ZS = [], AP = null, CX = null, BUD = null;
+
+Promise.all([G.get("cx.json"), G.apts(), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([c, a, R]) => {
+  CX = c; AP = a;
+  const IN = G.store.get("gongryak_cap", null);
+  if (R && IN && IN.자본 && IN.소득) try { const r = CAP.calc(R, { 자본: +IN.자본, 연소득: +IN.소득 / 1e4, 금리: R.DSR.기본금리_가정, 생애최초: !!IN.첫 }); BUD = r.최대 ? Math.round(r.최대.가격 * 1e4) : null; } catch (e) {}
+  // 생활권마다 평형별 대장(대표 단지 중 최고 시세)·중간(대표 단지 시세 중간값)·1년 변화
+  ZS = c.생활권.map(z => {
+    const reps = (c.단지[z.구] || {})[z.이름] || [], o = { ...z, reps, A: {} };
+    ["84", "59"].forEach(A => {
+      const ps = reps.filter(x => x[A] && x[A].시세).map(x => ({ x, p: x[A].시세 }));
+      if (!ps.length) return;
+      const top = ps.reduce((m, q) => q.p > m.p ? q : m);
+      // 1년 변화: 대표 단지 월별에서 최근값 vs 12개월 전 근처 값의 중간 변화율
+      const ch = reps.map(x => { const w = x[A] && x[A].월별; if (!w || w.length < 2) return null; const L = w[w.length - 1], tgt = L[0] - 100, prev = w.filter(q => q[0] <= tgt).pop(); return prev ? (L[1] / prev[1] - 1) * 100 : null; }).filter(v => v != null);
+      o.A[A] = { top: top.p, topN: top.x.이름, mid: med(ps.map(q => q.p)), n: ps.length, yoy: ch.length ? med(ch) : null };
+    });
+    return o;
+  });
+  ["84", "59"].forEach(A => { const L = ZS.filter(z => z.A[A]); L.slice().sort((a, b) => b.A[A].top - a.A[A].top).forEach((z, i) => z.A[A].rkTop = i + 1); L.slice().sort((a, b) => b.A[A].mid - a.A[A].mid).forEach((z, i) => z.A[A].rkMid = i + 1); ZS.cnt = ZS.cnt || {}; ZS.cnt[A] = L.length; });
+  const z = Q.id ? ZS.find(q => q.id === Q.id) : Q.z ? ZS.find(q => q.구 === Q.g && q.이름 === Q.z) : null;
+  if (z) detail(z); else list();
+}).catch(e => { console.error(e); $("m").innerHTML = '<p class="empty">자료를 불러오지 못했어요.</p>'; });
+
+// ══════════ 목록 ══════════
+function list() {
+  $("list").hidden = false; $("det").hidden = true;
+  const SORTS = [["top", "대장 시세"], ["mid", "중간 시세"], ["yoy", "1년 상승"]].concat(BUD ? [["bud", "내 예산"]] : []);
+  if (!SORTS.some(s => s[0] === S.sort)) S.sort = "top";
+  $("sort").innerHTML = SORTS.map(([k, l]) => `<button role="tab" data-k="${k}" class="${k === S.sort ? "on" : ""}" aria-selected="${k === S.sort}">${l}</button>`).join("");
+  $("sort").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.sort = b.dataset.k; save(); list(); };
+  const gus = [...new Set(ZS.map(z => z.구))].sort((a, b) => a.localeCompare(b, "ko"));
+  $("guC").innerHTML = ["", ...gus].map(g => `<button type="button" data-g="${esc(g)}" class="${g === S.g ? "on" : ""}">${g || "서울 전체"}</button>`).join("");
+  $("guC").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.g = b.dataset.g; save(); list(); };
+  const on = $("guC").querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+  [...$("lA").children].forEach(b => b.classList.toggle("on", b.dataset.v === S.a));
+  $("lA").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.a = b.dataset.v; save(); list(); };
+  const A = S.a;
+  let L = ZS.filter(z => z.A[A] && (!S.g || z.구 === S.g));
+  const key = { top: z => z.A[A].top, mid: z => z.A[A].mid, yoy: z => z.A[A].yoy ?? -999, bud: z => z.A[A].mid <= BUD ? 1e9 + z.A[A].mid : -z.A[A].mid }[S.sort];
+  L.sort((a, b) => key(b) - key(a));
+  const okN = BUD ? L.filter(z => z.A[A].mid <= BUD).length : 0;
+  $("cnt").textContent = `${L.length}개 생활권${BUD ? ` · 중간값이 예산(${eok(BUD)}) 안 ${okN}곳` : ""}`;
+  $("zl").innerHTML = L.map((z, i) => {
+    const s = z.A[A], t = BUD ? (s.mid <= BUD ? "b1" : s.mid <= BUD + 1e4 ? "b2" : "") : "";
+    const right = S.sort === "yoy" ? `<b class="${(s.yoy || 0) >= 0 ? "up" : "down"}">${G.pct(s.yoy)}</b><small class="mute">대장 ${eok(s.top)}</small>`
+      : S.sort === "mid" || S.sort === "bud" ? `<b>${eok(s.mid)}</b><small class="mute">대장 ${eok(s.top)}</small>`
+      : `<b>${eok(s.top)}</b><small class="mute">중간 ${eok(s.mid)}</small>`;
+    return `<li><a class="row zrow" href="zone.html?id=${encodeURIComponent(z.id)}&a=${A}"><span class="tier ${t}"></span><span class="no">${i + 1}</span>
+      <span class="bd"><b>${esc(z.이름)}</b><small>${S.g ? "" : esc(z.구) + " · "}${esc(z.설명 || "")}</small><span class="tg">대장 ${esc(s.topN)}</span></span>
+      <span class="rt">${right}</span></a></li>`;
+  }).join("") || '<li class="empty">이 조건의 생활권이 없어요.</li>';
+}
+
+// ══════════ 상세 ══════════
+const PAL = () => document.documentElement.dataset.theme === "light" ? ["#2f6b4c", "#b0782a", "#2f69b3", "#c4473b"] : ["#9cccb1", "#e6c98f", "#82b3e6", "#ec8b7f"];
+function multi(series) {
+  const all = series.flatMap(s => s.pts); if (all.length < 2) return "";
+  const W = 340, H = 190, L = 4, R = 6, T = 10, B = 22, idx = m => Math.floor(m / 100) * 12 + (m % 100) - 1;
+  const xs = all.map(p => idx(p[0])), ys = all.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys) * .95, y1 = Math.max(...ys) * 1.03;
+  const X = m => L + (idx(m) - x0) / (x1 - x0 || 1) * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0 || 1)) * (H - T - B);
+  const yrs = []; for (let y = Math.floor(Math.min(...all.map(p => p[0])) / 100) + 1; y <= Math.floor(Math.max(...all.map(p => p[0])) / 100); y++) yrs.push(y * 100 + 1);
+  const ax = yrs.map(m => `<line x1="${X(m)}" x2="${X(m)}" y1="${T}" y2="${H - B}" stroke="var(--line)"/><text class="ax" x="${X(m)}" y="${H - 6}" text-anchor="middle">${String(m).slice(2, 4)}년</text>`).join("");
+  const gl = [y0 + (y1 - y0) * .25, y0 + (y1 - y0) * .75].map(v => `<text class="ax" x="${L + 2}" y="${Y(v) - 3}">${eok(Math.round(v / 1000) * 1000)}</text><line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/>`).join("");
+  const lines = series.map(s => { const d = s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(""); const l = s.pts[s.pts.length - 1]; return `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/><circle cx="${X(l[0])}" cy="${Y(l[1])}" r="3.5" fill="${s.c}"/>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="대표 단지 가격 흐름">${ax}${gl}${lines}</svg>`;
+}
+function detail(z) {
+  $("list").hidden = true; $("det").hidden = false;
+  const areas = ["84", "59"].filter(A => z.A[A]);
+  if (!areas.includes(S.a)) S.a = areas[0];
+  const A = S.a, s = z.A[A];
+  document.title = `${z.이름} 생활권 — 아파트공략집`;
+  const cx = AP.단지.filter(x => x.g === z.구 && x.z === z.이름 && x[A] && x[A][0]).sort((a, b) => b[A][0] - a[A][0]);
+  const okN = BUD ? cx.filter(x => x[A][0] <= BUD).length : 0;
+  const reps = z.reps.filter(x => x[A] && x[A].월별 && x[A].월별.length > 3).sort((a, b) => b[A].시세 - a[A].시세).slice(0, 4);
+  const pal = PAL();
+  const series = reps.map((x, i) => ({ n: x.이름, c: pal[i], pts: x[A].월별.filter(p => p[0] >= 202101) }));
+  const sib = ZS.filter(q => q.구 === z.구 && q.id !== z.id && q.A[A]).sort((a, b) => b.A[A].top - a.A[A].top);
+  $("det").innerHTML = `
+    <p class="crumb"><a href="zone.html?g=${encodeURIComponent(z.구)}">${esc(z.구)} 생활권 ›</a></p>
+    <div class="hdr"><h1 class="pg">${esc(z.이름)}</h1>${areas.length > 1 ? `<div class="seg" id="dA">${areas.slice().sort().map(a => `<button type="button" data-v="${a}" class="${a === A ? "on" : ""}">${a}㎡</button>`).join("")}</div>` : ""}</div>
+    <p class="lead">${esc(z.설명 || "")}</p>
+    <div class="big"><small>${A}㎡ 대장 시세</small><b>${eok(s.top)}</b><span>${esc(s.topN)} · 서울 대장 순위 ${s.rkTop}/${ZS.cnt[A]}</span></div>
+    <div class="stats">
+      <div class="stat"><small>중간 시세</small><b>${eok(s.mid)}</b><em>서울 ${s.rkMid}위</em></div>
+      <div class="stat"><small>1년 변화</small><b class="${(s.yoy || 0) >= 0 ? "up" : "down"}">${G.pct(s.yoy)}</b><em>대표 단지 중간</em></div>
+      <div class="stat"><small>단지</small><b>${cx.length}곳</b><em>${A}㎡ 시세 있음</em></div>
+    </div>
+    ${BUD ? `<p class="budline">내 예산 <b>${eok(BUD)}</b>으로 이 생활권 ${A}㎡ <b>${cx.length}곳 중 ${okN}곳</b>을 살 수 있어요.${okN ? "" : ` 가장 싼 곳까지 <b class="up">${eok(cx[cx.length - 1][A][0] - BUD)}</b> 더 필요해요.`}</p>` : `<p class="budline"><a href="plan.html" style="color:var(--acc);font-weight:700">3분 공략</a>에서 예산을 넣으면 이 생활권에서 살 수 있는 단지를 표시해 줘요.</p>`}
+    ${series.length ? `<section class="card"><h3>대표 단지 가격 흐름</h3><div class="chart">${multi(series)}</div><div class="leg">${series.map(q => `<span><i style="background:${q.c}"></i>${esc(q.n)}</span>`).join("")}</div><p class="mute" style="font-size:12px;margin-top:6px">${A}㎡ 월별 실거래 중간값 · 21년부터</p></section>` : ""}
+    <div class="btns"><a class="btn" href="map.html?mode=apt${cx[0] ? "&id=" + encodeURIComponent(cx[0].id) : ""}">${I.map}지도에서 보기</a><a class="btn brown" href="find.html?g=${encodeURIComponent(z.구)}&z=${encodeURIComponent(z.이름)}&a=${A}${BUD ? "&max=" + BUD : ""}">${I.search}단지 목록</a></div>
+    <h2 class="sec">단지 ${cx.length}곳<span class="more mute" style="color:var(--sub)">${BUD ? "초록 = 예산 안" : "비싼 순"}</span></h2>
+    <ul class="rows">${cx.map(x => { const p = x[A][0], t = BUD ? (p <= BUD ? "b1" : p <= BUD + 1e4 ? "b2" : "") : ""; return `<li><a class="row" href="apt.html?id=${encodeURIComponent(x.id)}&a=${A}"><span class="tier ${t}"></span><span class="bd"><b>${esc(x.n)}</b><small>${esc(x.d)}${x.y ? " · " + x.y + "년" : ""}${x.h ? " · " + x.h.toLocaleString() + "세대" : ""}</small></span><span class="rt"><b>${eok(p)}</b><small class="mute">전세 ${eok(x[A][1])}</small></span></a></li>`; }).join("")}</ul>
+    ${sib.length ? `<h2 class="sec">${esc(z.구)}의 다른 생활권</h2><ul class="rows">${sib.map(q => `<li><a class="row" href="zone.html?id=${encodeURIComponent(q.id)}&a=${A}"><span class="bd"><b>${esc(q.이름)}</b><small>${esc(q.설명 || "")}</small></span><span class="rt"><b>${eok(q.A[A].top)}</b><small class="mute">중간 ${eok(q.A[A].mid)}</small></span></a></li>`).join("")}</ul>` : ""}
+    <footer class="foot">국토교통부 실거래가 · 생활권 구분은 아파트 데이터 기준</footer>`;
+  const d = $("dA"); if (d) d.onclick = e => { const b = e.target.closest("button"); if (!b) return; S.a = b.dataset.v; save(); history.replaceState(null, "", `?id=${encodeURIComponent(z.id)}&a=${S.a}`); detail(z); };
+  scrollTo(0, 0);
+}
+new MutationObserver(() => { if (!$("det").hidden && ZS.length) { const z = ZS.find(q => q.id === G.qs().id); if (z) detail(z); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
+</body>
+</html>
