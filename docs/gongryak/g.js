@@ -39,7 +39,7 @@ const G = (() => {
 
   // 테마: 기본 다크. <head>의 한 줄 스크립트가 그리기 전에 먼저 적용
   const TK = "gongryak_theme";
-  function setTheme(t) { document.documentElement.dataset.theme = t; store.set(TK, t); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === "light" ? "#f5f3ec" : "#191c1b"; const b = $("thBtn"); if (b) { b.innerHTML = t === "light" ? I.moon : I.sun; b.setAttribute("aria-label", t === "light" ? "어두운 화면으로" : "밝은 화면으로"); } }
+  function setTheme(t) { document.documentElement.dataset.theme = t; store.set(TK, t); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === "light" ? "#f4f2eb" : "#181b1a"; const b = $("thBtn"); if (b) { b.innerHTML = t === "light" ? I.moon : I.sun; b.setAttribute("aria-label", t === "light" ? "어두운 화면으로" : "밝은 화면으로"); } }
 
   // 머리줄 + 아래 탭바
   // embed=1: 지도 위 팝업(iframe) 안에서 열린 화면 — 머리줄·탭바 없이 본문만. 다른 화면으로 가는 링크는 바깥(지도 화면)에서 열림
