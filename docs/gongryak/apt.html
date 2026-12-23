@@ -87,8 +87,8 @@
   <div id="body"><div class="skel"></div><div class="skel" style="width:70%"></div></div>
 </main>
 <script src="../transit.js?v=1"></script>
-<script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=8"></script>
+<script src="cap.js?v=1"></script>
+<script src="g.js?v=9"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -96,7 +96,7 @@ const Q = G.qs(), ID = Q.id;
 let AREA = Q.a, X = null, DT = null, AP = null, RULES = null, CX = null, PX = null, ALTN = 5;
 const DEAL = {};   // 평형 → {월: 월 최고가 거래}
 
-Promise.all([G.apts(), G.detail(ID), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null), G.get("cx.json"), G.get("cx_pool.json").catch(() => null)]).then(([a, d, r, cx, px]) => {
+Promise.all([G.apts(), G.detail(ID), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null), G.get("cx.json"), G.get("cx_pool.json").catch(() => null)]).then(([a, d, r, cx, px]) => {
   CX = cx; PX = px;
   AP = a; X = a.byId[ID]; DT = d; RULES = r;
   if (!X && !d) { $("nm").textContent = "단지를 찾지 못했어요"; $("body").innerHTML = '<p class="empty"><a class="btn ghost" href="find.html">단지 찾기로</a></p>'; return; }

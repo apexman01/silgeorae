@@ -126,8 +126,8 @@
   <iframe id="pF" title="단지 공략 카드"></iframe>
   <span class="grip" aria-hidden="true"></span>
 </aside>
-<script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=8"></script>
+<script src="cap.js?v=1"></script>
+<script src="g.js?v=9"></script>
 <script>
 G.shell("map");
 const { $, esc, eok, I } = G;
@@ -267,7 +267,7 @@ function aptInit() {
   LAYER = new Layer(); LAYER.setMap(MAP);
   naver.maps.Event.addListener(MAP, "idle", () => { const c = MAP.getCenter(); S.c = [+c.lat().toFixed(4), +c.lng().toFixed(4)]; S.z = MAP.getZoom(); save(); draw(); });
   naver.maps.Event.addListener(MAP, "click", () => { if (Date.now() - PINHIT > 400) closeSheet(); });
-  Promise.all([G.apts(), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
+  Promise.all([G.apts(), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
     D = a.단지.filter(x => x.la);
     BUD = G.budget(R);
     $("fBud").textContent = BUD ? `내 예산 ${eok(BUD)}` : "내 예산";

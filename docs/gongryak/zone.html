@@ -141,9 +141,9 @@
 <script src="../transit.js?v=1"></script>
 <script src="../guinfo.js?v=1"></script>
 <script src="../data/gustats.js?v=1"></script>
-<script src="../beta/data/jb.js?v=1"></script>
-<script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=8"></script>
+<script src="data/jb.js?v=1"></script>
+<script src="cap.js?v=1"></script>
+<script src="g.js?v=9"></script>
 <script>
 G.shell("zone");
 const { $, esc, eok, I } = G;
@@ -157,7 +157,7 @@ const TR = window.TRANSIT || { zones: {}, dest: [], colors: {} }, GI = window.GU
 let GU, CX, AP, JZ, BUD = null;
 const PAL = () => document.documentElement.dataset.theme === "light" ? ["#2f6b4c", "#b0782a", "#2f69b3", "#c4473b", "#7a5aa8", "#5b8a8a"] : ["#9cccb1", "#e6c98f", "#82b3e6", "#ec8b7f", "#c3a6e6", "#8fd0cf"];
 
-Promise.all([G.get("gu.json"), G.get("cx.json"), G.apts(), fetch("../beta/data/master/jb_zones.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({ 구역: [] })), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([g, c, a, jz, R]) => {
+Promise.all([G.get("gu.json"), G.get("cx.json"), G.apts(), fetch("data/master/jb_zones.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({ 구역: [] })), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([g, c, a, jz, R]) => {
   GU = g; CX = c; AP = a; JZ = jz.구역 || [];
   if (Q.id) { const z = c.생활권.find(q => q.id === Q.id); if (z) { S.g = z.구; S.z = z.이름; } }   // 예전 주소(zone.html?id=생활권id) 호환
   if (!g.구[S.g]) S.g = "마포구";

@@ -1,9 +1,9 @@
-# 시험판(/beta/) 자료를 매달 자동으로 다시 만듭니다.
+# 아파트PT(docs/gongryak/) 자료를 자동으로 다시 만들고, 예전 사이트(/beta/)에는 복사본을 보냅니다.
 # "실거래가 자동 갱신"(update.yml)이 끝나면 이어서 돌고,
 # Actions 탭 > "시험판 자료 갱신" > Run workflow 로 아무 때나 직접 돌릴 수도 있어요.
-# 만드는 것: docs/beta/data/summary/ (시세 요약), docs/beta/data/x/ (지도·구별 시세·단지 지표),
-#          docs/beta/data/jb.js (정비사업, 서울 열린데이터 엑셀을 자동으로 받아 data/jb_auto/에 보관)
-# 정식 사이트(docs/index.html·docs/data/)와 v1(docs/v1/)은 건드리지 않습니다.
+# 만드는 것(모두 docs/gongryak/data/): summary/ (시세 요약), x/ (지도·구별 시세·단지 지표), master/, history/, tops.json,
+#          jb.js (정비사업, 서울 열린데이터 엑셀을 자동으로 받아 data/jb_auto/에 보관)
+# 원자료(docs/data/)와 v1(docs/v1/)은 건드리지 않습니다.
 name: 시험판 자료 갱신
 
 on:
@@ -41,7 +41,7 @@ jobs:
         continue-on-error: true
         run: python3 scripts/fetch_jb.py
 
-      - name: 시험판 정비사업 자료 (data/jb_auto/ → docs/beta/data/jb.js)
+      - name: 시험판 정비사업 자료 (data/jb_auto/ → docs/gongryak/data/jb.js)
         run: |
           pip install --quiet openpyxl
           python3 scripts/build_jb_beta.py
@@ -61,7 +61,7 @@ jobs:
       - name: 지도·구별 시세·단지 지표
         run: node scripts/build_beta.js
 
-      - name: 아파트공략집 비교 공략용 생활권 상단
+      - name: 비교 공략용 생활권 상단
         run: node scripts/build_gongryak.js
 
       - name: 단지별 월별 가격 흐름 (임장기록 등 다른 프로젝트가 읽는 파일)
@@ -71,11 +71,15 @@ jobs:
         continue-on-error: true
         run: node scripts/check_master.js
 
-      - name: 바뀐 자료 저장 (시험판 자료만)
+      - name: 예전 사이트(/beta/)로 복사 (아파트 데이터 화면·임장기록용)
+        run: sh scripts/mirror_beta.sh
+
+      - name: 바뀐 자료 저장
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/beta/data/summary docs/beta/data/x docs/beta/data/jb.js docs/beta/data/master docs/beta/data/history docs/gongryak/data data/jb_auto data/master
+          git add docs/gongryak/data data/jb_auto data/master
+          if [ -d docs/beta/data ]; then git add docs/beta/data; fi
           if git diff --cached --quiet; then
             echo "바뀐 것 없음"
           else

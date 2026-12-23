@@ -2,13 +2,13 @@
 /*
  * 단지별 월별 가격 흐름 (시험판, 임장기록 같은 다른 프로젝트가 읽는 용도)
  *
- *   node scripts/build_history.js        → docs/beta/data/history/
+ *   node scripts/build_history.js        → docs/gongryak/data/history/
  *       index.json            구 → 파일 (25개 구)
  *       {구코드}.json         단지 찾기용(작음): 그 구의 생활권 → 단지 이름·별칭·ID, 가격 파일 위치
  *       z/{생활권id}.json      가격 데이터: 그 생활권 단지들의 평형별 월별 가격 흐름 (생활권 101개)
  *
  * "그 단지를 ○년 ○월에 샀다면 지금 팔 때 얼마 차이?" 같은 질문에 답하려고 만든다.
- *  - 대상: 생활권 후보 전체(docs/beta/data/master/zone_pool.json = 생활권 동네 범위 안 80세대 이상, 최근 12개월 거래 있음)
+ *  - 대상: 생활권 후보 전체(docs/gongryak/data/master/zone_pool.json = 생활권 동네 범위 안 80세대 이상, 최근 12개월 거래 있음)
  *  - 평형: 59(50~70㎡) · 74(70~80) · 84(80~95) · 100+(95㎡ 이상)
  *  - 월별: [연월, 중간, 최저, 최고, 건수] — 그 달 일반 매매(해제·직거래 제외). 분양권·입주권은 따로 '분양권입주권' 월별
  *  - 지금: 4층 이상 일반 매매 최근 12개월 중 최근 3건 중간값(없으면 전체 층), 이번 달 신고분은 잠정
@@ -19,7 +19,7 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = path.resolve(__dirname, "..");
-const OUT = path.join(ROOT, "docs/beta/data/history");
+const OUT = path.join(ROOT, "docs/gongryak/data/history");
 const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
 function runInto(win, file) { const ctx = { window: win, console }; vm.createContext(ctx); vm.runInContext(read(file), ctx); }
 const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
@@ -30,9 +30,9 @@ const win = {};
 runInto(win, "docs/data/index.js");
 const INDEX = win.DATA_INDEX, months = INDEX.months, lastYm = months[months.length - 1];
 const from12 = months[Math.max(0, months.length - 12)];
-const POOL = JSON.parse(read("docs/beta/data/master/zone_pool.json"));
+const POOL = JSON.parse(read("docs/gongryak/data/master/zone_pool.json"));
 const MASTER = {};   // id → 마스터 항목(준공·세대수·별칭)
-JSON.parse(read("docs/beta/data/master/complexes.json")).단지.forEach(x => MASTER[x.id] = x);
+JSON.parse(read("docs/gongryak/data/master/complexes.json")).단지.forEach(x => MASTER[x.id] = x);
 
 function monthly(rows) {
   const by = {};
@@ -90,7 +90,7 @@ for (const [gu, code] of Object.entries(INDEX.regions["서울특별시"])) {
   const byZone = new Map(); list.forEach(c => { if (!byZone.has(c.생활권)) byZone.set(c.생활권, []); byZone.get(c.생활권).push(c); });
   const lookup = [];
   const common = {
-    출처: ["국토부 아파트 매매 실거래가(docs/data, 계약일 기준, 해제·직거래 제외)", "단지 목록·세대수: 단지 마스터(K-apt, docs/beta/data/master)"],
+    출처: ["국토부 아파트 매매 실거래가(docs/data, 계약일 기준, 해제·직거래 제외)", "단지 목록·세대수: 단지 마스터(K-apt, docs/gongryak/data/master)"],
     기준일: { 자료: lastYm, 시작월: months[0], 갱신: INDEX.updated }, 만든곳: "scripts/build_history.js",
   };
   let zoneKB = 0;

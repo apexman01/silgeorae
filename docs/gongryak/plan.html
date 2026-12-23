@@ -238,8 +238,8 @@
 
   <footer class="foot" id="foot">대출: LTV·스트레스 DSR·수도권 주담대 한도, 30년 원리금균등 가정<br>세금: 1주택 취득세·지방교육세, 중개보수(부가세 포함) 반영 · 참고용, 최종 확인은 은행·세무사</footer>
 </main>
-<script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=8"></script>
+<script src="cap.js?v=1"></script>
+<script src="g.js?v=9"></script>
 <script>
 G.shell("home", { back: "index.html" });
 const { $, esc, eok, I } = G;
@@ -293,7 +293,7 @@ $("rst").onclick = () => { if (!confirm("입력한 현금·소득·대출 값을
 const W = v => eok(Math.round(v * 1e3) * 10);          // 억 → '3.16억', '1,970만'
 const man = v => Math.round(v).toLocaleString() + "만원";
 const pctS = v => +(v * 100).toFixed(2) + "%";
-Promise.all([fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()), G.apts()]).then(([r, a]) => {
+Promise.all([fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()), G.apts()]).then(([r, a]) => {
   R = r; AP = a; fill(); if ((IN.자본 || IN.매도) && IN.소득) run(false);
   // 단지 공략 '이 집 팔고 갈아타기'에서 온 경우: 넣어 둔 값을 알려 주고 빈칸으로 안내
   if (G.qs().from === "swap" && IN.갈 && IN.매도) { history.replaceState(null, "", location.pathname); const s = $("debt").value ? "" : " 남은 대출이 있으면 넣어 주세요"; G.toast(`예상 매도가 ${IN.매도}억을 넣었어요.${s}`); setTimeout(() => $("sell").scrollIntoView({ block: "center" }), 60); }

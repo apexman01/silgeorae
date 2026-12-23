@@ -1,7 +1,7 @@
 // 아파트PT — 공통 함수
-// 데이터는 '아파트 데이터'(../beta/data/x/)가 매일 갱신하는 파일을 그대로 읽음. 이 폴더에는 화면만 있음.
+// 자료(data/)는 자동 갱신(.github/workflows/beta.yml)이 이 폴더에 직접 만든다. 구별 원자료만 ../data/에서 읽음.
 const G = (() => {
-  const D = "../beta/data/x/";
+  const D = "data/x/";
   const cache = {};
   const get = f => cache[f] || (cache[f] = fetch(D + f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(f); return r.json(); }));
   const $ = id => document.getElementById(id);
@@ -172,7 +172,7 @@ const G = (() => {
   // ── 구별 원본 실거래에서 월 최고가: [[월, 만원, {who 단지, fl 층, kind 분양권·입주권, n 건수}]] ──
   // 평형 구간·자료는 시세(cx.json)와 같게: 84=전용 70~95㎡, 59=50~70㎡, 매매+분양권·입주권. 단지 연결은 실거래 이름·동
   const BAND = { "84": [70, 95], "59": [50, 70] }, RAW = {}; let POOL = null;
-  const getM = f => fetch("../beta/data/master/" + f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+  const getM = f => fetch("data/master/" + f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
   const pool = () => POOL || (POOL = Promise.all([getM("zone_pool.json"), getM("complexes.json")]).then(([p, m]) => { const o = {}; Object.values(p.생활권).forEach(z => z.단지.forEach(x => { if (x.id) o[x.id] = (x.실거래 || []).map(q => q[0] + "|" + q[1]); })); m.단지.forEach(x => o[x.id] = [...new Set((o[x.id] || []).concat((x.실거래 || []).map(q => q.이름 + "|" + q.동)))]); return o; }).catch(e => { POOL = null; throw e; }));
   const raw = g => RAW[g] || (RAW[g] = get("gu.json").then(G => new Promise((ok, no) => { const have = () => (window.DATA_GU || {})[g]; if (have()) return ok(have()); const s = document.createElement("script"); s.src = `../data/${G.구[g].코드}.js`; s.onload = () => have() ? ok(have()) : no(new Error(g)); s.onerror = () => { s.remove(); no(new Error(g)); }; document.head.append(s); })).catch(e => { delete RAW[g]; throw e; }));
   // deals(구) → (단지들, 평형) => 월 최고가
@@ -189,6 +189,6 @@ const G = (() => {
   // 내 예산(만원): 3분 공략에 넣은 값(gongryak_cap) 전체 — 기타 대출·월 상환·금리·갈아타기까지 — 로 계산. 입력이 모자라면 null
   function budget(R) { const IN = store.get("gongryak_cap", null); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
   // 로그인·계정 저장(sync.js)
-  addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("../beta/firebase-config.js?v=1", () => ad("sync.js?v=1")); });
+  addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("firebase-config.js?v=1", () => ad("sync.js?v=2")); });
   return { changed, budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, naver };
 })();

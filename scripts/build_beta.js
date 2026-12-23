@@ -2,7 +2,7 @@
 /*
  * 시험판 새 기능(지도 홈·상승/하락·내 집 진단·시세 그룹)용 자료 만들기
  *
- *   node scripts/build_beta.js            → docs/beta/data/x/ (시험판)
+ *   node scripts/build_beta.js            → docs/gongryak/data/x/ (시험판)
  *   node scripts/build_beta.js --out docs/data/x --no-patch   (정식 반영 시)
  *
  * 만드는 파일 (docs/data/·summary/ 형식은 건드리지 않음, 새 파일만)
@@ -31,9 +31,9 @@ const vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
 const args = process.argv.slice(2);
 const argVal = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
-const OUT = path.resolve(ROOT, argVal("--out") || "docs/beta/data/x");
+const OUT = path.resolve(ROOT, argVal("--out") || "docs/gongryak/data/x");
 const USE_PATCH = !args.includes("--no-patch");
-const SUMMARY = path.resolve(ROOT, USE_PATCH ? "docs/beta/data/summary" : "docs/data/summary");
+const SUMMARY = path.resolve(ROOT, USE_PATCH ? "docs/gongryak/data/summary" : "docs/data/summary");
 
 const AREAS = { "84": [80, 90], "59": [55, 66] };   // 서울 기준선(사이클·구별)용 좁은 구간
 const AREAS_GU = { "59": [55, 66], "74": [70, 80], "100": [95, 999] };   // 구별 지도의 다른 평형(84는 AREAS["84"]=80~90)
@@ -47,10 +47,10 @@ const key = r => r[2] * 100 + r[3];
 const win = {};
 runInto(win, "docs/data/index.js");
 runInto(win, "docs/lifezones.js");
-if (USE_PATCH && fs.existsSync(path.join(ROOT, "docs/beta/lifezones_patch.js"))) runInto(win, "docs/beta/lifezones_patch.js");
+if (USE_PATCH && fs.existsSync(path.join(ROOT, "data/site/lifezones_patch.js"))) runInto(win, "data/site/lifezones_patch.js");
 const INDEX = win.DATA_INDEX, LZ = win.LIFEZONES;
 const MASTER = {}, MASTER_BY_ZONE = {};   // 단지 마스터 (id·세대수) · 생활권별 목록(가격순 선정 결과, build_master.js가 순서까지 정함)
-const MASTER_FILE = path.join(ROOT, "docs/beta/data/master/complexes.json");
+const MASTER_FILE = path.join(ROOT, "docs/gongryak/data/master/complexes.json");
 if (USE_PATCH && fs.existsSync(MASTER_FILE)) JSON.parse(fs.readFileSync(MASTER_FILE, "utf8")).단지.forEach(x => {
   MASTER[x.구 + "|" + x.생활권이름 + "|" + x.이름] = x;
   (MASTER_BY_ZONE[x.구 + "|" + x.생활권이름] = MASTER_BY_ZONE[x.구 + "|" + x.생활권이름] || []).push(x);
@@ -220,7 +220,7 @@ function seoulWindow() {
 }
 const SEOUL_WIN = seoulWindow();
 // 생활권 후보 전체(build_master.js → zone_pool.json) — '하락기에도 잘 팔린 단지'를 대표 단지가 아니라 생활권 안 모든 단지에서 고름
-const POOL_FILE = path.join(ROOT, "docs/beta/data/master/zone_pool.json");
+const POOL_FILE = path.join(ROOT, "docs/gongryak/data/master/zone_pool.json");
 const ZPOOL = USE_PATCH && fs.existsSync(POOL_FILE) ? JSON.parse(fs.readFileSync(POOL_FILE, "utf8")).생활권 : {};
 const MIN_SOLD = 3;   // 하락기 거래가 이보다 적으면 '잘 팔린 단지' 후보에서 뺌 (1~2건으로 순위가 튀는 것 방지)
 const POOLCX = {};    // 구 → 생활권 이름 → 비대표 단지 지표 (cx_pool.json)
@@ -328,13 +328,13 @@ function buildData() {
 
 fs.mkdirSync(OUT, { recursive: true });
 const meta = { 기준월: lastYm, 확정월: months[LAST_OK], 잠정월: lastYm, 자료갱신: INDEX.updated, 월: months,
-  출처: ["국토부 아파트 매매·전월세·분양권 실거래가(docs/data, 해제·직거래 제외, 전세는 신규 계약)", "생활권 설정 docs/lifezones.js(훨훨 강의자료)", "단지 마스터 docs/beta/data/master/complexes.json(세대수·ID)"],
+  출처: ["국토부 아파트 매매·전월세·분양권 실거래가(docs/data, 해제·직거래 제외, 전세는 신규 계약)", "생활권 설정 docs/lifezones.js(훨훨 강의자료)", "단지 마스터 docs/gongryak/data/master/complexes.json(세대수·ID)"],
   기준일: { 자료: lastYm, 확정: months[LAST_OK], 잠정: lastYm, 갱신: INDEX.updated }, 만든곳: "scripts/build_beta.js" };
 fs.writeFileSync(path.join(OUT, "map.json"), JSON.stringify(buildMap()));
 const { GU, CX, ZONES } = buildData();
 
 /* ---------- 아파트 지도·챗봇용 apt.json: 단지별 위치 + 59·84㎡ 시세·전세 (대표 + 생활권 후보 전체) ----------
-   위치: ① 실제 단지 좌표 = docs/beta/data/x/apt_coords.json(scripts/geocode_apt.py가 네이버 클라우드 Geocoding으로 1회 만든 캐시).
+   위치: ① 실제 단지 좌표 = docs/gongryak/data/x/apt_coords.json(scripts/geocode_apt.py가 네이버 클라우드 Geocoding으로 1회 만든 캐시).
    ② 캐시에 없는 단지만 법정동 경계(data/geo/seoul_dong_2015_simple.geojson, 도로명주소 2015 — github.com/southkorea/seoul-maps)
    안에 단지 id 순서대로 고르게(할턴 수열) 나눠 찍은 '동 안 대략 위치'(p:"동"). 동을 못 찾으면 구 경계 안에 같은 방식(p:"구"). */
 function buildApt() {

@@ -36,13 +36,13 @@
   <ul class="rows" id="list"><li><div class="skel"></div></li></ul>
   <footer class="foot"><a href="terms.html">이용 안내·개인정보</a></footer>
 </main>
-<script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=8"></script>
+<script src="cap.js?v=1"></script>
+<script src="g.js?v=9"></script>
 <script>
 G.shell("me");
 const { $, esc, eok, I } = G;
 let AP, MAXB = null;
-Promise.all([G.apts(), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
+Promise.all([G.apts(), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
   AP = a;
   const IN = G.store.get("gongryak_cap", null);
   MAXB = G.budget(R);
