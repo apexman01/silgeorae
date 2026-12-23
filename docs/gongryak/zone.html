@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=3">
+<link rel="stylesheet" href="g.css?v=4">
 <style>
   /* ── 구 고르기: 큰 버튼 하나 → 아래에서 25개 구 시트 ── */
   .gubar{display:flex;align-items:center;gap:10px;margin:8px 0 0}
@@ -144,7 +144,7 @@
 <script src="../data/gustats.js?v=1"></script>
 <script src="../beta/data/jb.js?v=1"></script>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=3"></script>
+<script src="g.js?v=4"></script>
 <script>
 G.shell("zone");
 const { $, esc, eok, I } = G;
@@ -162,8 +162,7 @@ Promise.all([G.get("gu.json"), G.get("cx.json"), G.apts(), fetch("../beta/data/m
   GU = g; CX = c; AP = a; JZ = jz.구역 || [];
   if (Q.id) { const z = c.생활권.find(q => q.id === Q.id); if (z) { S.g = z.구; S.z = z.이름; } }   // 예전 주소(zone.html?id=생활권id) 호환
   if (!g.구[S.g]) S.g = "마포구";
-  const IN = G.store.get("gongryak_cap", null);
-  if (R && IN && IN.자본 && IN.소득) try { const r = CAP.calc(R, { 자본: +IN.자본, 연소득: +IN.소득 / 1e4, 금리: R.DSR.기본금리_가정, 생애최초: !!IN.첫 }); BUD = r.최대 ? Math.round(r.최대.가격 * 1e4) : null; } catch (e) {}
+  BUD = G.budget(R);
   $("lead").textContent = `${String(g.기준월).slice(2, 4)}년 ${+String(g.기준월).slice(4)}월 실거래 기준 · 구를 고르고 생활권을 눌러 보세요`;
   render();
 });

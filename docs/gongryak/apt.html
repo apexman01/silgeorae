@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=3">
+<link rel="stylesheet" href="g.css?v=4">
 <style>
   .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
   h1.pg{margin-top:4px}
@@ -30,7 +30,7 @@
   <div id="body"><div class="skel"></div><div class="skel" style="width:70%"></div></div>
 </main>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=3"></script>
+<script src="g.js?v=4"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -60,9 +60,7 @@ Promise.all([G.apts(), G.detail(ID), fetch("../beta/data/rules.json", { cache: "
 }).catch(() => { $("body").innerHTML = '<p class="empty">자료를 불러오지 못했어요.</p>'; });
 
 function budget() {
-  const IN = G.store.get("gongryak_cap", null);
-  if (!IN || !RULES || !IN.자본 || !IN.소득) return null;
-  try { const r = CAP.calc(RULES, { 자본: +IN.자본, 연소득: +IN.소득 / 1e4, 금리: RULES.DSR.기본금리_가정, 생애최초: !!IN.첫 }); return r.최대 ? Math.round(r.최대.가격 * 1e4) : null; } catch (e) { return null; }
+  return G.budget(RULES);
 }
 
 function render() {

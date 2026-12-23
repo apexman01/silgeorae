@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=3">
+<link rel="stylesheet" href="g.css?v=4">
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=sg6ebsfsa3"></script>
 <style>
   .mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0}
@@ -118,7 +118,7 @@
   <span class="grip" aria-hidden="true"></span>
 </aside>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=3"></script>
+<script src="g.js?v=4"></script>
 <script>
 G.shell("map");
 const { $, esc, eok, I } = G;
@@ -260,8 +260,7 @@ function aptInit() {
   naver.maps.Event.addListener(MAP, "click", () => { if (Date.now() - PINHIT > 400) closeSheet(); });
   Promise.all([G.apts(), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
     D = a.단지.filter(x => x.la);
-    const IN = G.store.get("gongryak_cap", null);
-    if (R && IN && IN.자본 && IN.소득) try { const r = CAP.calc(R, { 자본: +IN.자본, 연소득: +IN.소득 / 1e4, 금리: R.DSR.기본금리_가정, 생애최초: !!IN.첫 }); BUD = r.최대 ? Math.round(r.최대.가격 * 1e4) : null; } catch (e) {}
+    BUD = G.budget(R);
     $("fBud").textContent = BUD ? `내 예산 ${eok(BUD)}` : "내 예산";
     if (Q.id) { const r = a.byId[Q.id]; if (r && r.la) { MAP.setZoom(15, false); MAP.setCenter(LL(r.la, r.lo)); SELID = r.id; } }
     else if (GOTO) goGu(GOTO);

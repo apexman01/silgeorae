@@ -138,5 +138,7 @@ const G = (() => {
   }
   const naver = name => "https://m.land.naver.com/search/result/" + encodeURIComponent(name);
 
-  return { EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, naver };
+  // 내 예산(만원): 3분 공략에 넣은 값(gongryak_cap) 전체 — 기타 대출·월 상환·금리·갈아타기까지 — 로 계산. 입력이 모자라면 null
+  function budget(R) { const IN = store.get("gongryak_cap", null); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
+  return { budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, naver };
 })();
