@@ -5,10 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181b1a">
 <title>비교 공략 — 아파트공략집</title>
+<meta name="description" content="고민 중인 아파트를 5곳까지 가격·생활권 상단·대장·전고점으로 나란히 비교해요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="아파트공략집">
+<meta property="og:title" content="비교 공략 — 아파트공략집">
+<meta property="og:description" content="고민 중인 아파트를 5곳까지 가격·생활권 상단·대장·전고점으로 나란히 비교해요.">
+<meta property="og:image" content="https://apexman01.github.io/silgeorae/gongryak/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=7">
+<link rel="stylesheet" href="g.css?v=8">
 <style>
   .no5{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--c);color:var(--bg);font:700 12.5px/1 var(--num)}
   [data-theme=light] .no5{color:#fff}
@@ -114,7 +123,7 @@
 <script src="../transit.js?v=1"></script>
 <script src="../beta/data/jb.js?v=1"></script>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=6"></script>
+<script src="g.js?v=7"></script>
 <script>
 G.shell("home", { back: "index.html" });
 const { $, esc, eok, I } = G;
@@ -143,7 +152,9 @@ Promise.all([G.apts(), G.get("cx.json"), G.get("cx_pool.json"), G.get("gu.json")
 
 /* ---------- 고르기 ---------- */
 function save() {
-  G.store.set(SK, { ids: S.ids, a: S.a, met: S.met, who: S.who, per: S.per, win: S.win });
+  const o = G.store.get(SK, {}) || {}, nw = JSON.stringify(o.ids || []) !== JSON.stringify(S.ids) || (S.ids.length > 0 && o.a !== S.a);
+  G.store.set(SK, { ids: S.ids, a: S.a, met: S.met, who: S.who, per: S.per, win: S.win, t: nw ? Date.now() : o.t || 0 });
+  if (nw) G.changed();
   history.replaceState(null, "", S.ids.length ? "?" + S.ids.map(id => "c=" + encodeURIComponent(id)).join("&") + "&a=" + S.a : location.pathname);
 }
 function pick(id) {
@@ -377,6 +388,8 @@ function chart(ser, from) {
   const ov = ends[ends.length - 1].ly - (H - B); if (ov > 0) ends.forEach(e => e.ly -= ov);
   return `<svg viewBox="0 0 ${W} ${H}"${G.track({ W, H, T, B, X, Y, ser })} role="img" aria-label="가격 흐름 비교">${grid}${ax}${ser.map(s => `<path d="${s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}${ends.map(e => `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="3.4" fill="${e.c}"/><text class="lb" x="${W - R + 5}" y="${(e.ly + 4).toFixed(1)}" fill="${e.c}">${Math.round(e.v / 1000) / 10}</text>`).join("")}</svg>`;
 }
+// 계정에 더 최근 비교 목록이 있으면 불러옴
+addEventListener("gong:synced", () => { const o = G.store.get(SK, {}) || {}; if (!AP || !CX || JSON.stringify(o.ids || []) === JSON.stringify(S.ids)) return; S.ids = (o.ids || []).filter(id => AP.byId[id]).slice(0, MAXN); S.a = o.a || S.a; draw(); });
 // 밝은/어두운 화면을 바꾸면 단지 색도 다시
 new MutationObserver(() => AP && CX && draw()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 </script>

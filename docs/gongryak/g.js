@@ -60,7 +60,7 @@ const G = (() => {
     }
     const head = document.createElement("header");
     head.className = "top";
-    head.innerHTML = `<div class="wrap">${o.back ? `<a class="ib" href="${esc(o.back)}" aria-label="뒤로" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1){history.back();return false}">${I.back}</a>` : ""}<a class="brand" href="index.html">아파트공략집<small id="basis"></small></a>${tab === "find" && !o.back ? "" : `<a class="ib" href="find.html" aria-label="단지 찾기">${I.search}</a>`}<button class="ib" id="thBtn" type="button"></button></div>`;
+    head.innerHTML = `<div class="wrap">${o.back ? `<a class="ib" href="${esc(o.back)}" aria-label="뒤로" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1){history.back();return false}">${I.back}</a>` : ""}<a class="brand" href="index.html">아파트공략집<small id="basis"></small></a>${tab === "find" && !o.back ? "" : `<a class="ib" href="find.html" aria-label="단지 찾기">${I.search}</a>`}<button class="ib" id="thBtn" type="button"></button><button class="ib" id="acBtn" type="button" hidden></button></div>`;
     document.body.prepend(head);
     const bar = document.createElement("nav");
     bar.className = "bar";
@@ -99,13 +99,15 @@ const G = (() => {
   const S = () => Object.assign({ saved: [], recent: [] }, store.get(SK, {}));
   const saved = () => S().saved;
   const isSaved = id => S().saved.some(q => q.id === id);
+  // 저장이 바뀌면 알림 → 로그인했으면 sync.js가 계정에도 저장. 뺀 단지는 뺀 때를 남겨 다른 기기에서도 빠지게
+  const changed = () => dispatchEvent(new CustomEvent("gong:change"));
   function toggleSave(id, area) {
-    const s = S(), i = s.saved.findIndex(q => q.id === id);
-    if (i > -1) s.saved.splice(i, 1); else s.saved.unshift({ id, area, at: Date.now() });
-    store.set(SK, s);
+    const s = S(), i = s.saved.findIndex(q => q.id === id); s.del = (s.del || []).filter(q => q.id !== id);
+    if (i > -1) { s.saved.splice(i, 1); s.del.unshift({ id, at: Date.now() }); s.del.length = Math.min(s.del.length, 200); } else s.saved.unshift({ id, area, at: Date.now() });
+    store.set(SK, s); changed();
     return i === -1;
   }
-  function setArea(id, area) { const s = S(), it = s.saved.find(q => q.id === id); if (it) { it.area = area; store.set(SK, s); } }
+  function setArea(id, area) { const s = S(), it = s.saved.find(q => q.id === id); if (it) { it.area = area; it.at = Date.now(); store.set(SK, s); changed(); } }
   function seen(id) { const s = S(); s.recent = [id].concat(s.recent.filter(q => q !== id)).slice(0, 12); store.set(SK, s); }
   const recent = () => S().recent;
 
@@ -186,5 +188,7 @@ const G = (() => {
 
   // 내 예산(만원): 3분 공략에 넣은 값(gongryak_cap) 전체 — 기타 대출·월 상환·금리·갈아타기까지 — 로 계산. 입력이 모자라면 null
   function budget(R) { const IN = store.get("gongryak_cap", null); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
-  return { budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, naver };
+  // 로그인·계정 저장(sync.js)
+  addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("../beta/firebase-config.js?v=1", () => ad("sync.js?v=1")); });
+  return { changed, budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, naver };
 })();

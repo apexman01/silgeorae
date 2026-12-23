@@ -238,3 +238,22 @@ body.embed .toast{bottom:24px}
 .dest b em{font:500 11px var(--sans);font-style:normal;color:var(--sub);margin-left:1px}
 .dest div.near{background:var(--gc)}.dest div.near b{color:var(--gt)}
 .dest i{display:block;font-style:normal;color:var(--sub);font-size:10px;letter-spacing:.3px}
+
+/* 로그인·계정 */
+.ava{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:700 14px/1 var(--sans)}
+@media(max-width:374px){.brand small{display:none}}
+.acs{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+.acb{width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:24px 20px calc(16px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--card);border:1px solid var(--line);border-bottom:0}
+.acb h2{margin:0 0 8px;color:var(--ink);font:700 21px/1.4 var(--serif);letter-spacing:-.5px}
+.acb p{margin:0 0 10px;color:var(--txt);font-size:14.5px;line-height:1.65;word-break:keep-all}
+.acb p b{color:var(--ink)}.acb .em{margin-top:-6px;color:var(--sub);font-size:13px;word-break:break-all}
+.acb .btn{width:100%;margin-top:8px}
+.acb .goo{background:#fff;border:1px solid #747775;color:#1f1f1f}.acb .goo[disabled]{opacity:.6}.acb .goo svg{width:20px;height:20px}
+.acb .nt{margin:14px 0 0;color:var(--sub);font-size:12.5px}.acb .nt a{color:var(--acc);font-weight:600}
+.acb .warn{margin:4px 0 8px;padding:12px 14px;border:1px solid var(--bl);border-radius:12px;background:var(--bc);color:var(--bt);font-size:14px;line-height:1.6;word-break:keep-all}
+.acb .warn>b:first-child{display:block}
+.acb .lnk{display:block;width:100%;min-height:44px;margin-top:4px;border:0;background:none;color:var(--sub);font-size:14px}.acb .dng{color:var(--up)}
+@media(min-width:720px){.acs{align-items:center}.acb{max-width:420px;border-radius:20px;border-bottom:1px solid var(--line)}}
+.vault{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-align:left}
+.vault span{flex:1;min-width:0}.vault b{display:block;color:var(--ink);font-size:15px}.vault small{display:block;margin-top:2px;color:var(--sub);font-size:12.5px;line-height:1.5}
+.vault em{flex:none;font-style:normal;color:var(--acc);font-size:13.5px;font-weight:700}
