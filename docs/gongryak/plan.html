@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=6">
+<link rel="stylesheet" href="g.css?v=7">
 <style>
   .step{display:flex;align-items:center;gap:8px;margin:22px 0 10px;color:var(--acc);font-size:13px;font-weight:700}
   .step i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--gl);background:var(--gc);color:var(--gt);font:700 12px/1 var(--num)}
@@ -286,6 +286,8 @@ const man = v => Math.round(v).toLocaleString() + "만원";
 const pctS = v => +(v * 100).toFixed(2) + "%";
 Promise.all([fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()), G.apts()]).then(([r, a]) => {
   R = r; AP = a; fill(); if ((IN.자본 || IN.매도) && IN.소득) run(false);
+  // 단지 공략 '이 집 팔고 갈아타기'에서 온 경우: 넣어 둔 값을 알려 주고 빈칸으로 안내
+  if (G.qs().from === "swap" && IN.갈 && IN.매도) { history.replaceState(null, "", location.pathname); const s = $("debt").value ? "" : " 남은 대출이 있으면 넣어 주세요"; G.toast(`예상 매도가 ${IN.매도}억을 넣었어요.${s}`); setTimeout(() => $("sell").scrollIntoView({ block: "center" }), 60); }
 }).catch(() => G.toast("기준 자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요"));
 
 function run(scroll) {

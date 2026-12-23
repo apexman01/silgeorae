@@ -226,3 +226,15 @@ body.embed .toast{bottom:24px}
 }
 
 [hidden]{display:none!important}
+
+/* 교통(생활권·단지 공략) */
+.tr .st{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;color:var(--ink);font-weight:700;font-size:14px}
+.ln{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;color:#fff;font-size:11.5px;font-weight:700}
+.plan{padding:3px 8px;border-radius:8px;border:1px dashed var(--sub);color:var(--sub);font-size:11.5px;font-weight:600}
+.dest{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dest div{padding:9px 4px 8px;border-radius:12px;background:var(--card2);text-align:center}
+.dest small{display:block;color:var(--sub);font-size:11px}
+.dest b{display:block;margin-top:2px;color:var(--ink);font:700 20px/1.1 var(--num)}
+.dest b em{font:500 11px var(--sans);font-style:normal;color:var(--sub);margin-left:1px}
+.dest div.near{background:var(--gc)}.dest div.near b{color:var(--gt)}
+.dest i{display:block;font-style:normal;color:var(--sub);font-size:10px;letter-spacing:.3px}
