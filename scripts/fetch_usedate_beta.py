@@ -1,7 +1,7 @@
 """시험판: K-apt 사용승인일 전체(YYYYMMDD) 받기 -> data/master/kapt_usedate.json
 
 정식 fetch_hh.py는 사용승인일을 연도(4자리)만 저장해서, '준공 연월 <= 자료 기준월' 판단을 못 함.
-그래서 시험판에서만 단지 마스터(docs/beta/data/master/complexes.json)의 K-apt 코드 중
+그래서 시험판에서만 단지 마스터(docs/gongryak/data/master/complexes.json)의 K-apt 코드 중
 최근 준공(K-apt 연도 2024 이후)이거나 아직 연월을 모르는 단지만 골라 기본정보를 다시 받아 날짜 전체를 저장.
 fetch_hh.py의 API 함수를 그대로 가져다 씀(그 파일은 고치지 않음). 키가 없거나 실패하면 건너뜀.
 """
@@ -11,7 +11,7 @@ import fetch_hh as H
 
 ROOT = H.ROOT
 OUT = os.path.join(ROOT, "data", "master", "kapt_usedate.json")
-MASTER = os.path.join(ROOT, "docs", "beta", "data", "master", "complexes.json")
+MASTER = os.path.join(ROOT, "docs", "gongryak", "data", "master", "complexes.json")
 
 
 def main():

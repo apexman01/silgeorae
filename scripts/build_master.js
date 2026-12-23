@@ -2,7 +2,7 @@
 /*
  * 단지 마스터 (시험판) — 생활권 설정·실거래·세대수(K-apt)·정비사업을 하나의 단지 ID로 묶는다
  *
- *   node scripts/build_master.js            → docs/beta/data/master/complexes.json, jb_zones.json
+ *   node scripts/build_master.js            → docs/gongryak/data/master/complexes.json, jb_zones.json
  *
  * 단지 ID: K-apt 단지코드(예: A13528004, 여러 동이 합쳐진 단지는 세대수가 가장 큰 코드)
  *          K-apt에서 못 찾으면 규칙 ID "R-{구코드}-{정리한 단지명}" (이름이 그대로면 매달 같은 ID)
@@ -25,7 +25,7 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = path.resolve(__dirname, "..");
-const OUT = path.join(ROOT, "docs/beta/data/master");
+const OUT = path.join(ROOT, "docs/gongryak/data/master");
 const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
 function runInto(win, file) { const ctx = { window: win, console }; vm.createContext(ctx); vm.runInContext(read(file), ctx); }
 const norm = s => String(s).replace(/\s+/g, "").toLowerCase();
@@ -35,8 +35,8 @@ const digits = s => (String(s).match(/\d+/g) || []).map(Number);
 const win = {};
 runInto(win, "docs/data/index.js");
 runInto(win, "docs/lifezones.js");
-if (fs.existsSync(path.join(ROOT, "docs/beta/lifezones_patch.js"))) runInto(win, "docs/beta/lifezones_patch.js");
-runInto(win, fs.existsSync(path.join(ROOT, "docs/beta/data/jb.js")) ? "docs/beta/data/jb.js" : "docs/data/jb.js");
+if (fs.existsSync(path.join(ROOT, "data/site/lifezones_patch.js"))) runInto(win, "data/site/lifezones_patch.js");
+runInto(win, fs.existsSync(path.join(ROOT, "docs/gongryak/data/jb.js")) ? "docs/gongryak/data/jb.js" : "docs/data/jb.js");
 const INDEX = win.DATA_INDEX, LZ = win.LIFEZONES, JB = win.JB;
 const KLIST = JSON.parse(read("data/cache/hh_list.json"));      // 구 → [{code, name, dong, bjd}]
 const KBASIC = JSON.parse(read("data/cache/hh_basic.json"));    // code → {cnt, use, name}

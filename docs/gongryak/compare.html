@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=9">
+<link rel="stylesheet" href="g.css?v=10">
 <style>
   .no5{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--c);color:var(--bg);font:700 12.5px/1 var(--num)}
   [data-theme=light] .no5{color:#fff}
@@ -121,9 +121,9 @@
   <footer class="foot">국토교통부 실거래가 · 해제·직거래 제외<br>투자 판단의 참고 자료예요.</footer>
 </main>
 <script src="../transit.js?v=1"></script>
-<script src="../beta/data/jb.js?v=1"></script>
-<script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=8"></script>
+<script src="data/jb.js?v=1"></script>
+<script src="cap.js?v=1"></script>
+<script src="g.js?v=10"></script>
 <script>
 G.shell("home", { back: "index.html" });
 const { $, esc, eok, I } = G;
@@ -139,7 +139,7 @@ let AP, CX, PX, GU, JZ, TP, BUD = null, D = {}, ZT = {};
 const COL = () => document.documentElement.dataset.theme === "light" ? ["#2f6b4c", "#a8691a", "#2f69b3", "#c4473b", "#7a5aa8"] : ["#9cccb1", "#e6c98f", "#82b3e6", "#ec8b7f", "#c3a6e6"];
 const js = u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 
-Promise.all([G.apts(), G.get("cx.json"), G.get("cx_pool.json"), G.get("gu.json"), js("../beta/data/master/jb_zones.json").catch(() => ({ 구역: [] })), js("../beta/data/rules.json").catch(() => null), js("data/tops.json")]).then(([a, c, p, g, jz, R, tp]) => {
+Promise.all([G.apts(), G.get("cx.json"), G.get("cx_pool.json"), G.get("gu.json"), js("data/master/jb_zones.json").catch(() => ({ 구역: [] })), js("data/rules.json").catch(() => null), js("data/tops.json")]).then(([a, c, p, g, jz, R, tp]) => {
   TP = tp; AP = a; CX = c; PX = p; GU = g; JZ = jz.구역 || []; BUD = G.budget(R);
   [p, c].forEach(src => Object.entries(src.단지).forEach(([gu, zs]) => Object.entries(zs).forEach(([z, l]) => l.forEach(x => D[`${gu}|${z}|${x.이름}`] = x))));
   const add = P.get("add");

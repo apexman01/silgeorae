@@ -12,9 +12,9 @@ const ROOT = path.resolve(__dirname, ".."), OUT = path.join(ROOT, "docs/gongryak
 const win = {}, ctx = vm.createContext({ window: win });
 const run = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx);
 run("docs/data/index.js"); run("docs/lifezones.js");
-if (fs.existsSync(path.join(ROOT, "docs/beta/lifezones_patch.js"))) run("docs/beta/lifezones_patch.js");
+if (fs.existsSync(path.join(ROOT, "data/site/lifezones_patch.js"))) run("data/site/lifezones_patch.js");
 // 대표 단지 목록: 단지 마스터가 있으면 그걸로 (docs/beta/index.html의 patchZonesFromMaster와 같은 규칙)
-const MF = path.join(ROOT, "docs/beta/data/master/complexes.json"), MZ = {};
+const MF = path.join(ROOT, "docs/gongryak/data/master/complexes.json"), MZ = {};
 if (fs.existsSync(MF)) JSON.parse(fs.readFileSync(MF, "utf8")).단지.forEach(x => (MZ[x.구 + "|" + x.생활권이름] = MZ[x.구 + "|" + x.생활권이름] || []).push(x));
 for (const [gu, zs] of Object.entries(win.LIFEZONES["서울특별시"] || {})) zs.forEach(z => {
   const items = MZ[gu + "|" + z.name]; if (!items) return;

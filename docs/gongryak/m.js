@@ -1,0 +1,75 @@
+// 아파트PT — 시장 공략 화면들 공통 함수 (g.js 다음에 불러옴)
+const M = (() => {
+  const { $, esc, eok } = G;
+  const TOOLS = [
+    ["seoul", "서울 시세 지도", "25개 구의 시세·상승·전고점을 지도로, 2021년부터 재생", "map"],
+    ["cycle", "상승·하락", "전고점에서 얼마나 떨어졌다 지금 어디까지 왔나", "chart"],
+    ["gap", "매전갭", "매매와 전세의 차이, 하락기에 샀다면 지금 얼마", "wallet"],
+    ["level", "같은 돈 사다리", "같은 금액으로 갈 수 있는 가장 높은 생활권", "calc"],
+    ["zones", "생활권 비교", "상단이 비슷한 생활권 찾기, 3곳까지 그래프로 비교", "cmp"],
+    ["dong", "동별 순위", "동마다 아파트를 비싼 순으로 줄 세우기", "building"],
+    ["redev", "정비사업", "재개발·재건축 구역을 단계와 세대수로 찾기", "zone"],
+  ];
+  function shell(k) {
+    G.shell("home", { back: "market.html" });
+    const n = document.createElement("nav"); n.className = "tl"; n.setAttribute("aria-label", "시장 공략 메뉴");
+    n.innerHTML = TOOLS.map(([q, t]) => `<a href="${q}.html" class="${q === k ? "on" : ""}"${q === k ? ' aria-current="page"' : ""}>${t}</a>`).join("");
+    document.querySelector("main").prepend(n);
+    const on = n.querySelector(".on"); if (on) n.scrollLeft = on.offsetLeft - n.clientWidth / 2 + on.offsetWidth / 2;
+  }
+  // 버튼 묶음: opts=[[값, 글], ...]
+  function seg(id, opts, cur, cb) {
+    const el = $(id); el.setAttribute("role", "group");
+    el.innerHTML = opts.map(([v, t]) => `<button type="button" data-v="${esc(v)}" class="${String(v) === String(cur) ? "on" : ""}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join("");
+    el.onclick = e => { const b = e.target.closest("button"); if (!b || b.classList.contains("on")) return; [...el.children].forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); cb(b.dataset.v); };
+  }
+  const opt = (L, cur) => L.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(cur) ? " selected" : ""}>${esc(t)}</option>`).join("");
+  // 전고점·전저점·지금 막대 (lo~hi: 축)
+  function db(pk, low, cur, lo, hi) {
+    const P = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo || 1) * 100)).toFixed(1), a = Math.min(pk, low), b = Math.max(pk, low);
+    return `<div class="db" aria-hidden="true"><i></i><u style="left:${P(a)}%;width:${(P(b) - P(a)).toFixed(1)}%"></u><s style="left:${P(low)}%"></s><s class="pk" style="left:${P(pk)}%"></s><s class="nw ${cur > pk ? "up" : ""}" style="left:${P(cur)}%"></s></div>`;
+  }
+  const LGD = '<div class="lgd"><span><i style="border:2px solid var(--sub)"></i>전저점</span><span><i style="border:2px solid var(--warn)"></i>전고점</span><span><i style="background:var(--down)"></i>지금(전고점 아래)</span><span><i style="background:var(--up)"></i>지금(전고점 위)</span></div>';
+  // 지도 색: 낮음=파랑 ~ 높음=빨강
+  const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, "0")).join(""); };
+  const C = ["#2c5c9e", "#7fa6d6", "#e4e4dc", "#eeb0a4", "#d8604f", "#a8322a"];
+  const ramp = t => { t = Math.max(0, Math.min(1, t)); const n = C.length - 1, i = Math.min(n - 1, Math.floor(t * n)); return mix(C[i], C[i + 1], t * n - i); };
+  const ink = h => { const p = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return p[0] * .299 + p[1] * .587 + p[2] * .114 > 150 ? "#1a1e1c" : "#fff"; };
+  const pal = () => document.documentElement.dataset.theme === "light" ? ["#2f6b4c", "#b0782a", "#2f69b3", "#c4473b", "#7a5aa8"] : ["#9cccb1", "#e6c98f", "#82b3e6", "#ec8b7f", "#c3a6e6"];
+  // 여러 줄 그래프: ser=[{n, c, pts:[[월, 만원, 정보]]}]
+  const idx = m => Math.floor(m / 100) * 12 + (m % 100) - 1;
+  function lines(ser, o = {}) {
+    ser = ser.filter(s => s.pts.length); const all = ser.flatMap(s => s.pts);
+    if (new Set(all.map(p => p[0])).size < 2) return '<p class="mute" style="font-size:13px">이 조건에는 거래가 적어 그래프를 그리지 않았어요.</p>';
+    const W = 340, H = o.h || 210, L = 28, R = 36, T = 8, B = 22, xs = all.map(p => idx(p[0])), ys = all.map(p => p[1]).concat((o.ref || []).map(r => r.y));
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys) * .94, y1 = Math.max(...ys) * 1.04;
+    const X = m => L + (idx(m) - x0) / (x1 - x0 || 1) * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0 || 1)) * (H - T - B);
+    const dg = y1 - y0 < 4e4 ? 1 : 0;
+    const grid = [0, 1, 2, 3, 4].map(i => y0 + (y1 - y0) / 4 * i).map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="2 4"/><text class="ax" x="${L - 4}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${(v / 1e4).toFixed(dg)}</text>`).join("");
+    const long = x1 - x0 > 30; let ax = "";
+    for (let k = x0; k <= x1; k++) { const mm = k % 12 + 1; if (long ? mm === 1 : mm % 3 === 1) ax += `<text class="ax" x="${X(Math.floor(k / 12) * 100 + mm).toFixed(1)}" y="${H - 6}" text-anchor="middle">${mm === 1 ? String(Math.floor(k / 12)).slice(2) + "년" : mm + "월"}</text>`; }
+    const ref = (o.ref || []).map(r => `<line x1="${L}" x2="${W - R}" y1="${Y(r.y).toFixed(1)}" y2="${Y(r.y).toFixed(1)}" stroke="${r.c}" stroke-dasharray="4 4"/><text class="ax" x="${L + 2}" y="${(Y(r.y) - 4).toFixed(1)}" style="fill:${r.c}">${esc(r.t)}</text>`).join("");
+    const ends = ser.map(s => { const l = s.pts[s.pts.length - 1]; return { c: s.c, v: l[1], x: X(l[0]), y: Y(l[1]), ly: Y(l[1]) }; }).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 12) ends[i].ly = ends[i - 1].ly + 12;
+    const over = ends[ends.length - 1].ly - (H - B); if (over > 0) ends.forEach(e => e.ly -= over);
+    const P = ser.map(s => `<path d="${s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+    const E = ends.map(e => `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="3.4" fill="${e.c}"/><text class="lb" x="${W - R + 5}" y="${(e.ly + 4).toFixed(1)}" fill="${e.c}">${Math.round(e.v / 1000) / 10}</text>`).join("");
+    return `<svg viewBox="0 0 ${W} ${H}"${G.track({ W, H, T, B, X, Y, ser })} role="img" aria-label="${esc(o.label || "가격 흐름")}">${grid}${ax}${ref}${P}${E}</svg>`;
+  }
+  // 단지 이름 찾기(초성 가능)
+  const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", nz = t => String(t || "").replace(/\s+/g, "").toLowerCase();
+  const cho = t => [...t].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join("");
+  function search(inp, box, L, pick) {   // L=[{id, n 이름, q 검색명, s 덧붙일 글}]
+    const P = L.map(x => { const k = nz(x.n + (x.q || "")); return { x, k, c: cho(k) }; });
+    $(inp).oninput = () => { const t = nz($(inp).value), isC = /^[ㄱ-ㅎ]+$/.test(t); $(box).innerHTML = t ? P.filter(p => (isC ? p.c : p.k).includes(t)).slice(0, 8).map(p => `<li><button type="button" data-id="${esc(p.x.id)}">${esc(p.x.n)}<small>${esc(p.x.s)}</small></button></li>`).join("") || '<li><button type="button" disabled>찾는 단지가 없어요</button></li>' : ""; };
+    $(box).onclick = e => { const b = e.target.closest("button[data-id]"); if (!b) return; $(inp).value = ""; $(box).innerHTML = ""; pick(b.dataset.id); };
+  }
+  const rules = () => fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null);
+  // 내 가용 현금(만원): 3분 공략에 넣은 값
+  const cash = R => { try { const c = CAP.cashOf(R, G.store.get("gongryak_cap", null) || {}); return c > 0 ? Math.round(c * 1e4) : null; } catch (e) { return null; } };
+  const apt = (id, a) => `apt.html?id=${encodeURIComponent(id)}${a ? "&a=" + a : ""}`, zone = (g, z) => `zone.html?g=${encodeURIComponent(g)}&z=${encodeURIComponent(z)}`;
+  const saveBtn = (id, a) => { const on = G.isSaved(id); return `<button type="button" data-sv="${esc(id)}" data-a="${a}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "★ 담았어요" : "☆ 내 공략에 담기"}</button>`; };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-sv]"); if (!b) return; const on = G.toggleSave(b.dataset.sv, b.dataset.a); G.toast(on ? "내 공략에 담았어요" : "내 공략에서 뺐어요"); document.querySelectorAll("[data-sv]").forEach(q => { if (q.dataset.sv === b.dataset.sv) q.outerHTML = saveBtn(q.dataset.sv, q.dataset.a); }); });
+  const fail = id => e => { console.warn(e); $(id).innerHTML = '<p class="empty">자료를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; };
+  return { TOOLS, shell, seg, opt, db, LGD, ramp, ink, pal, lines, search, rules, cash, apt, zone, saveBtn, fail, idx };
+})();

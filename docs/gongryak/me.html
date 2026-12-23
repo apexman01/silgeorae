@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=9">
+<link rel="stylesheet" href="g.css?v=10">
 <style>
   .li .del{flex:none;width:36px;height:36px;border:0;background:none;color:var(--sub);border-radius:8px;display:grid;place-items:center;font-size:20px;line-height:1}
   .li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
@@ -36,13 +36,13 @@
   <ul class="rows" id="list"><li><div class="skel"></div></li></ul>
   <footer class="foot"><a href="terms.html">이용 안내·개인정보</a></footer>
 </main>
-<script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=8"></script>
+<script src="cap.js?v=1"></script>
+<script src="g.js?v=10"></script>
 <script>
 G.shell("me");
 const { $, esc, eok, I } = G;
 let AP, MAXB = null;
-Promise.all([G.apts(), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
+Promise.all([G.apts(), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
   AP = a;
   const IN = G.store.get("gongryak_cap", null);
   MAXB = G.budget(R);

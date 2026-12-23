@@ -2,7 +2,7 @@
 
 - 자료 페이지에서 가장 최근 파일(예: '★(26년 6월기준) 서울시 정비사업 추진현황.xlsx')을 찾아 내려받음
 - data/jb_auto/ 에 'YYYY-MM 서울시 정비사업 추진현황.xlsx' 이름으로 저장 (이미 있으면 받지 않음)
-- 정식 사이트가 쓰는 data/jb/ 는 건드리지 않음 → 시험판은 build_jb.py --src data/jb_auto --out docs/beta/data/jb.js 로 따로 만듦
+- 정식 사이트가 쓰는 data/jb/ 는 건드리지 않음 → 시험판은 build_jb.py --src data/jb_auto --out docs/gongryak/data/jb.js 로 따로 만듦
 - 실패해도 워크플로는 멈추지 않음(continue-on-error). 원인은 로그에 남김
 """
 import os, re, sys, json, functools

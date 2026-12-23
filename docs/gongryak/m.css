@@ -1,0 +1,40 @@
+/* 아파트PT — 시장 공략 화면들(매전갭·상승하락·동별 순위·같은 돈·서울 지도·생활권 비교·정비사업) 공통 모양 */
+.tl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -18px 0;padding:0 18px 2px}
+.tl::-webkit-scrollbar{display:none}
+.tl a{flex:none;display:grid;place-items:center;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:13px;font-weight:600}
+.tl a.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
+.sl{flex:1 1 40%;min-width:0;height:44px;padding:0 30px 0 13px;border:1px solid var(--line);border-radius:12px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f948c' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center/17px;-webkit-appearance:none;appearance:none;color:var(--ink);font-weight:600;font-size:14.5px;text-overflow:ellipsis}
+.sl:disabled{opacity:.5}
+.sg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;width:100%;padding:3px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.sg button{min-height:38px;padding:4px 4px;border:0;border-radius:9px;background:none;color:var(--sub);font-size:13.5px;font-weight:700;line-height:1.25}
+.sg button.on{background:var(--acc);color:var(--acc-ink)}
+.sg.half{flex:1 1 40%;width:auto}
+.lb0{margin:16px 0 0;color:var(--ink);font-size:13.5px;font-weight:700}.lb0 small{margin-left:5px;color:var(--sub);font-weight:400}
+.lb0+.fl,.lb0+.sg,.lb0+.qk{margin-top:7px}
+.sm{margin:16px 0 4px;color:var(--sub);font-size:13.5px;line-height:1.6}.sm b{color:var(--ink)}.sm a{color:var(--acc);font-weight:700}
+.note{margin:14px 0 0;padding:11px 14px;border-radius:12px;border:1px solid var(--bl);background:var(--bc);color:var(--bt);font-size:13.5px;line-height:1.6}
+.how{margin-top:24px}.how li{margin:5px 0}.how ul{margin:0;padding-left:17px}.how b{color:var(--ink)}
+.mr{width:100%;margin:12px 0}
+/* 전고점·전저점·지금 */
+.db{position:relative;height:22px}
+.db i{position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--card2)}
+.db u{position:absolute;top:9px;height:4px;border-radius:2px;background:var(--sub);opacity:.55}
+.db s{position:absolute;top:6px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--card);border:2px solid var(--sub)}
+.db s.pk{border-color:var(--warn)}
+.db s.nw{top:4px;width:14px;height:14px;margin-left:-7px;border:0;background:var(--down)}.db s.nw.up{background:var(--up)}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 4px;color:var(--sub);font-size:12px}
+.lgd i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%;vertical-align:-1px}
+.act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.act a,.act button{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-size:13px;font-weight:600}
+.act .on{background:var(--gc);border-color:var(--gl);color:var(--gt)}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px}
+.tb th{padding:8px 4px;border-bottom:1px solid var(--line);color:var(--sub);font-size:12px;font-weight:500;text-align:right}
+.tb td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;color:var(--ink)}
+.tb tr:last-child td{border-bottom:0}
+.tb th:first-child,.tb td:first-child{text-align:left}
+.tb b{font-weight:700}.tb small{display:block;color:var(--sub);font-size:11.5px;line-height:1.45}.tb small.up{color:var(--up)}.tb small.down{color:var(--down)}
+.sug{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.sug:empty{display:none}
+.sug button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:8px 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:var(--ink);font-weight:700;font-size:14.5px}
+.sug li:last-child button{border-bottom:0}.sug small{color:var(--sub);font-weight:400;font-size:12.5px;text-align:right}
+.chart .lb{font-family:var(--num);font-weight:700;font-size:11px}

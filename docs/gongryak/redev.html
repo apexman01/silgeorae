@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181b1a">
+<title>정비사업 — 아파트PT</title>
+<meta name="description" content="서울 재개발·재건축 구역을 단계와 세대수로 찾아요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="아파트PT">
+<meta property="og:title" content="정비사업 — 아파트PT">
+<meta property="og:description" content="서울 재개발·재건축 구역을 단계와 세대수로 찾아요.">
+<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="img/icon-180.png?v=2">
+<script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="g.css?v=10">
+<link rel="stylesheet" href="m.css?v=1">
+<style>
+  .sc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.sc button{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt);font-size:13px}.sc b{color:var(--ink);margin-left:3px}.sc .on{background:var(--gc);border-color:var(--gl);color:var(--gt)}.sc .on b{color:var(--gt)}
+  .rd{padding:14px 0;border-bottom:1px solid var(--line)}.rd h3{margin:0;color:var(--ink);font:700 15.5px/1.45 var(--sans)}.rd h3 span{margin-left:6px;color:var(--bt);background:var(--bc);border:1px solid var(--bl);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+  .rd small{display:block;color:var(--sub);font-size:12.5px;line-height:1.55}.st7{display:flex;gap:3px;margin:8px 0 6px}.st7 i{flex:1;height:6px;border-radius:3px;background:var(--card2)}.st7 i.on{background:var(--warn)}
+  .rd p{margin:0;font-size:13.5px}.rd p b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="pg">정비사업</h1>
+  <p class="lead" id="ld">서울 재개발·재건축 구역을 단계와 세대수로 찾아요.</p>
+  <div class="fl"><select class="sl" id="g" aria-label="구"></select><select class="sl" id="z" aria-label="생활권"></select></div>
+  <div class="fl"><div class="sg" id="k"></div></div><div class="fl"><div class="sg" id="o"></div></div>
+  <p class="lb0">단계<small>누르면 그 단계만</small></p><div class="sc" id="s"></div>
+  <p class="sm" id="sum"></p><div id="list"><div class="skel"></div></div><button class="btn ghost mr" id="more" type="button" hidden></button>
+  <footer class="foot" id="ft"></footer>
+</main>
+<script src="g.js?v=10"></script>
+<script src="m.js?v=1"></script>
+<script>
+M.shell("redev");
+const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_redev", S = Object.assign({ g: "", z: "", k: "", o: "st", s: "" }, G.store.get(K, {})); if (Q.gu) { S.g = Q.gu; S.z = ""; } if (Q.z) S.z = Q.z;
+let J, L = [], TOP, N = 30; const jb = () => new Promise((ok, no) => { const s = document.createElement("script"); s.src = "data/jb.js?v=1"; s.onload = () => ok(window.JB); s.onerror = no; document.head.append(s); });
+Promise.all([jb(), G.getM("jb_zones.json"), fetch("data/tops.json", { cache: "no-cache" }).then(r => r.json())]).then(([j, z, t]) => {
+  J = j; TOP = t.생활권; const zo = {}; z.구역.forEach(q => zo[q.코드] = q.생활권이름);
+  Object.entries(j.rows).forEach(([g, R]) => R.filter(r => r.new > 0 || r.old > 0).forEach(r => L.push({ ...r, g, z: zo[r.code] || "", k: r.type.includes("재건축") ? "재건축" : "재개발", si: j.stages.indexOf(r.stage) })));
+  const gs = [...new Set(L.map(r => r.g))].sort((a, b) => a.localeCompare(b, "ko")); if (!gs.includes(S.g)) S.g = "";
+  $("g").innerHTML = M.opt([["", "서울 전체"], ...gs.map(g => [g, g])], S.g); $("g").onchange = e => { S.g = e.target.value; S.z = ""; zs(); go(); }; $("z").onchange = e => { S.z = e.target.value; go(); };
+  M.seg("k", [["", "모두"], ["재개발", "재개발"], ["재건축", "재건축"]], S.k, v => { S.k = v; go(); }); M.seg("o", [["st", "많이 진행된 순"], ["hh", "세대수 많은 순"]], S.o, v => { S.o = v; go(); });
+  $("s").onclick = e => { const b = e.target.closest("button"); if (b) { S.s = S.s === b.dataset.v ? "" : b.dataset.v; go(); } }; $("more").onclick = () => { N += 30; draw(); };
+  const [y, m] = j.asof.split("."); $("ld").textContent = `서울 재개발·재건축 구역을 단계와 세대수로 찾아요. ${y}년 ${+m}월 말 기준이에요.`;
+  $("ft").textContent = `${j.src} · 세대수가 없는 업무·상업 구역은 뺐어요 · 공급 미정은 정비계획 전이라 세대수가 없는 곳이에요.`; zs(); go();
+}).catch(M.fail("list"));
+function zs() { const Z = [...new Set(L.filter(r => r.g === S.g).map(r => r.z))].filter(Boolean).sort((a, b) => a.localeCompare(b, "ko")); if (!Z.includes(S.z)) S.z = ""; $("z").disabled = !S.g; $("z").innerHTML = M.opt([["", S.g ? "생활권 전체" : "구를 먼저 고르세요"], ...Z.map(z => [z, z])], S.z); }
+function go() { N = 30; G.store.set(K, S); draw(); }
+function draw() {
+  const B = L.filter(r => (!S.g || r.g === S.g) && (!S.z || r.z === S.z) && (!S.k || r.k === S.k)), R = B.filter(r => !S.s || r.stage === S.s).sort((a, b) => S.o === "hh" ? b.new - a.new : b.si - a.si || b.new - a.new);
+  $("s").innerHTML = J.stages.slice().reverse().map(s => `<button type="button" data-v="${s}" class="${S.s === s ? "on" : ""}" aria-pressed="${S.s === s}">${s}<b>${B.filter(r => r.stage === s).length}</b></button>`).join("");
+  $("sum").innerHTML = `<b>${R.length}개 구역</b> · 새로 짓는 집 <b>${R.reduce((a, r) => a + (r.new || 0), 0).toLocaleString()}세대</b>`;
+  $("list").innerHTML = R.slice(0, N).map(r => { const v = ((TOP[r.g + "|" + r.z] || {})["84"] || {})["6"], d = (r.dates || {})[r.stage];
+    return `<div class="rd"><h3>${esc(r.name)}<span>${r.k}</span></h3><small>${esc(r.g)} ${esc(r.addr || r.dong)}</small><div class="st7" aria-hidden="true">${J.stages.map((_, i) => `<i class="${i <= r.si ? "on" : ""}"></i>`).join("")}</div><p><b>${esc(r.stage)}</b>${d ? ` ${esc(d)}` : ""} · ${r.new ? `${r.old ? r.old.toLocaleString() + " → " : ""}<b>${r.new.toLocaleString()}세대</b>` : `기존 ${r.old.toLocaleString()}세대 · 공급 미정`}${r.dates && r.dates["이주시작"] && r.si >= 5 ? ` · 이주 ${esc(r.dates["이주시작"].slice(0, 7))}~` : ""}</p>${r.z ? `<div class="act"><a href="${M.zone(r.g, r.z)}">${esc(r.z)} 생활권${v ? ` · 84㎡ 최고 ${eok(v[0])}` : ""}</a></div>` : ""}</div>`; }).join("") || '<p class="empty">조건에 맞는 구역이 없어요.</p>';
+  $("more").hidden = R.length <= N; $("more").textContent = `더 보기 (${R.length - N}개 남음)`;
+}
+</script>
+</body>
+</html>

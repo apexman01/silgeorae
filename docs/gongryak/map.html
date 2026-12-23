@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=9">
+<link rel="stylesheet" href="g.css?v=10">
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=sg6ebsfsa3"></script>
 <style>
   .mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0}
@@ -126,8 +126,8 @@
   <iframe id="pF" title="단지 공략 카드"></iframe>
   <span class="grip" aria-hidden="true"></span>
 </aside>
-<script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=8"></script>
+<script src="cap.js?v=1"></script>
+<script src="g.js?v=10"></script>
 <script>
 G.shell("map");
 const { $, esc, eok, I } = G;
@@ -267,7 +267,7 @@ function aptInit() {
   LAYER = new Layer(); LAYER.setMap(MAP);
   naver.maps.Event.addListener(MAP, "idle", () => { const c = MAP.getCenter(); S.c = [+c.lat().toFixed(4), +c.lng().toFixed(4)]; S.z = MAP.getZoom(); save(); draw(); });
   naver.maps.Event.addListener(MAP, "click", () => { if (Date.now() - PINHIT > 400) closeSheet(); });
-  Promise.all([G.apts(), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
+  Promise.all([G.apts(), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
     D = a.단지.filter(x => x.la);
     BUD = G.budget(R);
     $("fBud").textContent = BUD ? `내 예산 ${eok(BUD)}` : "내 예산";

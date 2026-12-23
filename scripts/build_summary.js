@@ -2,7 +2,7 @@
 /*
  * 구별 시세 요약 파일 만들기 (임장기록용, 작은 JSON)
  *
- *   node scripts/build_summary.js            → docs/beta/data/summary/ (시험판)
+ *   node scripts/build_summary.js            → docs/gongryak/data/summary/ (시험판)
  *   node scripts/build_summary.js --out docs/data/summary --no-patch   (정식 반영 시)
  *
  * 사이트와 같은 계산을 쓴다 (docs/beta/index.html 기준).
@@ -19,7 +19,7 @@ const vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
 const args = process.argv.slice(2);
 const argVal = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
-const OUT = path.resolve(ROOT, argVal("--out") || "docs/beta/data/summary");
+const OUT = path.resolve(ROOT, argVal("--out") || "docs/gongryak/data/summary");
 const USE_PATCH = !args.includes("--no-patch");   // 시험판은 lifezones_patch.js까지 적용
 
 const AREAS = { "84": [70, 95], "59": [50, 70] };   // 단지 대표 평형 구간(넓힘): 84=전용 70~95㎡, 59=50~70㎡ (대형 95㎡↑은 제외)
@@ -36,12 +36,12 @@ function runInto(win, file) {
 const win = {};
 runInto(win, "docs/data/index.js");
 runInto(win, "docs/lifezones.js");
-if (USE_PATCH && fs.existsSync(path.join(ROOT, "docs/beta/lifezones_patch.js"))) runInto(win, "docs/beta/lifezones_patch.js");
+if (USE_PATCH && fs.existsSync(path.join(ROOT, "data/site/lifezones_patch.js"))) runInto(win, "data/site/lifezones_patch.js");
 runInto(win, "docs/data/hh.js");
 const INDEX = win.DATA_INDEX, LZ = win.LIFEZONES, HH = win.HH || {};
 // 단지 마스터(scripts/build_master.js)가 있으면 세대수 빈칸을 채우는 데 씀 (시험판만, 항목 이름은 그대로)
 const MASTER = {}, MASTER_BY_ZONE = {};
-const MASTER_FILE = path.join(ROOT, "docs/beta/data/master/complexes.json");
+const MASTER_FILE = path.join(ROOT, "docs/gongryak/data/master/complexes.json");
 if (USE_PATCH && fs.existsSync(MASTER_FILE)) JSON.parse(fs.readFileSync(MASTER_FILE, "utf8")).단지.forEach(x => {
   MASTER[x.구 + "|" + x.생활권이름 + "|" + x.이름] = x;
   (MASTER_BY_ZONE[x.구 + "|" + x.생활권이름] = MASTER_BY_ZONE[x.구 + "|" + x.생활권이름] || []).push(x);

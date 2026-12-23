@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """apt.json 단지 1,646곳의 실제 좌표를 네이버 클라우드 Geocoding API로 1회 조회해
-docs/beta/data/x/apt_coords.json(캐시)에 저장한다. 다음 빌드(scripts/build_beta.js)는 이 캐시만 읽고 API를 다시 부르지 않음.
+docs/gongryak/data/x/apt_coords.json(캐시)에 저장한다. 다음 빌드(scripts/build_beta.js)는 이 캐시만 읽고 API를 다시 부르지 않음.
 
 인증 값은 환경변수로만 받음(코드·파일·커밋에 남기지 않음):
   NAVER_CLIENT_ID=... NAVER_CLIENT_SECRET=... python3 scripts/geocode_apt.py [--limit N] [--retry-failed]
@@ -14,10 +14,10 @@ docs/beta/data/x/apt_coords.json(캐시)에 저장한다. 다음 빌드(scripts/
 import json, os, re, sys, time, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APT = os.path.join(ROOT, "docs/beta/data/x/apt.json")
-OUT = os.path.join(ROOT, "docs/beta/data/x/apt_coords.json")
+APT = os.path.join(ROOT, "docs/gongryak/data/x/apt.json")
+OUT = os.path.join(ROOT, "docs/gongryak/data/x/apt_coords.json")
 JIB = os.path.join(ROOT, "data/geo/apt_jibun.json")
-MASTER = os.path.join(ROOT, "docs/beta/data/master/complexes.json")
+MASTER = os.path.join(ROOT, "docs/gongryak/data/master/complexes.json")
 URL = "https://maps.apigw.ntruss.com/map-geocode/v2/geocode"
 LA, LO = (37.41, 37.71), (126.76, 127.19)
 GAP = 0.4

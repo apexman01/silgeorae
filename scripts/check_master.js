@@ -2,7 +2,7 @@
 /*
  * 단지 마스터 점검 — "다른 단지를 한 단지로 합쳤거나, 한 단지를 두 번 뽑지 않았는지" 전체 생활권을 검사
  *
- *   node scripts/check_master.js [마스터 폴더, 기본 docs/beta/data/master]
+ *   node scripts/check_master.js [마스터 폴더, 기본 docs/gongryak/data/master]
  *
  * 검사 항목 (모두 0이면 좋음)
  *  ① 중복   : 같은 생활권 목록에 같은 이름 단지가 둘 이상이거나, 같은 거래 단지가 두 항목에 들어 있음
@@ -14,7 +14,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
-const DIR = path.resolve(ROOT, process.argv[2] || "docs/beta/data/master");
+const DIR = path.resolve(ROOT, process.argv[2] || "docs/gongryak/data/master");
 const NAMES = require("./lib/names.js");
 const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
 const KLIST = JSON.parse(read("data/cache/hh_list.json")), KBASIC = JSON.parse(read("data/cache/hh_basic.json"));

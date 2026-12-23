@@ -16,6 +16,15 @@
 | `scripts/build_from_csv.py` | (예비용) 실거래가 공개시스템 CSV로 자료 만들기 |
 | `.github/workflows/update.yml` | 매월 3일 새벽 자동 실행 설정 |
 
+## 아파트PT(docs/gongryak/)와 아파트 데이터(docs/beta/) — 2026-12-23 분리
+
+- 아파트PT(https://aptpt.kr)는 `docs/beta/`를 읽지 않습니다. 화면·계산(`cap.js`)·로그인 설정·자료가 모두 `docs/gongryak/`에 있습니다.
+- 자동 갱신(`beta.yml`)은 자료를 `docs/gongryak/data/`에 만들고, `scripts/mirror_beta.sh`가 `docs/beta/data/`로 복사합니다. **자료는 `docs/gongryak/data/`에서만 고칩니다**(`rules.json` 포함).
+- 아파트 데이터에만 있던 기능은 시장 공략(`market.html`)으로 옮겼습니다: `seoul`(시세 지도·재생) `cycle`(상승·하락) `gap`(매전갭) `level`(시세 그룹) `zones`(상단·생활권 비교) `dong`(동별 순위) `redev`(정비사업). 공통 함수·모양은 `m.js`·`m.css`. 한 장 이미지는 `zone.html`(`lib/html2canvas.min.js`). 챗봇과 관심 목록은 옮기지 않았습니다.
+- 함께 쓰는 원자료: `docs/data/`(구별 실거래), `docs/transit.js`, `docs/guinfo.js`, `docs/lifezones.js`, `data/site/lifezones_patch.js`. 지우면 안 됩니다.
+- `docs/beta/data/history`·`summary`는 임장기록 프로젝트가 주소로 읽습니다. `docs/beta/`를 지우기 전에 그쪽 주소를 `gongryak/data/...`로 먼저 바꿔야 합니다.
+- 아래의 `docs/beta/data/...` 설명은 분리 전 기준이며, 지금 만드는 곳은 `docs/gongryak/data/...`입니다.
+
 ## 새 사이트 이름 바꾸기
 
 `docs/gongryak/`의 이름은 **아파트PT**입니다(2026-12-23 이전 이름: 아파트공략집). 되돌리려면:

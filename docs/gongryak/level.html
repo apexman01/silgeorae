@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181b1a">
+<title>같은 돈 사다리 — 아파트PT</title>
+<meta name="description" content="같은 금액으로 갈 수 있는 가장 높은 생활권을 찾아요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="아파트PT">
+<meta property="og:title" content="같은 돈 사다리 — 아파트PT">
+<meta property="og:description" content="같은 금액으로 갈 수 있는 가장 높은 생활권을 찾아요.">
+<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="img/icon-180.png?v=2">
+<script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="g.css?v=10">
+<link rel="stylesheet" href="m.css?v=1">
+<style>
+  .ptop li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--gl)}.ptop li:last-child{border:0;padding-bottom:0}
+  .ptop{list-style:none;margin:6px 0 0;padding:0}.ptop .k{flex:none;width:44px;font:700 16px/1 var(--num)}.ptop div{flex:1;min-width:0}.ptop small{display:block;font-size:12.5px;opacity:.85}.ptop em{flex:none;font:700 16px/1.2 var(--num);font-style:normal}
+  .big h3{margin:0;font:700 17px/1.5 var(--serif);letter-spacing:-.4px}.big ul b{display:block;margin:0;font:700 15px/1.4 var(--sans);letter-spacing:-.3px}
+  .ld details{border-bottom:1px solid var(--line)}.ld summary{display:grid;grid-template-columns:42% 1fr;gap:10px;align-items:center;min-height:58px;padding:8px 0;list-style:none;cursor:pointer}.ld summary::-webkit-details-marker{display:none}
+  .ld summary b{display:block;color:var(--ink);font-size:14.5px;line-height:1.35}.ld summary small{color:var(--sub);font-size:12px}.ld .up1 b{color:var(--warn)}
+  .tr1{position:relative;height:26px}.tr1::before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:var(--card2)}
+  .tr1 u{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--gc);border:1px solid var(--gl)}.tr1 i{position:absolute;top:8px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--sub)}.tr1 i.in{background:var(--acc)}.tr1 i.me{top:6px;width:14px;height:14px;margin-left:-7px;background:var(--warn)}
+  .it{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.it.out{opacity:.55}.it>div:first-child{flex:1;min-width:0}.it a{color:var(--ink);font-weight:700}.it small{display:block;color:var(--sub);font-size:12.5px;line-height:1.5}
+  .it .r{flex:none;text-align:right}.it .r b{display:block;color:var(--ink);font:700 16.5px/1.25 var(--num)}.it .r button{min-height:32px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--sub);font-size:12px}
+  .it .r button.on{border-color:var(--gl);background:var(--gc);color:var(--gt)}.ld .it:last-child{border:0}
+  .bs{display:flex;align-items:center;gap:10px;margin-top:8px;padding:12px 14px;border:1px solid var(--bl);border-radius:12px;background:var(--bc);color:var(--bt)}.bs b{display:block}.bs small{font-size:12.5px}.bs span{flex:1;min-width:0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="pg">같은 돈 사다리</h1>
+  <p class="lead">같은 금액으로 갈 수 있는 생활권을 순위대로 세워, 가장 높은 곳과 한 단계 위까지 필요한 돈을 봐요.</p>
+  <div class="sg" id="m"></div>
+  <div id="pBox"><p class="lb0" id="pT"></p>
+    <label class="inp" style="margin-top:7px"><span class="sr">금액</span><input id="p" type="number" inputmode="decimal" min="0" max="200" step="0.1"><em>억</em></label>
+    <div class="qk" id="ch"></div></div>
+  <div id="cBox" hidden><p class="lb0">기준 단지</p><label class="inp" style="margin-top:7px"><span id="icS"></span><span class="sr">단지 찾기</span><input id="q" type="search" placeholder="대표 단지 이름 (초성도 돼요)" autocomplete="off"></label><ul class="sug" id="sg"></ul><div id="bs"></div>
+    <p class="lb0">무엇이 같은 곳</p><div class="sg" id="cv"></div></div>
+  <div class="fl"><div class="sg half" id="a"></div><div class="sg half" id="t"></div></div>
+  <details class="acc" style="margin-top:12px"><summary>설정 더 보기</summary><div class="in">
+    <p class="lb0" style="margin-top:0">가격 기준</p><div class="sg" id="bz"></div>
+    <p class="lb0">생활권 순위 기준</p><div class="sg" id="rk"></div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="old">6개월 넘은 거래는 빼기</label>
+    <p class="lb0">뺄 구<small>누르면 빠져요</small></p><div class="qk" id="ex"></div></div></details>
+  <div id="out" style="margin-top:14px"><div class="skel"></div></div>
+  <details class="acc how"><summary>계산 기준</summary><div class="in"><ul>
+    <li>생활권마다 세대수가 많은 대표 단지만 담았어요.</li><li><b>시세</b> = 4층 이상 최근 3건 중간값(분양권·입주권 포함).</li><li><b>투자금(갭)</b> = 매매 − 전세(신규 계약 최근 중간값). 세금·중개보수는 뺐어요.</li>
+    <li><b>생활권 순위</b> = 대표 단지 84㎡ 시세의 중간값 순, 또는 대장 단지 가격 순.</li><li><b>내 호가</b>는 직접 적은 값이고 이 기기에만 저장돼요.</li></ul></div></details>
+</main>
+<script src="cap.js?v=1"></script>
+<script src="g.js?v=10"></script>
+<script src="m.js?v=1"></script>
+<script>
+M.shell("level");
+const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_level", HK = "gongryak_hoga";
+const S = Object.assign({ m: "sale", ps: null, pg: 5, t: "10", a: "84", bz: "mid", rk: "중간", v: "ladder", old: false, ex: [], id: null, ca: "84", cv: "sale" }, G.store.get(K, {}));
+if (+Q.p > 0) { S.m = "sale"; S.ps = +Q.p; } if (Q.id) { S.m = "cx"; S.id = Q.id; if (Q.a === "59" || Q.a === "84") S.ca = Q.a; }
+const H = G.store.get(HK, {}); let C, IT = [], OP = new Set(), LIM = 30;
+$("icS").innerHTML = G.I.search;
+const cx = () => S.m === "cx", gap = () => S.m === "gap" || cx() && S.cv === "gap", A = () => cx() ? S.ca : S.a, rk = z => z[S.rk + "순위"] || null, r9 = z => rk(z) || 999, mn = d => Math.floor(d / 100) * 12 + d % 100;
+Promise.all([G.get("cx.json"), M.rules()]).then(([c, R]) => {
+  C = c; if (S.ps == null) { const b = G.budget(R); S.ps = b ? Math.floor(b / 1e3) / 10 : 10; }
+  c.생활권.forEach(z => ((c.단지[z.구] || {})[z.이름] || []).forEach(x => ["59", "84"].forEach(a => { if (x[a] && x[a].시세 && x[a].시세근거) IT.push({ z, x, a, d: x[a], id: `${z.구}|${z.이름}|${x.이름}`, k: `${z.구}|${z.이름}|${x.이름}|${a}` }); })));
+  const seen = new Set(), U = IT.filter(o => !seen.has(o.id) && seen.add(o.id));
+  M.search("q", "sg", U.map(o => ({ id: o.id, n: o.x.이름, q: o.x.검색명, s: `${o.z.구} ${o.z.이름}` })), id => { S.id = id; if (!IT.some(o => o.k === id + "|" + S.ca)) S.ca = IT.find(o => o.id === id).a; ctl(); });
+  M.seg("m", [["sale", "매매가"], ["gap", "투자금(갭)"], ["cx", "단지 기준"]], S.m, v => { S.m = v; ctl(); });
+  M.seg("t", [["0", "딱"], ["10", "±10%"], ["20", "±20%"]], S.t, v => { S.t = v; go(); });
+  M.seg("cv", [["sale", "매매가"], ["gap", "투자금(갭)"]], S.cv, v => { S.cv = v; go(); });
+  M.seg("bz", [["mid", "시세"], ["last", "최근 1건"], ["hoga", "내 호가"]], S.bz, v => { S.bz = v; go(); });
+  M.seg("rk", [["중간", "대표 단지 중간값"], ["대장", "대장 단지"]], S.rk, v => { S.rk = v; go(); });
+  $("p").oninput = e => { const v = +e.target.value; if (v > 0) { S[S.m === "gap" ? "pg" : "ps"] = v; chips(); go(); } };
+  $("ch").onclick = e => { const b = e.target.closest("button"); if (b) { S[S.m === "gap" ? "pg" : "ps"] = +b.dataset.v; ctl(); } };
+  $("old").checked = S.old; $("old").onchange = e => { S.old = e.target.checked; go(); };
+  const gus = [...new Set(c.생활권.map(z => z.구))].sort((a, b) => a.localeCompare(b, "ko")), ex = () => $("ex").innerHTML = gus.map(g => `<button type="button" data-g="${g}" class="${S.ex.includes(g) ? "" : "on"}">${g}</button>`).join("");
+  ex(); $("ex").onclick = e => { const b = e.target.closest("button"); if (!b) return; const g = b.dataset.g; S.ex = S.ex.includes(g) ? S.ex.filter(q => q !== g) : S.ex.concat(g); ex(); go(); };
+  ctl();
+}).catch(M.fail("out"));
+function chips() { $("ch").innerHTML = (S.m === "gap" ? [1, 2, 3, 5, 7, 10, 15] : [7, 10, 12, 15, 20, 25, 30]).map(v => `<button type="button" data-v="${v}" class="${v === (S.m === "gap" ? S.pg : S.ps) ? "on" : ""}">${v}억</button>`).join(""); }
+function ctl() {
+  $("pBox").hidden = cx(); $("cBox").hidden = !cx(); $("pT").textContent = S.m === "gap" ? "쓸 수 있는 투자금 (매매 − 전세)" : "쓸 수 있는 금액 (매매가)";
+  if (!cx()) { $("p").value = S.m === "gap" ? S.pg : S.ps; chips(); }
+  const as = cx() ? ["59", "84"].filter(a => IT.some(o => o.k === S.id + "|" + a)) : null;
+  if (cx()) M.seg("a", (as.length ? as : ["59", "84"]).map(a => [a, a + "㎡"]), S.ca, v => { S.ca = v; go(); }); else M.seg("a", [["59", "59㎡"], ["84", "84㎡"], ["all", "모두"]], S.a, v => { S.a = v; go(); });
+  go();
+}
+function calc(o) {
+  const g = o.d.시세근거, l = g.거래[g.거래.length - 1]; let p = o.d.시세, src = `${g.건수}건 중간값`, dt = g.최근;
+  if (S.bz === "last") { p = l[1]; dt = l[0]; src = `${G.ymd(l[0])} ${l[2]}층`; } if (S.bz === "hoga" && H[o.k]) { p = H[o.k]; src = "내 호가"; }
+  if (gap() && !o.d.전세) return null;
+  return { ...o, p, v: gap() ? p - o.d.전세[0] : p, src, dt, old: src !== "내 호가" && mn(C.기준월) - mn(Math.floor(dt / 100)) >= 6 };
+}
+function go() {
+  G.store.set(K, S); LIM = 30; draw();
+}
+function draw() {
+  const bk = cx() && S.id ? S.id + "|" + S.ca : null, bo = bk && IT.find(o => o.k === bk), B = bo ? calc(bo) : null, w = gap() ? "투자금" : "매매가";
+  $("bs").innerHTML = bo ? `<div class="bs"><span><b>${esc(bo.x.이름)}</b><small>${esc(bo.z.구)} ${esc(bo.z.이름)} · 서울 ${rk(bo.z) || "-"}위 생활권</small></span><b>${B ? eok(B.v) : "-"}</b></div>` : "";
+  if (cx() && !B) { $("out").innerHTML = `<p class="empty">${bo ? "이 단지는 전세 거래가 없어 투자금으로 비교할 수 없어요." : "기준이 될 단지를 골라 주세요."}</p>`; return; }
+  const c = B ? B.v : Math.round((S.m === "gap" ? S.pg : S.ps) * 1e4), T = +S.t, lo = T ? Math.round(c * (1 - T / 100)) : Math.floor(c / 1e4) * 1e4, hi = T ? Math.round(c * (1 + T / 100)) : lo + 9999, inR = o => o.v >= lo && o.v <= hi;
+  const all = IT.filter(o => (A() === "all" || o.a === A()) && (o.k === bk || !S.ex.includes(o.z.구))).map(calc).filter(o => o && (o.k === bk || !S.old || !o.old)), R = all.filter(inR);
+  const rng = T ? `${eok(lo)}~${eok(hi)}` : `${eok(lo)}대`;
+  if (!R.length) { $("out").innerHTML = '<p class="empty">이 금액에 맞는 단지가 없어요. 범위를 넓히거나 금액을 바꿔 보세요.</p>'; return; }
+  const zs = [...new Set(R.map(o => o.z))].sort((a, b) => r9(a) - r9(b)), top = r9(zs[0]);
+  const ups = C.생활권.filter(z => rk(z) && rk(z) < top).map(z => { const L = all.filter(o => o.z === z); if (!L.length) return null; const m = L.reduce((a, b) => b.v < a.v ? b : a); return m.v > hi ? { z, m } : null; }).filter(Boolean).sort((a, b) => rk(b.z) - rk(a.z)).slice(0, 3);
+  const at = o => A() === "all" ? ` ${o.a}㎡` : "";
+  let h = `<div class="big"><h3>${B ? `${esc(B.x.이름)}과(와) 비슷한 ` : ""}${w} ${rng}으로<br>갈 수 있는 가장 높은 생활권</h3><ul class="ptop">${zs.slice(0, 3).map(z => { const o = R.filter(q => q.z === z).sort((a, b) => b.v - a.v)[0]; return `<li><span class="k">${rk(z) || "-"}위</span><div><b>${esc(z.이름)}</b><small>${esc(z.구)} · ${esc(o.x.이름)}${at(o)}</small></div><em>${eok(o.v)}</em></li>`; }).join("")}</ul></div>`;
+  if (ups.length) h += `<div class="big brown" style="margin-top:10px"><h3>한 단계 위로 가려면</h3><ul class="ptop">${ups.map(({ z, m }) => `<li style="border-color:var(--bl)"><span class="k">${rk(z)}위</span><div><b>${esc(z.이름)}</b><small>${esc(z.구)} · 가장 싼 ${esc(m.x.이름)}${at(m)} ${eok(m.v)}</small></div><em>+${eok(m.v - c)}</em></li>`).join("")}</ul></div>`;
+  h += `<p class="sm">범위 안 단지 <b>${new Set(R.map(o => o.id)).size}곳</b> · 생활권 ${zs.length}곳</p><div class="sg" id="v"></div><div id="vb"></div>`;
+  $("out").innerHTML = h;
+  M.seg("v", [["ladder", "순위 사다리"], ["zone", "생활권별"], ["price", "가격순"]], S.v, v => { S.v = v; G.store.set(K, S); LIM = 30; body(); });
+  const item = (o, zn) => `<div class="it${inR(o) ? "" : " out"}"><div>${zn ? `<small>${rk(o.z) || "-"}위 ${esc(o.z.구)} ${esc(o.z.이름)}</small>` : ""}<a href="${M.apt(o.id, o.a)}">${esc(o.x.이름)}</a>${o.k === bk ? ' <span style="color:var(--warn);font-size:12.5px;font-weight:700">기준</span>' : ""}<small>${o.a}㎡ · ${o.x.준공 || "-"}년${o.x.세대수 ? " · " + o.x.세대수.toLocaleString() + "세대" : ""}<br>${gap() ? `매매 ${eok(o.p)} − 전세 ${eok(o.d.전세[0])}` : o.src}${o.old ? " · 6개월 넘은 거래" : ""}</small></div><div class="r"><b>${eok(o.v)}</b><small>${o.k === bk || Math.abs(o.v - c) < 50 ? "기준과 같음" : (o.v > c ? "+" : "−") + eok(Math.abs(o.v - c))}</small><button type="button" data-h="${esc(o.k)}" class="${H[o.k] ? "on" : ""}">${H[o.k] ? "호가 " + eok(H[o.k]) : "호가 적기"}</button></div></div>`;
+  function body() {
+    if (S.v === "ladder") {
+      const up = ups.map(u => u.z), L = up.slice().sort((a, b) => rk(a) - rk(b)).concat(zs), vs = all.filter(o => L.includes(o.z)).map(o => o.v), sp = hi - lo;
+      const a = Math.max(0, Math.max(Math.min(...vs, lo - sp * .6), lo - sp * 2.5)), b = Math.min(Math.max(...vs, hi + sp * .6), hi + sp * 2.5), P = v => Math.max(0, Math.min(100, (v - a) / (b - a) * 100)).toFixed(1);
+      $("vb").innerHTML = `<div class="lgd" style="margin-top:12px"><span><i style="background:var(--gc);border:1px solid var(--gl);border-radius:3px"></i>내 범위</span><span><i style="background:var(--acc)"></i>범위 안 단지</span><span><i style="background:var(--sub)"></i>범위 밖</span>${bk ? '<span><i style="background:var(--warn)"></i>기준 단지</span>' : ""}</div><div class="ld">${L.map(z => { const I = all.filter(o => o.z === z).sort((p, q) => q.v - p.v), k = z.구 + "|" + z.이름;
+        return `<details data-z="${esc(k)}"${OP.has(k) ? " open" : ""}><summary class="${up.includes(z) ? "up1" : ""}"><div><b>${rk(z) || "-"}위 ${esc(z.이름)}</b><small>${esc(z.구)}${up.includes(z) ? " · 한 단계 위" : ""}</small></div><div class="tr1"><u style="left:${P(lo)}%;width:${(P(hi) - P(lo)).toFixed(1)}%"></u>${I.map(o => `<i class="${o.k === bk ? "me" : inR(o) ? "in" : ""}" style="left:${P(o.v)}%"></i>`).join("")}</div></summary>${I.map(o => item(o)).join("")}</details>`; }).join("")}</div><p class="sm">줄을 누르면 그 생활권 단지가 펼쳐져요.</p>`;
+      $("vb").querySelectorAll("details").forEach(d => d.ontoggle = () => d.open ? OP.add(d.dataset.z) : OP.delete(d.dataset.z));
+    } else if (S.v === "zone") $("vb").innerHTML = zs.map(z => `<h2 class="sec">${rk(z) || "-"}위 ${esc(z.이름)}<a class="more" href="${M.zone(z.구, z.이름)}">${esc(z.구)} ›</a></h2>${R.filter(o => o.z === z).sort((a, b) => b.v - a.v).map(o => item(o)).join("")}`).join("");
+    else { const L = R.slice().sort((a, b) => b.v - a.v || r9(a.z) - r9(b.z)); $("vb").innerHTML = L.slice(0, LIM).map(o => item(o, 1)).join("") + (L.length > LIM ? `<button class="btn ghost mr" type="button" id="mo">더 보기 (${L.length - LIM}곳 남음)</button>` : ""); if ($("mo")) $("mo").onclick = () => { LIM += 30; body(); }; }
+  }
+  body();
+  $("out").onclick = e => { const b = e.target.closest("[data-h]"); if (!b) return; const k = b.dataset.h, t = prompt("호가를 억 단위로 적어 주세요. 비우면 지워요.", H[k] ? H[k] / 1e4 : ""); if (t === null) return; const v = parseFloat(t);
+    if (!t.trim()) delete H[k]; else if (v > 0 && v < 1000) H[k] = Math.round(v * 1e4); else return G.toast("숫자로 적어 주세요. 예: 12.5"); G.store.set(HK, H); G.toast(H[k] ? (S.bz === "hoga" ? "호가로 계산했어요" : "저장했어요. 설정에서 '내 호가'를 고르면 반영돼요") : "호가를 지웠어요"); draw(); };
+}
+</script>
+</body>
+</html>
