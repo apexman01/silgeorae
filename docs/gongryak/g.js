@@ -1,4 +1,4 @@
-// 아파트공략집 — 공통 함수
+// 아파트PT — 공통 함수
 // 데이터는 '아파트 데이터'(../beta/data/x/)가 매일 갱신하는 파일을 그대로 읽음. 이 폴더에는 화면만 있음.
 const G = (() => {
   const D = "../beta/data/x/";
@@ -60,7 +60,7 @@ const G = (() => {
     }
     const head = document.createElement("header");
     head.className = "top";
-    head.innerHTML = `<div class="wrap">${o.back ? `<a class="ib" href="${esc(o.back)}" aria-label="뒤로" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1){history.back();return false}">${I.back}</a>` : ""}<a class="brand" href="index.html">아파트공략집<small id="basis"></small></a>${tab === "find" && !o.back ? "" : `<a class="ib" href="find.html" aria-label="단지 찾기">${I.search}</a>`}<button class="ib" id="thBtn" type="button"></button><button class="ib" id="acBtn" type="button" hidden></button></div>`;
+    head.innerHTML = `<div class="wrap">${o.back ? `<a class="ib" href="${esc(o.back)}" aria-label="뒤로" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1){history.back();return false}">${I.back}</a>` : ""}<a class="brand" href="index.html">아파트PT<small id="basis"></small></a>${tab === "find" && !o.back ? "" : `<a class="ib" href="find.html" aria-label="단지 찾기">${I.search}</a>`}<button class="ib" id="thBtn" type="button"></button><button class="ib" id="acBtn" type="button" hidden></button></div>`;
     document.body.prepend(head);
     const bar = document.createElement("nav");
     bar.className = "bar";
