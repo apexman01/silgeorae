@@ -11,7 +11,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=4">
+<link rel="stylesheet" href="g.css?v=5">
 </head>
 <body>
 <main class="wrap">
@@ -27,6 +27,14 @@
       <div class="ic"><span id="icB"></span><span id="icA2"></span></div>
       <small>단지로 시작</small><b>단지 공략</b><span>이름으로 찾아<br>시세·흐름 보기</span>
     </a>
+    <a class="door n" href="compare.html">
+      <div class="ic"><span id="icC"></span><span id="icA3"></span></div>
+      <small>5곳까지 나란히</small><b>비교 공략</b><span>상단·대장·전고점<br>한 번에 비교</span>
+    </a>
+    <div class="door z">
+      <div class="ic"><span id="icZ"></span></div>
+      <small>새 공략</small><b>준비 중</b><span>다음 공략을<br>만들고 있어요</span>
+    </div>
   </div>
   <a class="why" href="#how">이 공략집을 쓰는 법 →</a>
 
@@ -62,6 +70,7 @@
       <ol class="pts">
         <li><b>3분 공략</b>에서 내 자본·소득을 넣으면 대출 규칙(LTV·DSR·주담대 한도)으로 살 수 있는 최대 가격을 계산해요.</li>
         <li>그 가격으로 갈 수 있는 <b>생활권과 단지</b>가 나와요. 단지를 누르면 공략 카드가 열려요.</li>
+        <li>고민되는 단지가 여럿이면 <b>비교 공략</b>에 5곳까지 넣어 가격, 생활권 상단, 대장, 전고점을 나란히 보세요.</li>
         <li>마음에 드는 단지는 <b>☆ 담기</b>로 내 공략에 모아 두고, 시세가 바뀌면 다시 확인하세요.</li>
       </ol>
     </div>
@@ -71,6 +80,7 @@
     <div class="in">
       <dl class="dict">
         <dt>시세</dt><dd>4층 이상 최근 3건 실거래의 중간값. 한 건이 튀어도 덜 흔들리게 했어요.</dd>
+        <dt>생활권 상단</dt><dd>생활권 대표 단지들 거래 가운데 실제로 가장 비싸게 팔린 값. 그 동네의 가격 천장이에요.</dd>
         <dt>전고점</dt><dd>2021~22년 상승장에서 찍은 최고 실거래가.</dd>
         <dt>회복률</dt><dd>전고점에서 떨어진 만큼을 지금 얼마나 되찾았는지(100% = 전고점 회복).</dd>
         <dt>전세가율</dt><dd>매매가 대비 전세가 비율. 높을수록 매매와 전세의 차이(갭)가 작아요.</dd>
@@ -85,11 +95,11 @@
 
   <footer class="foot">아파트공략집 · 데이터 <a href="../beta/">아파트 데이터</a><br>투자 판단의 참고 자료이며, 실제 대출·세금은 은행·세무서에서 확인하세요.</footer>
 </main>
-<script src="g.js?v=4"></script>
+<script src="g.js?v=5"></script>
 <script>
 G.shell("home");
 const { $, esc, eok, I } = G;
-$("icW").innerHTML = I.wallet; $("icB").innerHTML = I.building; $("icA1").innerHTML = $("icA2").innerHTML = I.arrow;
+$("icW").innerHTML = I.wallet; $("icB").innerHTML = I.building; $("icC").innerHTML = I.cmp; $("icZ").innerHTML = I.book; $("icA1").innerHTML = $("icA2").innerHTML = $("icA3").innerHTML = I.arrow;
 $("tlC").innerHTML = I.zone; $("tlM").innerHTML = I.map; $("tlG").innerHTML = I.guide; $("coachAv").innerHTML = I.guide;
 $("toDict").onclick = () => { $("dict").open = true; };
 if (location.hash === "#dict") $("dict").open = true;

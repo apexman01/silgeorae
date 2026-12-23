@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181b1a">
+<title>비교 공략 — 아파트공략집</title>
+<script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="g.css?v=5">
+<style>
+  .no5{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--c);color:var(--bg);font:700 12.5px/1 var(--num)}
+  [data-theme=light] .no5{color:#fff}
+  /* 고른 단지 */
+  .pk{margin:0;padding:0;list-style:none}
+  .pk li{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+  .pk .t{flex:1;min-width:0}
+  .pk .t b{display:block;color:var(--ink);font-size:14.5px;line-height:1.35}
+  .pk .t small{display:block;color:var(--sub);font-size:12px}
+  .pk .p{flex:none;color:var(--ink);font:700 14.5px/1 var(--num)}
+  .pk .x{flex:none;width:36px;height:40px;margin-right:-8px;border:0;background:none;color:var(--sub);font-size:20px;line-height:1}
+  .add{margin-top:12px}
+  .sug{list-style:none;margin:6px 0 0;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .sug li+li{border-top:1px solid var(--line)}
+  .sug button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 0;border:0;background:none;text-align:left}
+  .sug .t{flex:1;min-width:0}.sug .t b{display:block;color:var(--ink);font-size:14.5px;line-height:1.35}.sug .t small{color:var(--sub);font-size:12px}
+  .sug .p{flex:none;color:var(--ink);font:700 14px/1 var(--num)}
+  .sug button[disabled]{opacity:.45}
+  .sug .none{padding:14px 0;color:var(--sub);font-size:13.5px}
+  .qh{margin:16px 0 0!important;color:var(--sub);font-size:12.5px;font-weight:500}
+  .qh+.chips{margin-top:6px}
+  /* 목차 */
+  .nav{position:sticky;top:54px;z-index:15;margin:22px -18px 0;padding:8px 18px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .nav .chips{flex:1;min-width:0;margin:0;padding:0}
+  .nav .chips button{min-height:34px;padding:0 11px;font-size:13px}
+  .nav .seg button{min-width:50px;font-size:12.5px}
+  section.sx{scroll-margin-top:112px}
+  .cap{margin:-6px 0 12px!important;color:var(--sub);font-size:12.5px;line-height:1.55}
+  .hr{margin:12px 0 0!important;padding-top:10px;border-top:1px solid var(--line);color:var(--sub);font-size:12px;line-height:1.55}
+  /* 표: 왼쪽 항목 이름은 고정, 단지 칸은 옆으로 넘김 */
+  .tw{margin:0 -18px;overflow-x:auto;scrollbar-width:none}
+  .tw::-webkit-scrollbar{display:none}
+  .tw table{border-collapse:separate;border-spacing:0;min-width:100%;table-layout:fixed}
+  .tw th,.tw td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;font-size:13.5px;line-height:18px}
+  .tw tr:last-child>*{border-bottom:0}
+  .tw col.l{width:84px}.tw col.v{width:77px}
+  .tw th[scope=row],.tw thead th:first-child{position:sticky;left:0;z-index:2;padding-left:18px;background:var(--card);text-align:left;color:var(--sub);font-weight:500;font-size:12.5px}
+  .tw thead th{padding-top:0;vertical-align:top;color:var(--ink);font-size:12px;font-weight:700;letter-spacing:-.4px}
+  .tw thead th span.n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:5px;line-height:1.3;word-break:break-all}
+  .tw td{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tw td small{display:block;margin-top:1px;color:var(--sub);font-size:11px;line-height:15px;font-weight:400}
+  .tw td .st{display:block;white-space:normal;font-size:12.5px;word-break:keep-all}
+  .tw td.hi{color:var(--acc);font-weight:700}
+  .tw td .up,.tw td .down{font-weight:700}
+  .swipe{display:block;margin:0 0 10px;color:var(--sub);font-size:12px;text-align:right}
+  /* 막대 */
+  .bs{list-style:none;margin:0;padding:0}
+  .bs li+li{margin-top:16px}
+  .bs .h{display:flex;align-items:center;gap:8px}
+  .bs .h .nm{flex:1;min-width:0;color:var(--ink);font-weight:700;font-size:14.5px;line-height:1.35}
+  .bs .h b{flex:none;color:var(--ink);font:700 17px/1.2 var(--num);letter-spacing:-.4px}
+  .bs .h b.up{color:var(--up)}.bs .h b.down{color:var(--down)}
+  .bs .tk{position:relative;height:8px;margin:7px 0 6px;border-radius:4px;background:var(--card2);overflow:hidden}
+  .bs .tk i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--c)}
+  .bs .s{color:var(--sub);font-size:12.5px;line-height:1.5}
+  .bs .s b{color:var(--txt);font-weight:700}
+  .bs .na{margin-top:5px;color:var(--sub);font-size:12.5px}
+  /* 상단 순위표 */
+  .lad{list-style:none;margin:0;padding:0}
+  .lad a{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;min-height:42px;color:var(--sub);font-size:13.5px}
+  .lad a i{font-style:normal;font:500 13px/1 var(--num)}
+  .lad a b{color:inherit;font:500 14px/1 var(--num)}
+  .lad a .z{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0}
+  .lad .me a{margin:2px -10px;padding:6px 10px;border-radius:10px;background:var(--card2);color:var(--ink)}
+  .lad .me a .z,.lad .me a i,.lad .me a b{font-weight:700}
+  .lad .gap{padding:3px 0 3px 46px;color:var(--sub);font-size:12px}
+  .lad .no5{width:19px;height:19px;border-radius:6px;font-size:11px}
+  .txb{display:block;width:100%;min-height:42px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--txt);font-size:13.5px;font-weight:500}
+  /* 그래프 */
+  .cs{display:grid;gap:8px;margin-bottom:12px}
+  .cs .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+  .lg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .lg button{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 6px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--ink);font-size:12.5px;font-weight:500;text-align:left}
+  .lg button.off{opacity:.4;text-decoration:line-through}
+  .lg .no5{width:19px;height:19px;border-radius:6px;font-size:11px}
+  .per{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+  .per button{min-height:36px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--sub);font-size:13px;font-weight:500}
+  .per button.on{border-color:var(--acc);color:var(--ink);font-weight:700}
+  .chart .lb{font:700 11px var(--num)}
+  .zi{margin:14px 0 0;padding:0;list-style:none}
+  .zi li{display:flex;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.55}
+  .zi li b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="pg">비교 공략</h1>
+  <p class="lead">고민 중인 단지를 5곳까지 골라 가격, 생활권 상단, 대장, 전고점을 나란히 놓고 봐요.</p>
+
+  <section class="card" aria-labelledby="pkT">
+    <h3 id="pkT">비교할 단지 <span class="mute" id="pkC" style="font:500 13px var(--sans)"></span></h3>
+    <ul class="pk" id="pk"></ul>
+    <div class="add" id="add">
+      <label class="inp"><span id="icS"></span><span class="sr">비교할 단지 검색</span><input id="q" type="search" placeholder="단지 이름이나 동으로 찾기" autocomplete="off" enterkeyhint="search"></label>
+      <ul class="sug" id="sug" hidden></ul>
+      <div id="quick"></div>
+    </div>
+  </section>
+
+  <div id="out"></div>
+  <footer class="foot">국토교통부 실거래가 · 해제·직거래 제외<br>투자 판단의 참고 자료예요.</footer>
+</main>
+<script src="../transit.js?v=1"></script>
+<script src="../beta/data/jb.js?v=1"></script>
+<script src="../beta/cap.js?v=1"></script>
+<script src="g.js?v=5"></script>
+<script>
+G.shell("home", { back: "index.html" });
+const { $, esc, eok, I } = G;
+$("icS").innerHTML = I.search;
+const MAXN = 5, SK = "gongryak_cmp";
+const P = new URLSearchParams(location.search);
+const S = Object.assign({ ids: [], a: "84", met: "max", who: "apt", per: 36, win: 12 }, G.store.get(SK, {}));
+S.off = []; let WIDE = false;
+if (P.has("c")) S.ids = P.getAll("c");
+if (P.get("a") === "59" || P.get("a") === "84") S.a = P.get("a");
+const TR = window.TRANSIT || { zones: {}, dest: [], colors: {} }, JB = window.JB || { rows: {}, stages: [] };
+let AP, CX, PX, GU, JZ, TP, BUD = null, D = {}, ZT = {};
+const COL = () => document.documentElement.dataset.theme === "light" ? ["#2f6b4c", "#a8691a", "#2f69b3", "#c4473b", "#7a5aa8"] : ["#9cccb1", "#e6c98f", "#82b3e6", "#ec8b7f", "#c3a6e6"];
+const js = u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+
+Promise.all([G.apts(), G.get("cx.json"), G.get("cx_pool.json"), G.get("gu.json"), js("../beta/data/master/jb_zones.json").catch(() => ({ 구역: [] })), js("../beta/data/rules.json").catch(() => null), js("data/tops.json")]).then(([a, c, p, g, jz, R, tp]) => {
+  TP = tp; AP = a; CX = c; PX = p; GU = g; JZ = jz.구역 || []; BUD = G.budget(R);
+  [p, c].forEach(src => Object.entries(src.단지).forEach(([gu, zs]) => Object.entries(zs).forEach(([z, l]) => l.forEach(x => D[`${gu}|${z}|${x.이름}`] = x))));
+  const add = P.get("add");
+  S.ids = [...new Set(S.ids)].filter(id => AP.byId[id]).slice(0, MAXN);
+  if (add && AP.byId[add] && !S.ids.includes(add)) { if (S.ids.length < MAXN) S.ids.push(add); else G.toast("5곳이 다 찼어요. 하나를 빼고 넣어 주세요"); }
+  // 고른 단지 모두에 그 평형 시세가 없으면 다른 평형으로
+  if (S.ids.length && !S.ids.some(id => G.has(AP.byId[id], S.a))) S.a = S.a === "84" ? "59" : "84";
+  draw();
+}).catch(e => { console.error(e); $("out").innerHTML = '<p class="empty">자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; });
+
+/* ---------- 고르기 ---------- */
+function save() {
+  G.store.set(SK, { ids: S.ids, a: S.a, met: S.met, who: S.who, per: S.per, win: S.win });
+  history.replaceState(null, "", S.ids.length ? "?" + S.ids.map(id => "c=" + encodeURIComponent(id)).join("&") + "&a=" + S.a : location.pathname);
+}
+function pick(id) {
+  if (S.ids.includes(id)) return;
+  if (S.ids.length >= MAXN) return G.toast("5곳까지 비교할 수 있어요");
+  S.ids.push(id); $("q").value = ""; draw();
+}
+const line = x => { const A = G.has(x, S.a) ? S.a : G.defA(x); return `<span class="t"><b>${esc(x.n)}</b><small>${esc(x.g)} ${esc(x.z)}${x.y ? " · " + x.y + "년" : ""}</small></span><span class="p">${eok(x[A] && x[A][0])}</span>`; };
+function picker() {
+  const C = COL(), full = S.ids.length >= MAXN;
+  $("pkC").textContent = `${S.ids.length} / ${MAXN}`;
+  $("pk").innerHTML = S.ids.map((id, i) => `<li><span class="no5" style="--c:${C[i]}">${i + 1}</span>${line(AP.byId[id])}<button class="x" type="button" data-id="${esc(id)}" aria-label="${esc(AP.byId[id].n)} 빼기">×</button></li>`).join("");
+  $("add").hidden = full;
+  const seen = new Set(S.ids), take = l => l.filter(id => AP.byId[id] && !seen.has(id) && seen.add(id)).slice(0, 8);
+  const sv = take(G.saved().map(s => s.id)), rc = take(G.recent());
+  const ch = (t, l) => l.length ? `<p class="qh">${t}</p><div class="chips">${l.map(id => `<button type="button" data-id="${esc(id)}">+ ${esc(AP.byId[id].n)}</button>`).join("")}</div>` : "";
+  $("quick").innerHTML = ch("내 공략에 담은 단지", sv) + ch("최근 본 단지", rc);
+  sug();
+}
+function sug() {
+  const q = $("q").value.trim().replace(/\s+/g, "").toLowerCase(), o = $("sug");
+  if (!q) { o.hidden = true; o.innerHTML = ""; return; }
+  const nz = s => String(s || "").replace(/\s+/g, "").toLowerCase();
+  const L = AP.단지.map(x => { const n = nz(x.n), s = nz(x.q), d = nz(x.d), z = nz(x.z); const k = n.startsWith(q) ? 0 : n.includes(q) ? 1 : s.includes(q) ? 2 : d.includes(q) || z.includes(q) ? 3 : 9; return { x, k }; })
+    .filter(o => o.k < 9).sort((a, b) => a.k - b.k || (b.x.h || 0) - (a.x.h || 0)).slice(0, 7);
+  o.hidden = false;
+  o.innerHTML = L.map(({ x }) => `<li><button type="button" data-id="${esc(x.id)}" ${S.ids.includes(x.id) ? "disabled" : ""}>${line(x)}</button></li>`).join("") || '<li class="none">찾는 단지가 없어요. 이름 일부만 넣어 보세요.</li>';
+}
+$("q").oninput = () => AP && sug();
+$("pk").onclick = e => { const b = e.target.closest(".x"); if (!b) return; S.ids = S.ids.filter(id => id !== b.dataset.id); S.off = []; draw(); };
+$("add").onclick = e => { const b = e.target.closest("button[data-id]"); if (b) pick(b.dataset.id); };
+
+/* ---------- 비교 자료 ---------- */
+// 생활권 상단: 대표 단지 거래 중 실제 최고가(6개월·1년) — 아파트 데이터의 상단 비교와 같은 계산. scripts/build_gongryak.js가 미리 뽑아 둠
+const back = (ym, n) => { let m = ym; while (n-- > 0) m = m % 100 === 1 ? m - 89 : m - 1; return m; };
+function tops(A) {
+  const K = A + S.win; if (ZT[K]) return ZT[K];
+  const L = [];
+  CX.생활권.forEach(z => {
+    const q = ((TP.생활권[z.구 + "|" + z.이름] || {})[A] || {})[S.win], t = q ? { v: q[0], d: q[1], fl: q[2], n: q[3], kind: q[4] } : null;
+    let lead = null; const ms = [];
+    ((CX.단지[z.구] || {})[z.이름] || []).forEach(x => {
+      const s = x[A]; if (!s) return;
+      if (s.시세) { ms.push(s.시세); if (!lead || s.시세 > lead.v) lead = { v: s.시세, n: x.이름, x }; }
+    });
+    ms.sort((a, b) => a - b);
+    const h = ms.length >> 1, mid = ms.length ? (ms.length % 2 ? ms[h] : (ms[h - 1] + ms[h]) / 2) : null;
+    L.push({ key: z.구 + "|" + z.이름, g: z.구, z: z.이름, id: z.id, note: z.설명, top: t, lead, mid });
+  });
+  const rk = (k, f) => L.filter(o => f(o)).sort((a, b) => f(b) - f(a)).forEach((o, i, l) => { o[k] = i + 1; o[k + "N"] = l.length; });
+  rk("rTop", o => o.top && o.top.v); rk("rMid", o => o.mid);
+  return ZT[K] = { L: L.filter(o => o.top).sort((a, b) => a.rTop - b.rTop), by: Object.fromEntries(L.map(o => [o.key, o])) };
+}
+const RK = {};   // 서울 전체 단지 순위(그 평형 시세·전고점이 있는 단지끼리)
+function ranks(A) {
+  if (RK[A]) return RK[A];
+  const r = { p: [], pk: [], up: [] };
+  AP.단지.forEach(x => { const p = x[A] && x[A][0]; if (!p) return; r.p.push(p); const k = D[x.id] && D[x.id][A] && D[x.id][A].전고점; if (k) { r.pk.push(k[0]); r.up.push(p / k[0]); } });
+  Object.values(r).forEach(l => l.sort((a, b) => b - a));
+  return RK[A] = r;
+}
+const rankIn = (l, v) => { const i = l.findIndex(q => q <= v + 1e-9); return i < 0 ? l.length : i + 1; };
+const WHY = { 신축: "2021년 이후 입주한 신축", 신축입주권: "전고점 때는 입주 전", 입주권: "입주권 거래 단지", 거래부족: "전고점·저점을 잴 거래가 부족", "저≥고": "전저점이 전고점보다 높음" };
+function build() {
+  const A = S.a, T = tops(A), R = ranks(A), C = COL();
+  return S.ids.map((id, i) => {
+    const x = AP.byId[id], c = (D[id] || {})[A] || {}, p = x[A] && x[A][0] || null, j = x[A] && x[A][1] || null, k = c.전고점 || null, z = T.by[x.g + "|" + x.z] || {};
+    const peers = AP.단지.filter(q => q.g === x.g && q.z === x.z && q[A] && q[A][0]).map(q => q[A][0]);
+    return { id, i, x, c, p, j, z, col: C[i], n: x.n,
+      rp: p ? rankIn(R.p, p) : null, rpN: R.p.length, rz: p ? peers.filter(v => v > p).length + 1 : null, rzN: peers.length,
+      pk: k && k[0], pkD: k && k[1], up: k && p ? (p / k[0] - 1) * 100 : null, rpk: k ? rankIn(R.pk, k[0]) : null, rup: k && p ? rankIn(R.up, p / k[0]) : null, rkN: R.pk.length,
+      why: !p ? `${A}㎡ 시세가 없어요` : k ? "" : WHY[(c.사이클 || {}).이유] || "전고점 자료 없음",
+      jr: p && j ? j / p * 100 : null, gap: p && j ? p - j : null, lead: p && z.lead ? p / z.lead.v * 100 : null };
+  });
+}
+/* ---------- 그리기 도구 ---------- */
+const no = o => `<span class="no5" style="--c:${o.col}">${o.i + 1}</span>`;
+const pc = (v, d = 0) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d) + "%";
+const cls = v => +v.toFixed(1) > 0 ? "up" : +v.toFixed(1) < 0 ? "down" : "";
+function bars(L, val, fmt, sub, o = {}) {
+  const ok = L.filter(q => val(q) != null).sort((a, b) => val(b) - val(a)), nil = L.filter(q => val(q) == null);
+  const vs = ok.map(val), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), w = hi - lo || 1;
+  return `<ul class="bs">${ok.map(q => { const v = val(q); return `<li style="--c:${q.col}"><div class="h">${q.nos || no(q)}<span class="nm">${esc(o.name ? o.name(q) : q.n)}</span><b class="${o.sign ? cls(v) : ""}">${fmt(v)}</b></div><div class="tk"><i style="left:${((Math.min(v, 0) - lo) / w * 100).toFixed(1)}%;width:${Math.max(1, Math.abs(v) / w * 100).toFixed(1)}%"></i></div><div class="s">${sub(q)}</div></li>`; }).join("")}${nil.map(q => `<li style="--c:${q.col}"><div class="h">${q.nos || no(q)}<span class="nm">${esc(o.name ? o.name(q) : q.n)}</span><b class="mute">-</b></div><div class="na">${esc((o.nil && o.nil(q)) || q.why || "자료가 없어요")}</div></li>`).join("")}</ul>`;
+}
+const SW = '<span class="swipe">표를 옆으로 밀면 더 보여요 →</span>';
+// 표: cols=[{h}], rows=[이름, [칸 HTML], 강조할 값 배열(숫자|null), "max"|"min"]
+function table(cols, rows, cap) {
+  return `<div class="tw" tabindex="0" role="region" aria-label="${esc(cap)}"><table style="width:${84 + cols.length * 77}px"><colgroup><col class="l">${cols.map(() => '<col class="v">').join("")}</colgroup><thead><tr><th><span class="sr">항목</span></th>${cols.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${rows.map(([t, cells, v, w]) => {
+    const n = (v || []).filter(q => q != null), best = n.length > 1 && Math.min(...n) !== Math.max(...n) ? (w === "min" ? Math.min(...n) : Math.max(...n)) : null;
+    return `<tr><th scope="row">${t}</th>${cells.map((c, i) => `<td class="${best != null && v[i] === best ? "hi" : ""}">${c ?? "-"}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div>`;
+}
+// 받침에 맞는 조사: 한글이 아니면 숫자·영문 읽기로 어림
+const jo = (w, a, b) => { const c = String(w).replace(/[^가-힣A-Za-z0-9]/g, "").slice(-1), k = c.charCodeAt(0); return (k >= 0xac00 && k <= 0xd7a3 ? (k - 0xac00) % 28 : /[013678LMNRlmnr]/.test(c)) ? a : b; };
+const un = n => `<b>${esc(n)}</b>${jo(n, "은", "는")}`;
+const sm = (a, b) => a == null || a === "-" ? "-" : a + (b ? `<small>${b}</small>` : "");
+const aHref = o => `apt.html?id=${encodeURIComponent(o.id)}&a=${S.a}`;
+const zHref = z => `zone.html?g=${encodeURIComponent(z.g)}&z=${encodeURIComponent(z.z)}&a=${S.a}`;
+// 고른 단지의 생활권(중복 없이) — 번호는 그 생활권에 속한 단지 번호들
+function zones(L) {
+  const M = new Map();
+  L.forEach(o => { const k = o.x.g + "|" + o.x.z; if (!M.has(k)) M.set(k, { ...o.z, key: k, g: o.x.g, z: o.x.z, col: o.col, L: [] }); M.get(k).L.push(o); });
+  return [...M.values()].map(z => ({ ...z, nos: z.L.map(no).join("") }));
+}
+
+/* ---------- 화면 ---------- */
+let L = [], Z = [];
+function draw() {
+  save(); picker();
+  if (S.ids.length < 2) {
+    $("out").innerHTML = `<div class="empty" style="margin-top:16px"><b>${S.ids.length ? "한 곳만 더 골라 주세요" : "2곳부터 비교할 수 있어요"}</b>단지 이름을 검색하거나 담아 둔 단지를 눌러 넣으세요.${S.ids.length ? "" : `<div style="margin-top:14px"><button class="btn ghost" type="button" id="demo">예시로 먼저 보기</button></div>`}</div>`;
+    if ($("demo")) $("demo").onclick = () => { S.ids = ["마포구|아현·공덕|마포래미안푸르지오", "성동구|왕십리·행당|텐즈힐1단지", "송파구|신천·방이|파크리오"].filter(id => AP.byId[id]); S.a = "84"; draw(); };
+    return;
+  }
+  L = build(); Z = zones(L);
+  const A = S.a, NAV = [["s-all", "한눈에"], ["s-price", "가격"], ["s-top", "생활권 상단"], ["s-lead", "대장"], ["s-peak", "전고점"], ["s-flow", "흐름"], ["s-zone", "생활권"], ["s-jeon", "전세·거래"]];
+  $("out").innerHTML = `
+  <div class="nav"><div class="chips" id="navC">${NAV.map(([id, t]) => `<button type="button" data-id="${id}">${t}</button>`).join("")}</div>
+    <div class="seg" id="seg" role="group" aria-label="평형"><button type="button" data-v="59" class="${A === "59" ? "on" : ""}" aria-pressed="${A === "59"}">59㎡</button><button type="button" data-v="84" class="${A === "84" ? "on" : ""}" aria-pressed="${A === "84"}">84㎡</button></div></div>
+  <section class="card sx" id="s-all"><h3>한눈에 비교</h3>${sumPts()}${overview()}</section>
+  <section class="card sx" id="s-price"><h3>아파트 가격</h3><p class="cap">${A}㎡ 시세 · 4층 이상 최근 3건의 중간값</p>${bars(L, o => o.p, eok, o => `서울 <b>${o.rp.toLocaleString()}위</b>/${o.rpN.toLocaleString()} · ${esc(o.x.z)} 안에서 <b>${o.rz}위</b>/${o.rzN}`)}</section>
+  <section class="card sx" id="s-top"></section>
+  <section class="card sx" id="s-lead"><h3>대장 비교</h3><p class="cap">생활권 대표 단지 중 ${A}㎡ 시세가 가장 높은 곳이 대장이에요.</p>${bars(Z, z => z.lead ? z.lead.v : null, eok, leadSub, { name: z => z.lead ? z.lead.n : z.z, nil: () => `${A}㎡ 시세가 있는 대표 단지가 없어요` })}</section>
+  <section class="card sx" id="s-peak"><h3>전고점 비교</h3><p class="cap">2021~22년 최고가와 지금 시세의 차이예요. 전고점을 많이 넘은 순서로 놓았어요.</p>${bars(L, o => o.up, v => pc(v, 1), o => `전고점 <b>${eok(o.pk)}</b> (${G.ym(String(o.pkD).slice(0, 6))}) → 지금 <b>${eok(o.p)}</b><br>상승률 서울 <b>${o.rup.toLocaleString()}위</b> · 전고점 가격 서울 <b>${o.rpk.toLocaleString()}위</b> /${o.rkN.toLocaleString()}${o.c.낙폭 != null ? `<br>하락기에 <b>${pc(o.c.낙폭, 1)}</b>, 저점 뒤 <b>${pc(o.c.상승률, 1)}</b>` : ""}`, { sign: true })}<p class="hr">서울 순위는 전고점을 잴 수 있는 ${A}㎡ ${L[0].rkN.toLocaleString()}개 단지끼리 매겼어요.</p></section>
+  <section class="card sx" id="s-flow"></section>
+  <section class="card sx" id="s-zone"><h3>생활권 비교</h3>${zoneTable()}</section>
+  <section class="card sx" id="s-jeon"><h3>전세와 거래량</h3><p class="cap">전세가율이 높을수록 매매가와 전세가의 차이가 작아요.</p>${bars(L, o => o.jr, v => Math.round(v) + "%", o => `전세 <b>${eok(o.j)}</b> · 매매와 차이 <b>${eok(o.gap)}</b><br>최근 1년 매매 <b>${o.c.건수12 ?? 0}건</b>${o.c.하락기 ? ` · 하락기(21.11~22.12) <b>${o.c.하락기.거래}건</b>` : ""}`, { nil: o => o.p ? "최근 전세 거래가 없어요" : o.why })}</section>
+  <div class="btns"><button class="btn solid" type="button" id="share">비교 링크 보내기</button><button class="btn ghost" type="button" id="svAll">모두 내 공략에 담기</button></div>`;
+  topCard(); flowCard();
+  $("navC").onclick = e => { const b = e.target.closest("button"); if (b) $(b.dataset.id).scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("seg").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.v === S.a) return; S.a = b.dataset.v; S.off = []; const y = scrollY; draw(); scrollTo(0, y); };
+  $("share").onclick = async () => { const d = { title: "아파트공략집 비교 공략", text: S.ids.map(id => AP.byId[id].n).join(" · "), url: location.href }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); G.toast("링크를 복사했어요"); } } catch (e) { if (e.name !== "AbortError") G.toast("주소창의 링크를 복사해 주세요"); } };
+  $("svAll").onclick = () => { let n = 0; S.ids.forEach(id => { if (!G.isSaved(id)) { G.toggleSave(id, G.has(AP.byId[id], S.a) ? S.a : G.defA(AP.byId[id])); n++; } }); G.toast(n ? `${n}곳을 내 공략에 담았어요` : "이미 모두 담겨 있어요"); };
+}
+function sumPts() {
+  const by = (f, l = L) => l.filter(o => f(o) != null).sort((a, b) => f(b) - f(a)), h = [];
+  const p = by(o => o.p), u = by(o => o.up), t = by(z => z.top ? z.top.v : null, Z);
+  if (p.length > 1) { const a = p[0], b = p[p.length - 1]; h.push(a.p === b.p ? `시세는 모두 <b>${eok(a.p)}</b>로 같아요.` : `가장 비싼 곳은 <b>${esc(a.n)}</b> ${eok(a.p)}, 가장 낮은 곳은 <b>${esc(b.n)}</b> ${eok(b.p)}이에요. 차이는 <b>${eok(a.p - b.p)}</b>.`); }
+  if (t.length > 1) h.push(`생활권 상단은 <b>${esc(t[0].z)}</b> ${eok(t[0].top.v)}(서울 ${t[0].rTop}위)로 가장 높아요.`);
+  if (u.length > 1) { const q = o => `<b>${esc(o.n)}</b> <b class="${cls(o.up)}">${pc(o.up, 1)}</b>`; h.push(`전고점 대비로 가장 높은 곳은 ${q(u[0])}, 가장 낮은 곳은 <span style="white-space:nowrap">${q(u[u.length - 1])}예요.</span>`); }
+  return h.length ? `<ol class="pts" style="margin:0 0 18px">${h.map(q => `<li>${q}</li>`).join("")}</ol>` : "";
+}
+function overview() {
+  const c = f => L.map(f), z = o => o.z || {};
+  const rows = [
+    ["시세", c(o => sm(eok(o.p), o.rp && `서울 ${o.rp.toLocaleString()}위`)), c(o => o.p)],
+    ["생활권 상단", c(o => z(o).top ? sm(eok(z(o).top.v), `서울 ${z(o).rTop}위`) : "-"), c(o => z(o).top ? z(o).top.v : null)],
+    ["대장 시세", c(o => z(o).lead ? eok(z(o).lead.v) : "-"), c(o => z(o).lead ? z(o).lead.v : null)],
+    ["대장 대비", c(o => o.lead == null ? "-" : Math.round(o.lead) + "%"), c(o => o.lead)],
+    ["전고점", c(o => o.pk ? sm(eok(o.pk), `서울 ${o.rpk.toLocaleString()}위`) : "-"), c(o => o.pk)],
+    ["전고점 대비", c(o => o.up == null ? "-" : sm(`<span class="${cls(o.up)}">${pc(o.up, 1)}</span>`, `서울 ${o.rup.toLocaleString()}위`)), c(o => o.up)],
+    ["전세가율", c(o => o.jr == null ? "-" : sm(Math.round(o.jr) + "%", eok(o.j))), c(o => o.jr)],
+    ["1년 거래", c(o => o.p ? (o.c.건수12 ?? 0) + "건" : "-"), c(o => o.p ? o.c.건수12 ?? 0 : null)],
+    ["입주", c(o => o.x.y ? o.x.y + "년" : "-"), c(o => +o.x.y || null)],
+    ["세대수", c(o => o.x.h ? o.x.h.toLocaleString() : "-"), c(o => o.x.h || null)],
+  ];
+  if (BUD) rows.push([`내 예산<br>${eok(BUD)}`, c(o => o.p ? (BUD >= o.p ? `<span class="down">${eok(BUD - o.p) || "딱 맞음"}</span><small>여유</small>` : `<span class="up">${eok(o.p - BUD)}</span><small>부족</small>`) : "-")]);
+  return (L.length > 3 ? SW : "") + table(L.map(o => `<a href="${aHref(o)}">${no(o)}<span class="n">${esc(o.n)}</span></a>`), rows, "단지별 비교표") + `<p class="hr">초록 글씨는 고른 단지 중 가장 높은 값이에요. 단지 이름을 누르면 공략 카드가 열려요.${BUD ? "" : ' <a href="plan.html" style="color:var(--acc);font-weight:700">3분 공략</a>에 내 돈을 넣으면 여유·부족한 돈도 같이 나와요.'}</p>`;
+}
+function leadSub(z) {
+  return `${esc(z.g)} ${esc(z.z)} 대장<br>` + z.L.map(o => !o.p ? `${un(o.n)} ${S.a}㎡ 시세가 없어요` : o.n === z.lead.n ? `고른 <b>${esc(o.n)}</b>${jo(o.n, "이", "가")} 바로 대장이에요` : `${un(o.n)} 대장의 <b>${Math.round(o.lead)}%</b> (${o.p === z.lead.v ? "같은 값" : (o.p > z.lead.v ? "+" : "−") + eok(Math.abs(o.p - z.lead.v))})`).join("<br>");
+}
+// 생활권 상단: 고른 생활권 + 서울 순위표에서 위아래 이웃
+function topCard() {
+  const T = tops(S.a), N = T.L.length, sel = new Map(Z.map(z => [z.key, z])), span = WIDE ? 3 : 1, keep = new Set();
+  T.L.forEach((o, i) => { if (sel.has(o.key)) for (let k = Math.max(0, i - span); k <= Math.min(N - 1, i + span); k++) keep.add(k); });
+  let h = "", prev = -1;
+  [...keep].sort((a, b) => a - b).forEach(i => {
+    const o = T.L[i], me = sel.get(o.key);
+    if (i - prev > 1) h += `<li class="gap">⋮ ${i - prev - 1}곳</li>`;
+    h += `<li class="${me ? "me" : ""}"><a href="${zHref(o)}"><i>${o.rTop}위</i><span class="z">${me ? me.nos : ""}<span>${esc(o.z)} <small class="mute">${esc(o.g)}</small></span></span><b>${eok(o.top.v)}</b></a></li>`; prev = i;
+  });
+  if (prev < N - 1) h += `<li class="gap">⋮ ${N - 1 - prev}곳</li>`;
+  $("s-top").innerHTML = `<h3>생활권 상단 비교</h3><p class="cap">그 동네에서 실제로 가장 비싸게 팔린 값이에요. 동네의 가격 천장을 보여 줘요.</p>
+    <div class="cs"><div class="seg" id="tWin" role="group" aria-label="상단 기간">${[[12, "최근 1년"], [6, "최근 6개월"]].map(([v, t]) => `<button type="button" data-v="${v}" class="${S.win === v ? "on" : ""}" aria-pressed="${S.win === v}">${t}</button>`).join("")}</div></div>
+    ${bars(Z, z => z.top ? z.top.v : null, eok, z => `서울 <b>${z.rTop}위</b>/${N} · ${esc(z.top.n)}, ${G.ymd(z.top.d)}${z.top.fl ? " " + z.top.fl + "층" : ""}${z.top.kind ? " " + esc(z.top.kind) : ""}<br>${z.L.map(o => o.p ? `${un(o.n)} 상단의 <b>${Math.round(o.p / z.top.v * 100)}%</b>` : `${un(o.n)} ${S.a}㎡ 시세가 없어요`).join("<br>")}`, { name: z => z.z, nil: () => `이 기간 ${S.a}㎡ 대표 단지 거래가 없어요` })}
+    <h3 style="margin:26px 0 8px">서울 상단 순위에서의 자리</h3><ul class="lad">${h}</ul>
+    <button class="txb" type="button" id="wide">${WIDE ? "가까운 생활권만 보기" : "상단이 비슷한 생활권 더 보기"}</button>
+    <p class="hr">상단 = 생활권 대표 단지 ${S.a}㎡의 최근 ${S.win === 6 ? "6개월" : "1년"} 실제 최고 거래가(분양권·입주권 포함). 한 건이라 높은 층이나 특별한 거래에 튈 수 있어요.</p>`;
+  $("wide").onclick = () => { WIDE = !WIDE; topCard(); };
+  $("tWin").onclick = e => { const b = e.target.closest("button"); if (!b || +b.dataset.v === S.win) return; S.win = +b.dataset.v; const y = scrollY; draw(); scrollTo(0, y); };
+}
+function zoneTable() {
+  const jb = z => { const c = new Set(JZ.filter(q => q.생활권 === z.id).map(q => q.코드)); return (JB.rows[z.g] || []).filter(r => c.has(r.code)); };
+  const J = Z.map(jb), t = Z.map(z => TR.zones[z.key]), c = f => Z.map(f);
+  const rows = [
+    ["중간 시세", c(z => z.mid ? sm(eok(z.mid), `서울 ${z.rMid}위`) : "-"), c(z => z.mid || null)],
+    ["상단", c(z => z.top ? sm(eok(z.top.v), `서울 ${z.rTop}위`) : "-"), c(z => z.top ? z.top.v : null)],
+    ["지하철", t.map(q => q ? sm(`<span class="st">${esc(q.st)}</span>`, q.lines.length + "개 노선") : "-"), null],
+    ...TR.dest.map((d, i) => [esc(d[0]) + "까지", t.map(q => q && q.t[i] != null ? q.t[i] + "분" : "-"), t.map(q => q && q.t[i] != null ? q.t[i] : null), "min"]),
+    ["정비사업", J.map(r => r.length ? sm(r.length + "곳", r.some(q => q.new) ? r.reduce((s, q) => s + (q.new || 0), 0).toLocaleString() + "세대" : "") : "없음"), J.map(r => r.length)],
+  ];
+  return (Z.length > 3 ? SW : "") + table(Z.map(z => `<a href="${zHref(z)}">${z.nos}<span class="n">${esc(z.z)}</span></a>`), rows, "생활권별 비교표") +
+    `<ul class="zi">${Z.map(z => `<li><span>${z.nos}</span><span><b>${esc(z.z)}</b> ${esc(z.note || "")}</span></li>`).join("")}</ul><p class="hr">중간 시세 = 대표 단지 ${S.a}㎡ 시세의 가운데 값. 이동 시간은 기준 역에서 지하철로 가는 대략의 시간이고, 초록 글씨는 가장 짧은 곳이에요.</p>`;
+}
+
+/* ---------- 흐름 그래프 ---------- */
+const BAND = { "84": [70, 95], "59": [50, 70] }, RAW = {}, RWD = {};
+let POOL = null, seenFlow = false;
+// 실거래 이름·동 → 단지: 생활권 후보 전체 목록(zone_pool)과 대표 단지 목록(complexes)
+const pool = () => POOL || (POOL = Promise.all([js("../beta/data/master/zone_pool.json"), js("../beta/data/master/complexes.json")]).then(([p, m]) => { const o = {}; Object.values(p.생활권).forEach(z => z.단지.forEach(x => { if (x.id) o[x.id] = (x.실거래 || []).map(q => q[0] + "|" + q[1]); })); m.단지.forEach(x => o[x.id] = [...new Set((o[x.id] || []).concat((x.실거래 || []).map(q => q.이름 + "|" + q.동)))]); return o; }).catch(e => { POOL = null; throw e; }));
+function raw(g) {
+  return RAW[g] || (RAW[g] = new Promise((ok, no) => { if ((window.DATA_GU || {})[g]) return ok(window.DATA_GU[g]); const s = document.createElement("script"); s.src = `../data/${GU.구[g].코드}.js`; s.onload = () => { const d = (window.DATA_GU || {})[g]; d ? ok(d) : no(new Error(g)); }; s.onerror = () => { delete RAW[g]; s.remove(); no(new Error(g)); }; document.head.append(s); }));
+}
+function maxOf(g, xs, A) {   // 단지들의 월 최고가 [[월, 값]]
+  const { M, R } = RWD[g], want = new Set(xs.flatMap(x => M[x.id] || [])), ix = new Set(); R.complexes.forEach((c, i) => { if (want.has(c[0] + "|" + c[3])) ix.add(i); });
+  const [lo, hi] = BAND[A], by = {}, f = r => { if (ix.has(r[0]) && r[1] >= lo && r[1] < hi && !(by[r[2]] >= r[4])) by[r[2]] = r[4]; };
+  R.sale.forEach(f); (R.presale || []).forEach(f);
+  return Object.keys(by).map(Number).sort((a, b) => a - b).map(m => [m, by[m]]);
+}
+function medOf(xs, A) { const by = {}; xs.forEach(x => ((x[A] || {}).월별 || []).forEach(([m, v]) => { if (!(by[m] >= v)) by[m] = v; })); return Object.keys(by).map(Number).sort((a, b) => a - b).map(m => [m, by[m]]); }
+function flowCard() {
+  const A = S.a, ap = S.who === "apt", mx = S.met === "max";
+  const items = ap ? L.map(o => ({ k: o.id, n: o.n, b: no(o), col: o.col, g: o.x.g, xs: [D[o.id]].filter(Boolean) })) : Z.map(z => ({ k: z.key, n: z.z, b: z.nos, col: z.col, g: z.g, xs: (CX.단지[z.g] || {})[z.z] || [] }));
+  const gus = [...new Set(items.map(o => o.g))], wait = mx && gus.some(g => !RWD[g]);
+  if (wait && seenFlow) { const sig = S.ids.join() + A; Promise.all([pool(), ...gus.map(raw)]).then(([M, ...R]) => { gus.forEach((g, i) => RWD[g] = { M, R: R[i] }); if (sig === S.ids.join() + S.a) flowCard(); }).catch(() => { S.met = "med"; save(); G.toast("최고가 원본을 불러오지 못해 중간값으로 보여요"); flowCard(); }); }
+  const from = S.per ? back(GU.기준월, S.per - 1) : 202101;
+  const ser = wait ? [] : items.map(o => ({ ...o, c: o.col, pts: (mx ? maxOf(o.g, o.xs, A) : medOf(o.xs, A)).filter(p => p[0] >= from) }));
+  const sg = (id, l, v) => `<div class="seg" id="${id}" role="group">${l.map(([k, t]) => `<button type="button" data-v="${k}" class="${k === v ? "on" : ""}" aria-pressed="${k === v}">${t}</button>`).join("")}</div>`;
+  const nil = ser.filter(s => !s.pts.length);
+  $("s-flow").innerHTML = `<h3>${A}㎡ 가격 흐름</h3><div class="cs">${sg("fWho", [["apt", "고른 단지"], ["zone", "생활권 상단"]], S.who)}${sg("fMet", [["max", "월 최고가"], ["med", "월 중간값"]], S.met)}</div>
+    <div class="lg" id="fLg">${items.map(o => `<button type="button" data-k="${esc(o.k)}" class="${S.off.includes(o.k) ? "off" : ""}" aria-pressed="${!S.off.includes(o.k)}">${o.b}${esc(o.n)}</button>`).join("")}</div>
+    <div class="chart">${wait ? '<div class="skel" style="height:200px;border-radius:12px"></div><p class="mute" style="font-size:12px;text-align:center">실거래 원본에서 최고가를 찾는 중이에요</p>' : chart(ser.filter(s => !S.off.includes(s.k) && s.pts.length), from)}</div>
+    <div class="per" id="fPer">${[[12, "1년"], [36, "3년"], [60, "5년"], [0, "전체"]].map(([v, t]) => `<button type="button" data-v="${v}" class="${S.per === v ? "on" : ""}" aria-pressed="${S.per === v}">${t}</button>`).join("")}</div>
+    <p class="hr">${nil.length ? `${nil.map(s => esc(s.n)).join(", ")}${jo(nil[nil.length - 1].n, "은", "는")} 이 기간 ${A}㎡ 거래가 없어요. ` : ""}단위 억 · ${mx ? "그 달 가장 비싸게 팔린 1건(층 무관)이라 튈 수 있어요." : "그 달 거래들의 가운데 값이에요."}${ap ? "" : " 생활권마다 대표 단지 중 가장 높은 값을 이었어요."} 이름을 누르면 숨길 수 있어요.</p>`;
+  const on = (id, f) => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; f(b.dataset); save(); flowCard(); };
+  on("fWho", d => { S.who = d.v; S.off = []; }); on("fMet", d => S.met = d.v); on("fPer", d => S.per = +d.v);
+  on("fLg", d => S.off = S.off.includes(d.k) ? S.off.filter(k => k !== d.k) : S.off.concat(d.k));
+  // 원본 자료는 커서 그래프가 보일 때 받음
+  if (!seenFlow) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); if (!seenFlow) { seenFlow = true; flowCard(); } } }, { rootMargin: "400px" }); io.observe($("s-flow")); }
+}
+const idx = m => Math.floor(m / 100) * 12 + (m % 100) - 1;
+function chart(ser, from) {
+  const all = ser.flatMap(s => s.pts); if (all.length < 2) return '<p class="mute" style="font-size:13px;padding:30px 0;text-align:center">보여 줄 거래가 없어요.</p>';
+  const W = 340, H = 220, Lf = 24, R = 34, T = 8, B = 22, ys = all.map(p => p[1]), x0 = Math.max(idx(from), Math.min(...all.map(p => idx(p[0])))), x1 = Math.max(...all.map(p => idx(p[0])));
+  const y0 = Math.min(...ys) * .94, y1 = Math.max(...ys) * 1.04, X = m => Lf + (idx(m) - x0) / (x1 - x0 || 1) * (W - Lf - R), Y = y => T + (1 - (y - y0) / (y1 - y0 || 1)) * (H - T - B);
+  const st = [.1, .2, .5, 1, 2, 5, 10, 20].find(s => (y1 - y0) / 1e4 / s <= 5) || 50, gr = []; for (let v = Math.ceil(y0 / 1e4 / st) * st; v <= y1 / 1e4; v += st) gr.push(+v.toFixed(1));
+  const grid = gr.map(v => `<line x1="${Lf}" x2="${W - R}" y1="${Y(v * 1e4).toFixed(1)}" y2="${Y(v * 1e4).toFixed(1)}" stroke="var(--line)"/><text class="ax" x="${Lf - 5}" y="${(Y(v * 1e4) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`).join("");
+  let ax = ""; for (let i = x0; i <= x1; i++) { const mm = i % 12 + 1, y = Math.floor(i / 12); if (x1 - x0 > 14 ? mm === 1 : (i - x0) % 3 === 0) ax += `<text class="ax" x="${X(y * 100 + mm).toFixed(1)}" y="${H - 6}" text-anchor="middle">${mm === 1 ? y % 100 + "년" : mm + "월"}</text>`; }
+  const ends = ser.map(s => { const l = s.pts[s.pts.length - 1]; return { c: s.c, v: l[1], x: X(l[0]), y: Y(l[1]), ly: Y(l[1]) }; }).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 12) ends[i].ly = ends[i - 1].ly + 12;
+  const ov = ends[ends.length - 1].ly - (H - B); if (ov > 0) ends.forEach(e => e.ly -= ov);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="가격 흐름 비교">${grid}${ax}${ser.map(s => `<path d="${s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}${ends.map(e => `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="3.4" fill="${e.c}"/><text class="lb" x="${W - R + 5}" y="${(e.ly + 4).toFixed(1)}" fill="${e.c}">${Math.round(e.v / 1000) / 10}</text>`).join("")}</svg>`;
+}
+// 밝은/어두운 화면을 바꾸면 단지 색도 다시
+new MutationObserver(() => AP && CX && draw()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
+</body>
+</html>

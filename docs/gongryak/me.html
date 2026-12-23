@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=4">
+<link rel="stylesheet" href="g.css?v=5">
 <style>
   .li .del{flex:none;width:36px;height:36px;border:0;background:none;color:var(--sub);border-radius:8px;display:grid;place-items:center;font-size:20px;line-height:1}
   .li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
@@ -22,10 +22,11 @@
   <p class="lead">담아 둔 단지를 지금 시세로 다시 봐요. 이 기기에만 저장돼요.</p>
   <div id="bud"></div>
   <h2 class="sec">담은 단지<span class="more" id="cnt"></span></h2>
+  <a class="btn" id="cmp" hidden></a>
   <ul class="rows" id="list"><li><div class="skel"></div></li></ul>
 </main>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=4"></script>
+<script src="g.js?v=5"></script>
 <script>
 G.shell("me");
 const { $, esc, eok, I } = G;
@@ -43,6 +44,9 @@ Promise.all([G.apts(), fetch("../beta/data/rules.json", { cache: "no-cache" }).t
 function render() {
   const S = G.saved().map(s => ({ s, x: AP.byId[s.id] })).filter(o => o.x);
   $("cnt").textContent = S.length ? S.length + "곳" : "";
+  $("cmp").hidden = S.length < 2;
+  $("cmp").innerHTML = `${I.cmp}담은 단지 ${S.length > 5 ? "앞 5곳" : S.length + "곳"} 비교하기`;
+  $("cmp").href = "compare.html?" + S.slice(0, 5).map(o => "c=" + encodeURIComponent(o.x.id)).join("&");
   if (!S.length) {
     $("list").innerHTML = `<li class="empty"><b>아직 담은 단지가 없어요</b>단지 공략 카드에서 ☆ 내 공략에 담기를 눌러 보세요.<div style="margin-top:16px"><a class="btn" href="find.html">${I.search}단지 찾으러 가기</a></div></li>`;
     return;
