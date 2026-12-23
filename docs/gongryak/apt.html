@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=4">
+<link rel="stylesheet" href="g.css?v=5">
 <style>
   .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
   h1.pg{margin-top:4px}
@@ -30,7 +30,7 @@
   <div id="body"><div class="skel"></div><div class="skel" style="width:70%"></div></div>
 </main>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=4"></script>
+<script src="g.js?v=5"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -101,6 +101,7 @@ function render() {
     <div class="btns" style="margin-top:-6px${G.EMB ? ";grid-template-columns:1fr" : ""}">
       ${G.EMB ? "" : `<a class="btn ghost" href="map.html?mode=apt&id=${encodeURIComponent(ID)}">${I.map}지도에서 보기</a>`}<a class="btn ghost" href="zone.html?g=${encodeURIComponent(X ? X.g : "")}&z=${encodeURIComponent(X ? X.z : "")}&a=${A}">${I.zone}생활권 비교</a>
     </div>
+    ${X ? `<a class="btn ghost" style="margin-top:-6px" href="compare.html?add=${encodeURIComponent(ID)}">${I.cmp}비교 공략에 넣기</a>` : ""}
     <section class="card"><h3>공략 메모</h3><ol class="pts">${memo.map(m => `<li>${m}</li>`).join("")}</ol></section>
     ${c && c.월별 && c.월별.length > 1 ? `<section class="card"><h3>${A}㎡ 가격 흐름</h3><div class="chart">${G.chart(c.월별, { ref: 고점 ? [{ y: 고점[0], t: "전고점", c: "var(--warn)" }] : [], label: A + "㎡ 월별 실거래 중간값" })}</div><p class="mute" style="font-size:12px;margin-top:6px">월별 실거래 중간값 · 거래 없는 달은 건너뜀</p></section>` : ""}
     ${근거 && 근거.거래 && 근거.거래.length ? `<section class="card"><h3>시세를 만든 최근 거래</h3><ul class="trs">${근거.거래.slice().reverse().map(t => `<li><time>${G.ymd(t[0])}</time><span class="mute">${t[2]}층 · ${esc(t[3])}</span><b>${eok(t[1])}</b></li>`).join("")}</ul></section>` : ""}
