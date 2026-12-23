@@ -5,10 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181b1a">
 <title>단지 공략 — 아파트공략집</title>
+<meta name="description" content="시세, 입지 서열, 사이클, 대장과의 차이를 한 번에 진단해요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="아파트공략집">
+<meta property="og:title" content="단지 공략 — 아파트공략집">
+<meta property="og:description" content="시세, 입지 서열, 사이클, 대장과의 차이를 한 번에 진단해요.">
+<meta property="og:image" content="https://apexman01.github.io/silgeorae/gongryak/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=7">
+<link rel="stylesheet" href="g.css?v=8">
 <style>
   .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
   h1.pg{margin-top:4px}
@@ -79,7 +88,7 @@
 </main>
 <script src="../transit.js?v=1"></script>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=6"></script>
+<script src="g.js?v=7"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -217,6 +226,7 @@ function dxLine(o, zn) {   // 한 줄 진단: 입지 → 사이클 → 대장
   return `${a.length ? a.join(", ") + "이고, " : ""}${c}.${o.dn > 0 ? " 하락기에는 이웃 단지보다 <b>덜 떨어졌어요</b>." : o.dn < 0 ? " 하락기에는 이웃 단지보다 <b>더 떨어졌어요</b>." : ""}`;
 }
 const OK_ = "gongryak_apt_open";
+addEventListener("gong:synced", () => { const b = $("save"); if (b && b.classList.contains("on") !== G.isSaved(ID)) render(); });
 function render() {
   [...$("seg").children].forEach(b => b.classList.toggle("on", b.dataset.v === AREA));
   const A = AREA, c0 = DT && DT.c, c = DT && DT.c[A], row = X && X[A];
