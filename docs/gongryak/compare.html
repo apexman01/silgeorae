@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=5">
+<link rel="stylesheet" href="g.css?v=6">
 <style>
   .no5{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--c);color:var(--bg);font:700 12.5px/1 var(--num)}
   [data-theme=light] .no5{color:#fff}
@@ -114,7 +114,7 @@
 <script src="../transit.js?v=1"></script>
 <script src="../beta/data/jb.js?v=1"></script>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=5"></script>
+<script src="g.js?v=6"></script>
 <script>
 G.shell("home", { back: "index.html" });
 const { $, esc, eok, I } = G;
@@ -340,32 +340,22 @@ function zoneTable() {
 }
 
 /* ---------- 흐름 그래프 ---------- */
-const BAND = { "84": [70, 95], "59": [50, 70] }, RAW = {}, RWD = {};
-let POOL = null, seenFlow = false;
-// 실거래 이름·동 → 단지: 생활권 후보 전체 목록(zone_pool)과 대표 단지 목록(complexes)
-const pool = () => POOL || (POOL = Promise.all([js("../beta/data/master/zone_pool.json"), js("../beta/data/master/complexes.json")]).then(([p, m]) => { const o = {}; Object.values(p.생활권).forEach(z => z.단지.forEach(x => { if (x.id) o[x.id] = (x.실거래 || []).map(q => q[0] + "|" + q[1]); })); m.단지.forEach(x => o[x.id] = [...new Set((o[x.id] || []).concat((x.실거래 || []).map(q => q.이름 + "|" + q.동)))]); return o; }).catch(e => { POOL = null; throw e; }));
-function raw(g) {
-  return RAW[g] || (RAW[g] = new Promise((ok, no) => { if ((window.DATA_GU || {})[g]) return ok(window.DATA_GU[g]); const s = document.createElement("script"); s.src = `../data/${GU.구[g].코드}.js`; s.onload = () => { const d = (window.DATA_GU || {})[g]; d ? ok(d) : no(new Error(g)); }; s.onerror = () => { delete RAW[g]; s.remove(); no(new Error(g)); }; document.head.append(s); }));
-}
-function maxOf(g, xs, A) {   // 단지들의 월 최고가 [[월, 값]]
-  const { M, R } = RWD[g], want = new Set(xs.flatMap(x => M[x.id] || [])), ix = new Set(); R.complexes.forEach((c, i) => { if (want.has(c[0] + "|" + c[3])) ix.add(i); });
-  const [lo, hi] = BAND[A], by = {}, f = r => { if (ix.has(r[0]) && r[1] >= lo && r[1] < hi && !(by[r[2]] >= r[4])) by[r[2]] = r[4]; };
-  R.sale.forEach(f); (R.presale || []).forEach(f);
-  return Object.keys(by).map(Number).sort((a, b) => a - b).map(m => [m, by[m]]);
-}
-function medOf(xs, A) { const by = {}; xs.forEach(x => ((x[A] || {}).월별 || []).forEach(([m, v]) => { if (!(by[m] >= v)) by[m] = v; })); return Object.keys(by).map(Number).sort((a, b) => a - b).map(m => [m, by[m]]); }
+const RWD = {};   // 구 → 월 최고가 계산기(G.deals)
+let seenFlow = false;
+function medOf(xs, A) { const by = {}; xs.forEach(x => ((x[A] || {}).월별 || []).forEach(([m, v]) => { if (!by[m] || v > by[m][1]) by[m] = [m, v, { who: x.이름 }]; })); return Object.values(by).sort((a, b) => a[0] - b[0]); }
 function flowCard() {
   const A = S.a, ap = S.who === "apt", mx = S.met === "max";
   const items = ap ? L.map(o => ({ k: o.id, n: o.n, b: no(o), col: o.col, g: o.x.g, xs: [D[o.id]].filter(Boolean) })) : Z.map(z => ({ k: z.key, n: z.z, b: z.nos, col: z.col, g: z.g, xs: (CX.단지[z.g] || {})[z.z] || [] }));
   const gus = [...new Set(items.map(o => o.g))], wait = mx && gus.some(g => !RWD[g]);
-  if (wait && seenFlow) { const sig = S.ids.join() + A; Promise.all([pool(), ...gus.map(raw)]).then(([M, ...R]) => { gus.forEach((g, i) => RWD[g] = { M, R: R[i] }); if (sig === S.ids.join() + S.a) flowCard(); }).catch(() => { S.met = "med"; save(); G.toast("최고가 원본을 불러오지 못해 중간값으로 보여요"); flowCard(); }); }
+  if (wait && seenFlow) { const sig = S.ids.join() + A; Promise.all(gus.map(G.deals)).then(R => { gus.forEach((g, i) => RWD[g] = R[i]); if (sig === S.ids.join() + S.a) flowCard(); }).catch(() => { S.met = "med"; save(); G.toast("최고가 원본을 불러오지 못해 중간값으로 보여요"); flowCard(); }); }
   const from = S.per ? back(GU.기준월, S.per - 1) : 202101;
-  const ser = wait ? [] : items.map(o => ({ ...o, c: o.col, pts: (mx ? maxOf(o.g, o.xs, A) : medOf(o.xs, A)).filter(p => p[0] >= from) }));
+  const ser = wait ? [] : items.map(o => ({ ...o, c: o.col, pts: (mx ? RWD[o.g](o.xs, A) : medOf(o.xs, A)).filter(p => p[0] >= from) }));
   const sg = (id, l, v) => `<div class="seg" id="${id}" role="group">${l.map(([k, t]) => `<button type="button" data-v="${k}" class="${k === v ? "on" : ""}" aria-pressed="${k === v}">${t}</button>`).join("")}</div>`;
   const nil = ser.filter(s => !s.pts.length);
   $("s-flow").innerHTML = `<h3>${A}㎡ 가격 흐름</h3><div class="cs">${sg("fWho", [["apt", "고른 단지"], ["zone", "생활권 상단"]], S.who)}${sg("fMet", [["max", "월 최고가"], ["med", "월 중간값"]], S.met)}</div>
     <div class="lg" id="fLg">${items.map(o => `<button type="button" data-k="${esc(o.k)}" class="${S.off.includes(o.k) ? "off" : ""}" aria-pressed="${!S.off.includes(o.k)}">${o.b}${esc(o.n)}</button>`).join("")}</div>
     <div class="chart">${wait ? '<div class="skel" style="height:200px;border-radius:12px"></div><p class="mute" style="font-size:12px;text-align:center">실거래 원본에서 최고가를 찾는 중이에요</p>' : chart(ser.filter(s => !S.off.includes(s.k) && s.pts.length), from)}</div>
+    <p class="tkh">그래프를 누르거나 옆으로 밀면 그 달 거래를 볼 수 있어요.</p>
     <div class="per" id="fPer">${[[12, "1년"], [36, "3년"], [60, "5년"], [0, "전체"]].map(([v, t]) => `<button type="button" data-v="${v}" class="${S.per === v ? "on" : ""}" aria-pressed="${S.per === v}">${t}</button>`).join("")}</div>
     <p class="hr">${nil.length ? `${nil.map(s => esc(s.n)).join(", ")}${jo(nil[nil.length - 1].n, "은", "는")} 이 기간 ${A}㎡ 거래가 없어요. ` : ""}단위 억 · ${mx ? "그 달 가장 비싸게 팔린 1건(층 무관)이라 튈 수 있어요." : "그 달 거래들의 가운데 값이에요."}${ap ? "" : " 생활권마다 대표 단지 중 가장 높은 값을 이었어요."} 이름을 누르면 숨길 수 있어요.</p>`;
   const on = (id, f) => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; f(b.dataset); save(); flowCard(); };
@@ -385,7 +375,7 @@ function chart(ser, from) {
   const ends = ser.map(s => { const l = s.pts[s.pts.length - 1]; return { c: s.c, v: l[1], x: X(l[0]), y: Y(l[1]), ly: Y(l[1]) }; }).sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 12) ends[i].ly = ends[i - 1].ly + 12;
   const ov = ends[ends.length - 1].ly - (H - B); if (ov > 0) ends.forEach(e => e.ly -= ov);
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="가격 흐름 비교">${grid}${ax}${ser.map(s => `<path d="${s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}${ends.map(e => `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="3.4" fill="${e.c}"/><text class="lb" x="${W - R + 5}" y="${(e.ly + 4).toFixed(1)}" fill="${e.c}">${Math.round(e.v / 1000) / 10}</text>`).join("")}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}"${G.track({ W, H, T, B, X, Y, ser })} role="img" aria-label="가격 흐름 비교">${grid}${ax}${ser.map(s => `<path d="${s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}${ends.map(e => `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="3.4" fill="${e.c}"/><text class="lb" x="${W - R + 5}" y="${(e.ly + 4).toFixed(1)}" fill="${e.c}">${Math.round(e.v / 1000) / 10}</text>`).join("")}</svg>`;
 }
 // 밝은/어두운 화면을 바꾸면 단지 색도 다시
 new MutationObserver(() => AP && CX && draw()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

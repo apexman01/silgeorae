@@ -166,6 +166,21 @@ dl.dict dd{margin:2px 0 0;color:var(--txt)}
 
 /* 그래프 */
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart{position:relative}
+.chart svg[data-tk]{touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tkl{pointer-events:none}
+.tkl line{stroke:var(--sub);stroke-width:1;stroke-dasharray:3 3}
+.tkl circle{fill:var(--card);stroke-width:2.4}
+.tkt{position:absolute;z-index:16;width:max-content;min-width:170px;max-width:100%;padding:9px 12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card2);box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}
+.tkt p{margin:0 0 4px!important;color:var(--sub);font-size:12px;line-height:1.4}
+.tkt div{display:flex;align-items:center;gap:8px;padding:3px 0}
+.tkt i{flex:none;width:9px;height:9px;border-radius:3px}
+.tkt span{flex:1;min-width:0;padding-right:10px}
+.tkt b{display:block;color:var(--ink);font-size:13px;font-weight:700;line-height:1.35}
+.tkt small{display:block;color:var(--sub);font-size:11.5px;line-height:1.35}
+.tkt em{flex:none;color:var(--ink);font:700 14.5px/1.2 var(--num)}
+.tkt .no{opacity:.6}.tkt .no em{font-size:12px;font-weight:500}
+.tkh{margin:8px 0 0!important;color:var(--sub);font-size:12px}
 .chart .ax{fill:var(--sub);font-size:10.5px;font-family:var(--num);font-variant-numeric:tabular-nums}
 
 /* 칩 */

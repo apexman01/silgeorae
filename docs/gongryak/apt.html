@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=5">
+<link rel="stylesheet" href="g.css?v=6">
 <style>
   .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
   h1.pg{margin-top:4px}
@@ -30,12 +30,13 @@
   <div id="body"><div class="skel"></div><div class="skel" style="width:70%"></div></div>
 </main>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=5"></script>
+<script src="g.js?v=6"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
 const Q = G.qs(), ID = Q.id;
 let AREA = Q.a, X = null, DT = null, AP = null, RULES = null;
+const DEAL = {};   // 평형 → {월: 월 최고가 거래}
 
 Promise.all([G.apts(), G.detail(ID), fetch("../beta/data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, d, r]) => {
   AP = a; X = a.byId[ID]; DT = d; RULES = r;
@@ -65,7 +66,7 @@ function budget() {
 
 function render() {
   [...$("seg").children].forEach(b => b.classList.toggle("on", b.dataset.v === AREA));
-  const A = AREA, c = DT && DT.c[A], row = X && X[A];
+  const A = AREA, c0 = DT && DT.c, c = DT && DT.c[A], row = X && X[A];
   const 시세 = (c && c.시세) || (row && row[0]), 전세 = (c && c.전세 && c.전세[0]) || (row && row[1]);
   const 근거 = c && c.시세근거, 고점 = c && c.전고점;
   const jr = 시세 && 전세 ? Math.round(전세 / 시세 * 100) : null;
@@ -103,7 +104,9 @@ function render() {
     </div>
     ${X ? `<a class="btn ghost" style="margin-top:-6px" href="compare.html?add=${encodeURIComponent(ID)}">${I.cmp}비교 공략에 넣기</a>` : ""}
     <section class="card"><h3>공략 메모</h3><ol class="pts">${memo.map(m => `<li>${m}</li>`).join("")}</ol></section>
-    ${c && c.월별 && c.월별.length > 1 ? `<section class="card"><h3>${A}㎡ 가격 흐름</h3><div class="chart">${G.chart(c.월별, { ref: 고점 ? [{ y: 고점[0], t: "전고점", c: "var(--warn)" }] : [], label: A + "㎡ 월별 실거래 중간값" })}</div><p class="mute" style="font-size:12px;margin-top:6px">월별 실거래 중간값 · 거래 없는 달은 건너뜀</p></section>` : ""}
+    ${c && c.월별 && c.월별.length > 1 ? `<section class="card"><h3>${A}㎡ 가격 흐름</h3><div class="chart">${G.chart(c.월별, { ref: 고점 ? [{ y: 고점[0], t: "전고점", c: "var(--warn)" }] : [], label: A + "㎡ 월별 실거래 중간값", name: "월 중간값",
+      sub: (m, v) => { const q = (DEAL[A] || {})[m]; return [고점 ? `전고점 대비 ${G.pct((v / 고점[0] - 1) * 100)}` : "", q ? `최고 ${eok(q[1])} · ${q[2].fl}층${q[2].kind ? " " + q[2].kind : ""} · ${q[2].n}건 거래` : ""].filter(Boolean).join("<br>"); },
+      start: () => G.deals(ID.split("|")[0]).then(f => { DEAL[A] = Object.fromEntries(f([c0], A).map(p => [p[0], p])); }) })}</div><p class="tkh">그래프를 누르거나 옆으로 밀면 그 달 거래를 볼 수 있어요.</p><p class="mute" style="font-size:12px;margin-top:6px">월별 실거래 중간값 · 거래 없는 달은 건너뜀</p></section>` : ""}
     ${근거 && 근거.거래 && 근거.거래.length ? `<section class="card"><h3>시세를 만든 최근 거래</h3><ul class="trs">${근거.거래.slice().reverse().map(t => `<li><time>${G.ymd(t[0])}</time><span class="mute">${t[2]}층 · ${esc(t[3])}</span><b>${eok(t[1])}</b></li>`).join("")}</ul></section>` : ""}
     ${peers.length > 1 ? `<h2 class="sec">${esc(X.z)}의 다른 단지<a class="more" href="find.html?g=${encodeURIComponent(X.g)}&z=${encodeURIComponent(X.z)}&a=${A}">전체 ›</a></h2>
       <ul class="rows">${peers.filter(q => q.id !== ID).sort((a, b) => Math.abs(a[A][0] - 시세) - Math.abs(b[A][0] - 시세)).slice(0, 4).map(q => `<li><a class="row" href="apt.html?id=${encodeURIComponent(q.id)}&a=${A}"><span class="bd"><b>${esc(q.n)}</b><small>${esc(q.d)} · ${q.y ? q.y + "년" : ""}${q.h ? " · " + q.h.toLocaleString() + "세대" : ""}</small></span><span class="rt"><b>${eok(q[A][0])}</b>${q[A][0] === 시세 ? '<small class="mute">같은 값</small>' : `<small class="${q[A][0] > 시세 ? "up" : "down"}">${q[A][0] > 시세 ? "+" : "−"}${eok(Math.abs(q[A][0] - 시세))}</small>`}</span></a></li>`).join("")}</ul>` : ""}
