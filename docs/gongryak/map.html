@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="아파트PT">
 <meta property="og:title" content="서울 지도 — 아파트PT">
 <meta property="og:description" content="서울 아파트 시세를 지도에서 봐요.">
-<meta property="og:image" content="https://apexman01.github.io/silgeorae/gongryak/img/og.png?v=2">
+<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="img/icon-180.png?v=2">
@@ -236,7 +236,7 @@ function stop() { if (PLAY) { clearInterval(PLAY); PLAY = null; paint(); } }
 
 // ══════════ 단지 지도 (네이버 지도) ══════════
 const NV = window.naver && naver.maps;
-window.navermap_authFailure = () => { $("hint").textContent = "네이버 지도 인증 실패 · apexman01.github.io에서 열어 주세요"; };
+window.navermap_authFailure = () => { $("hint").textContent = "네이버 지도 인증 실패 · aptpt.kr에서 열어 주세요"; };
 let MAP = null, LAYER = null, D = null, BUD = null, SELID = null, GOTO = null, PINHIT = 0;
 const LL = (la, lo) => new naver.maps.LatLng(la, lo);
 function Layer() { this.el = document.createElement("div"); this.items = []; }

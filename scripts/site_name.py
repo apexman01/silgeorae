@@ -21,7 +21,7 @@ PAIRS = [
     tuple(NAMES),
 ]
 
-files = [p for p in sorted(SITE.iterdir()) if p.suffix in (".html", ".js", ".css")]
+files = [p for p in sorted(SITE.iterdir()) if p.suffix in (".html", ".js", ".css")] + [ROOT / "docs/index.html"]
 now = next(n for n in NAMES if f'index.html">{n}<' in (SITE / "g.js").read_text(encoding="utf8"))
 if len(sys.argv) < 2:
     sys.exit(f"지금 이름: {now}")
