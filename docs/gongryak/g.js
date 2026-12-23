@@ -135,11 +135,56 @@ const G = (() => {
     const step = Math.ceil(yrs.length / 5) || 1;
     const ax = yrs.filter((_, i) => i % step === 0).map(m => `<line x1="${X(m).toFixed(1)}" x2="${X(m).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="var(--line)" stroke-width="1"/><text class="ax" x="${X(m).toFixed(1)}" y="${H - 6}" text-anchor="middle">${String(m).slice(2, 4)}년</text>`).join("");
     const area = `<path d="${d}L${X(last[0]).toFixed(1)},${H - B}L${X(pts[0][0]).toFixed(1)},${H - B}Z" fill="var(--acc)" opacity=".1"/>`;
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "가격 흐름")}">${ax}${area}${ref}<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last[0]).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="4" fill="var(--acc)"/><text class="ax" x="${W - R + 4}" y="${(Y(last[1]) + 3.5).toFixed(1)}" style="fill:var(--acc);font-weight:700">${eok(last[1])}</text></svg>`;
+    const tk = track({ W, H, T, B, X, Y, ser: [{ n: o.name || "중간값", c: "var(--acc)", pts }], sub: o.sub, start: o.start });
+    return `<svg viewBox="0 0 ${W} ${H}"${tk} role="img" aria-label="${esc(o.label || "가격 흐름")}">${ax}${area}${ref}<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last[0]).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="4" fill="var(--acc)"/><text class="ax" x="${W - R + 4}" y="${(Y(last[1]) + 3.5).toFixed(1)}" style="fill:var(--acc);font-weight:700">${eok(last[1])}</text></svg>`;
   }
+  // ── 그래프 짚어 보기: 손가락·마우스를 따라 세로선 + 그 달 이력 상자 (아파트 데이터 그래프와 같은 동작) ──
+  // o = {H,T,B,W, X(월), Y(값), ser:[{n 이름, c 색, pts:[[월, 만원, {who,fl,n,kind}?]]}], sub(월, 값, 계열) 덧붙일 글, start() 처음 짚을 때}
+  const TK_ = {}; let TKN = 0;
+  function track(o) { TK_[++TKN] = o; return ` data-tk="${TKN}"`; }
+  const NS = "http://www.w3.org/2000/svg", trk = e => e.target.closest && e.target.closest("svg[data-tk]");
+  function tkShow(svg, cx) {
+    const o = TK_[svg.dataset.tk]; if (!o) return;
+    if (o.start && !o.on) { o.on = 1; Promise.resolve(o.start()).then(() => { if (svg.isConnected && svg._x != null) tkShow(svg, svg._x); }).catch(() => {}); }
+    svg._x = cx;
+    const rc = svg.getBoundingClientRect(), sx = (cx - rc.left) / rc.width * o.W;
+    const ms = o.ms || (o.ms = [...new Set(o.ser.flatMap(s => s.pts.map(p => p[0])))]);
+    const m = ms.reduce((b, q) => Math.abs(o.X(q) - sx) < Math.abs(o.X(b) - sx) ? q : b, ms[0]), x = o.X(m);
+    const rows = o.ser.map(s => ({ s, p: s.pts.find(p => p[0] === m) })).sort((a, b) => (b.p ? b.p[1] : 0) - (a.p ? a.p[1] : 0));
+    let h = svg.querySelector(".tkl"); if (!h) { h = document.createElementNS(NS, "g"); h.setAttribute("class", "tkl"); svg.append(h); }
+    h.innerHTML = `<line x1="${x}" x2="${x}" y1="${o.T}" y2="${o.H - o.B}"/>` + rows.filter(r => r.p).map(r => `<circle cx="${x}" cy="${o.Y(r.p[1])}" r="5" stroke="${r.s.c}"/>`).join("");
+    const box = svg.parentNode; let t = box.querySelector(".tkt"); if (!t) { t = document.createElement("div"); t.className = "tkt"; box.append(t); }
+    t.innerHTML = `<p>${Math.floor(m / 100)}년 ${m % 100}월</p>` + rows.map(({ s, p }) => { const q = p && p[2] || {};
+      const d = p ? [q.who && q.who !== s.n ? esc(q.who) : "", q.fl ? q.fl + "층" : "", q.kind ? esc(q.kind) : "", q.n ? q.n + "건 거래" : "", o.sub ? o.sub(m, p[1], s) : ""].filter(Boolean).join(" · ") : "";
+      return `<div class="${p ? "" : "no"}"><i style="background:${s.c}"></i><span><b>${esc(s.n)}</b>${d ? `<small>${d}</small>` : ""}</span><em>${p ? eok(p[1]) : "거래 없음"}</em></div>`; }).join("");
+    // 선을 가리지 않게 그래프 위쪽에, 화면 위가 좁으면 아래쪽에
+    const px = x / o.W * rc.width, w = t.offsetWidth, up = rc.top - t.offsetHeight - 8 > (EMB ? 0 : 56);
+    t.style.left = Math.max(0, Math.min(rc.width - w, px - w / 2)) + "px";
+    t.style.top = up ? "auto" : rc.height + 6 + "px"; t.style.bottom = up ? box.offsetHeight + 6 + "px" : "auto";
+  }
+  function tkHide(svg) { svg._x = null; const h = svg.querySelector(".tkl"), t = svg.parentNode.querySelector(".tkt"); if (h) h.remove(); if (t) t.remove(); }
+  document.addEventListener("pointerdown", e => { const g = trk(e); document.querySelectorAll("svg[data-tk]").forEach(q => { if (q !== g) tkHide(q); }); if (g) tkShow(g, e.clientX); });
+  document.addEventListener("pointermove", e => { const g = trk(e); if (g) tkShow(g, e.clientX); });
+  document.addEventListener("pointerout", e => { const g = e.pointerType === "mouse" && trk(e); if (g && !g.contains(e.relatedTarget)) tkHide(g); });
+
+  // ── 구별 원본 실거래에서 월 최고가: [[월, 만원, {who 단지, fl 층, kind 분양권·입주권, n 건수}]] ──
+  // 평형 구간·자료는 시세(cx.json)와 같게: 84=전용 70~95㎡, 59=50~70㎡, 매매+분양권·입주권. 단지 연결은 실거래 이름·동
+  const BAND = { "84": [70, 95], "59": [50, 70] }, RAW = {}; let POOL = null;
+  const getM = f => fetch("../beta/data/master/" + f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+  const pool = () => POOL || (POOL = Promise.all([getM("zone_pool.json"), getM("complexes.json")]).then(([p, m]) => { const o = {}; Object.values(p.생활권).forEach(z => z.단지.forEach(x => { if (x.id) o[x.id] = (x.실거래 || []).map(q => q[0] + "|" + q[1]); })); m.단지.forEach(x => o[x.id] = [...new Set((o[x.id] || []).concat((x.실거래 || []).map(q => q.이름 + "|" + q.동)))]); return o; }).catch(e => { POOL = null; throw e; }));
+  const raw = g => RAW[g] || (RAW[g] = get("gu.json").then(G => new Promise((ok, no) => { const have = () => (window.DATA_GU || {})[g]; if (have()) return ok(have()); const s = document.createElement("script"); s.src = `../data/${G.구[g].코드}.js`; s.onload = () => have() ? ok(have()) : no(new Error(g)); s.onerror = () => { s.remove(); no(new Error(g)); }; document.head.append(s); })).catch(e => { delete RAW[g]; throw e; }));
+  // deals(구) → (단지들, 평형) => 월 최고가
+  const deals = g => Promise.all([pool(), raw(g)]).then(([M, R]) => (xs, A) => {
+    const who = new Map(), nm = {}, by = {}, [lo, hi] = BAND[A];
+    xs.forEach(x => (M[x.id] || []).forEach(k => nm[k] = nm[k] || x.이름));
+    R.complexes.forEach((c, i) => { const n = nm[c[0] + "|" + c[3]]; if (n) who.set(i, n); });
+    const f = pre => r => { if (!who.has(r[0]) || r[1] < lo || r[1] >= hi) return; const b = by[r[2]] || (by[r[2]] = [r[2], 0, { n: 0 }]); b[2].n++; if (r[4] > b[1]) { b[1] = r[4]; b[2].who = who.get(r[0]); b[2].fl = r[5]; b[2].kind = pre ? (r[6] ? "입주권" : "분양권") : ""; } };
+    R.sale.forEach(f(0)); (R.presale || []).forEach(f(1));
+    return Object.values(by).sort((a, b) => a[0] - b[0]);
+  });
   const naver = name => "https://m.land.naver.com/search/result/" + encodeURIComponent(name);
 
   // 내 예산(만원): 3분 공략에 넣은 값(gongryak_cap) 전체 — 기타 대출·월 상환·금리·갈아타기까지 — 로 계산. 입력이 모자라면 null
   function budget(R) { const IN = store.get("gongryak_cap", null); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
-  return { budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, naver };
+  return { budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, naver };
 })();

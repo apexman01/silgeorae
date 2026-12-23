@@ -8,7 +8,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=5">
+<link rel="stylesheet" href="g.css?v=6">
 <style>
   /* ── 구 고르기: 큰 버튼 하나 → 아래에서 25개 구 시트 ── */
   .gubar{display:flex;align-items:center;gap:10px;margin:8px 0 0}
@@ -144,7 +144,7 @@
 <script src="../data/gustats.js?v=1"></script>
 <script src="../beta/data/jb.js?v=1"></script>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=5"></script>
+<script src="g.js?v=6"></script>
 <script>
 G.shell("zone");
 const { $, esc, eok, I } = G;
@@ -231,38 +231,21 @@ function chart(series, from, mark) {
   const labs = ends.map(e => `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="3.4" fill="${e.c}"/><text class="lb" x="${(W - R + 4).toFixed(1)}" y="${(e.ly + 4).toFixed(1)}" fill="${e.c}">${Math.round(e.v / 1000) / 10}</text>`).join("");
   // 최고가 보기: 단지마다 기간 최고 지점에 빈 원
   const peaks = mark ? series.map(s => { const p = s.pts.reduce((m, q) => q[1] > m[1] ? q : m); return `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5" fill="var(--card)" stroke="${s.c}" stroke-width="2"/>`; }).join("") : "";
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="단지별 가격 흐름">${grid}${ax}${lines}${peaks}${labs}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}"${G.track({ W, H, T, B, X, Y, ser: series })} role="img" aria-label="단지별 가격 흐름">${grid}${ax}${lines}${peaks}${labs}</svg>`;
 }
-// ── 월 최고가: 구별 원본 실거래(../data/구코드.js)에서 대표 단지마다 계산 ──
-// 단지 이름 연결은 단지 마스터(실거래 이름·동). 평형 구간·자료는 단지 시세(cx.json)와 같게: 84=전용 70~95㎡, 59=50~70㎡, 매매+분양권·입주권
-const BAND = { "84": [70, 95], "59": [50, 70] };
-let MASTER = null; const RAW = {}, RWD = {};
-const master = () => MASTER || (MASTER = fetch("../beta/data/master/complexes.json", { cache: "no-cache" }).then(r => r.json()).then(m => { const o = {}; m.단지.forEach(x => o[x.id] = x); return o; }));
-function raw(g) {
-  if (RAW[g]) return RAW[g];
-  const code = GU.구[g] && GU.구[g].코드;
-  return RAW[g] = new Promise((ok, no) => { if (window.DATA_GU && window.DATA_GU[g]) return ok(window.DATA_GU[g]); const sc = document.createElement("script"); sc.src = `../data/${code}.js`; sc.onload = () => ok((window.DATA_GU || {})[g]); sc.onerror = no; document.head.append(sc); });
-}
-function maxPts(x, A, M, R) {
-  if (!M || !R) return [];
-  const mk = x.__ix || (x.__ix = (() => { const m = M[x.id]; if (!m) return new Set(); const want = (m.실거래 || []).map(q => q.이름 + "|" + q.동); const set = new Set(); R.complexes.forEach((c, i) => { if (want.includes(c[0] + "|" + c[3])) set.add(i); }); return set; })());
-  const [lo, hi] = BAND[A], by = {};
-  const f = r => { if (mk.has(r[0]) && r[1] >= lo && r[1] < hi && (!by[r[2]] || r[4] > by[r[2]])) by[r[2]] = r[4]; };
-  R.sale.forEach(f); (R.presale || []).forEach(f);
-  return Object.keys(by).map(Number).sort((a, b) => a - b).map(m => [m, by[m]]);
-}
+const RWD = {};   // 구 → 월 최고가 계산기(G.deals)
 function zone(z) {
   if (!z) { $("zbody").innerHTML = ""; return; }
   const MAXM = S.met === "max";
-  if (MAXM && !RWD[z.구]) { Promise.all([master(), raw(z.구)]).then(([M, R]) => { RWD[z.구] = { M, R }; if (S.z === z.이름 && S.g === z.구) zone(z); }).catch(() => { S.met = "med"; zone(z); }); }
+  if (MAXM && !RWD[z.구]) { G.deals(z.구).then(f => { RWD[z.구] = f; if (S.z === z.이름 && S.g === z.구) zone(z); }).catch(() => { S.met = "med"; zone(z); }); }
   const A = S.a, pal = PAL(), key = z.구 + "|" + z.이름;
   const reps = z.reps.filter(x => x[A] && x[A].시세).sort((a, b) => b[A].시세 - a[A].시세).slice(0, 6).map((x, i) => ({ x, c: pal[i] }));
   const last = Math.max(...reps.flatMap(r => (r.x[A].월별 || []).map(p => p[0])), GU.기준월);
   const from = S.per ? (() => { let m = last; for (let i = 1; i < S.per; i++) m = (m % 100 === 1 ? m - 89 : m - 1); return m; })() : 202101;
   const RW = RWD[z.구];
-  reps.forEach(r => { r.mx = MAXM && RW ? maxPts(r.x, A, RW.M, RW.R) : null; });
+  reps.forEach(r => { r.mx = MAXM && RW ? RW([r.x], A) : null; });
   const ptsOf = r => (MAXM ? (r.mx || []) : (r.x[A].월별 || [])).filter(p => p[0] >= from);
-  const series = reps.filter(r => !S.off.includes(r.x.이름)).map(r => ({ c: r.c, pts: ptsOf(r) })).filter(s => s.pts.length);
+  const series = reps.filter(r => !S.off.includes(r.x.이름)).map(r => ({ n: r.x.이름, c: r.c, pts: ptsOf(r) })).filter(s => s.pts.length);
   const loading = MAXM && !RW;
   // 교통
   const t = TR.zones[key];
@@ -298,6 +281,7 @@ function zone(z) {
       <p class="mtn">${MAXM ? "★ 최고가는 한 건이라 튈 수 있어요. 흐름은 중간값으로 같이 확인하세요." : "★ 중간값은 그 달 거래가 적으면 들쭉날쭉할 수 있어요."}</p>
       <div class="lg" id="lg">${reps.map(r => `<button type="button" data-n="${esc(r.x.이름)}" class="${S.off.includes(r.x.이름) ? "off" : ""}"><i style="background:${r.c}"></i>${esc(r.x.이름)}</button>`).join("")}</div>
       <div class="chart">${loading ? '<div class="skel" style="height:200px;border-radius:12px"></div><p class="mute" style="font-size:12px;text-align:center">실거래 원본에서 최고가를 계산하는 중…</p>' : chart(series, from, MAXM)}</div>
+      <p class="tkh">그래프를 누르거나 옆으로 밀면 그 달 거래를 볼 수 있어요.</p>
       <div class="per" id="per">${[[12, "12개월"], [24, "24개월"], [36, "36개월"], [0, "전체"]].map(([v, l]) => `<button type="button" data-v="${v}" class="${S.per === v ? "on" : ""}">${l}</button>`).join("")}</div>
       <p class="mute" style="font-size:11.5px;margin-top:8px">세로 단위 억 · ${MAXM ? "월별 최고 실거래가(층 무관)" : "월별 실거래 중간값"} · 이름을 누르면 숨기기/보이기</p></section>
     ${goodH}${jbH}${sumH}${dealH}
