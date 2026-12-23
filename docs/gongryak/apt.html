@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181b1a">
-<title>단지 공략 — 아파트공략집</title>
+<title>단지 공략 — 아파트PT</title>
 <meta name="description" content="시세, 입지 서열, 사이클, 대장과의 차이를 한 번에 진단해요.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="아파트공략집">
-<meta property="og:title" content="단지 공략 — 아파트공략집">
+<meta property="og:site_name" content="아파트PT">
+<meta property="og:title" content="단지 공략 — 아파트PT">
 <meta property="og:description" content="시세, 입지 서열, 사이클, 대장과의 차이를 한 번에 진단해요.">
-<meta property="og:image" content="https://apexman01.github.io/silgeorae/gongryak/img/og.png">
+<meta property="og:image" content="https://apexman01.github.io/silgeorae/gongryak/img/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
-<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="img/icon-180.png?v=2">
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=8">
+<link rel="stylesheet" href="g.css?v=9">
 <style>
   .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
   h1.pg{margin-top:4px}
@@ -88,7 +88,7 @@
 </main>
 <script src="../transit.js?v=1"></script>
 <script src="../beta/cap.js?v=1"></script>
-<script src="g.js?v=7"></script>
+<script src="g.js?v=8"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -106,7 +106,7 @@ Promise.all([G.apts(), G.detail(ID), fetch("../beta/data/rules.json", { cache: "
   G.seen(ID);
   if (G.EMB && parent !== window) parent.postMessage({ t: "apt", id: ID, n: (X && X.n) || d.c.이름 }, location.origin);
   const [g, z] = ID.split("|");
-  document.title = `${(X || {}).n || d.c.이름} — 아파트공략집`;
+  document.title = `${(X || {}).n || d.c.이름} — 아파트PT`;
   $("crumb").innerHTML = `<a href="zone.html?g=${encodeURIComponent(g)}&z=${encodeURIComponent(z)}" style="color:inherit">${esc(g)} · ${esc(z)} 생활권 ›</a>${X && X.d ? `<span class="mute" style="font-weight:500"> · ${esc(X.d)}</span>` : ""}`;
   $("nm").textContent = (X && X.n) || d.c.이름;
   const y = (X && X.y) || (d && d.c.준공), h = (X && X.h) || (d && d.c.세대수);
