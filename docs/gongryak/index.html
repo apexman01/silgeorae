@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=9">
+<link rel="stylesheet" href="g.css?v=10">
 </head>
 <body>
 <main class="wrap">
@@ -37,10 +37,10 @@
       <div class="ic"><span id="icC"></span><span id="icA3"></span></div>
       <small>5곳까지 나란히</small><b>비교 공략</b><span>상단·대장·전고점<br>한 번에 비교</span>
     </a>
-    <div class="door z">
-      <div class="ic"><span id="icZ"></span></div>
-      <small>새 공략</small><b>준비 중</b><span>다음 공략을<br>만들고 있어요</span>
-    </div>
+    <a class="door z" href="market.html">
+      <div class="ic"><span id="icZ"></span><span id="icA4"></span></div>
+      <small>서울 전체로</small><b>시장 공략</b><span>매전갭·상승하락<br>동별 순위 보기</span>
+    </a>
   </div>
   <a class="why" href="#how">이 사이트를 쓰는 법 →</a>
 
@@ -64,7 +64,7 @@
 
   <div class="tiles">
     <a class="tile" href="zone.html"><span id="tlC"></span>생활권 순위</a>
-    <a class="tile" href="map.html"><span id="tlM"></span>서울 지도</a>
+    <a class="tile" href="seoul.html"><span id="tlM"></span>서울 시세 지도</a>
     <a class="tile" href="#dict" id="toDict"><span id="tlG"></span>공략 용어</a>
   </div>
 
@@ -77,6 +77,7 @@
         <li><b>3분 공략</b>에서 내 자본·소득을 넣으면 대출 규칙(LTV·DSR·주담대 한도)으로 살 수 있는 최대 가격을 계산해요.</li>
         <li>그 가격으로 갈 수 있는 <b>생활권과 단지</b>가 나와요. 단지를 누르면 공략 카드가 열려요.</li>
         <li>고민되는 단지가 여럿이면 <b>비교 공략</b>에 5곳까지 넣어 가격, 생활권 상단, 대장, 전고점을 나란히 보세요.</li>
+        <li><b>시장 공략</b>에서는 매전갭, 상승·하락, 동별 순위, 정비사업처럼 서울 전체를 넓게 볼 수 있어요.</li>
         <li>마음에 드는 단지는 <b>☆ 담기</b>로 내 공략에 모아 두고, 시세가 바뀌면 다시 확인하세요.</li>
       </ol>
     </div>
@@ -89,6 +90,7 @@
         <dt>생활권 상단</dt><dd>생활권 대표 단지들 거래 가운데 실제로 가장 비싸게 팔린 값. 그 동네의 가격 천장이에요.</dd>
         <dt>전고점</dt><dd>2021~22년 상승장에서 찍은 최고 실거래가.</dd>
         <dt>회복률</dt><dd>전고점에서 떨어진 만큼을 지금 얼마나 되찾았는지(100% = 전고점 회복).</dd>
+        <dt>매전갭</dt><dd>매매가에서 전세가를 뺀 금액. 전세를 끼고 산다면 필요한 내 돈이에요.</dd>
         <dt>전세가율</dt><dd>매매가 대비 전세가 비율. 높을수록 매매와 전세의 차이(갭)가 작아요.</dd>
         <dt>생활권</dt><dd>같은 역·학군·상권을 쓰는 동네 묶음. 같은 구라도 생활권마다 가격대가 달라요.</dd>
       </dl>
@@ -101,11 +103,11 @@
 
   <footer class="foot">아파트PT · 자료 국토교통부 실거래가<br>투자 판단의 참고 자료이며, 실제 대출·세금은 은행·세무서에서 확인하세요.<br><a href="terms.html">이용 안내·개인정보</a></footer>
 </main>
-<script src="g.js?v=9"></script>
+<script src="g.js?v=10"></script>
 <script>
 G.shell("home");
 const { $, esc, eok, I } = G;
-$("icW").innerHTML = I.wallet; $("icB").innerHTML = I.building; $("icC").innerHTML = I.cmp; $("icZ").innerHTML = I.book; $("icA1").innerHTML = $("icA2").innerHTML = $("icA3").innerHTML = I.arrow;
+$("icW").innerHTML = I.wallet; $("icB").innerHTML = I.building; $("icC").innerHTML = I.cmp; $("icZ").innerHTML = I.chart; $("icA1").innerHTML = $("icA2").innerHTML = $("icA3").innerHTML = $("icA4").innerHTML = I.arrow;
 $("tlC").innerHTML = I.zone; $("tlM").innerHTML = I.map; $("tlG").innerHTML = I.guide; $("coachAv").innerHTML = I.guide;
 $("toDict").onclick = () => { $("dict").open = true; };
 if (location.hash === "#dict") $("dict").open = true;

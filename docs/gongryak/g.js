@@ -171,17 +171,17 @@ const G = (() => {
 
   // ── 구별 원본 실거래에서 월 최고가: [[월, 만원, {who 단지, fl 층, kind 분양권·입주권, n 건수}]] ──
   // 평형 구간·자료는 시세(cx.json)와 같게: 84=전용 70~95㎡, 59=50~70㎡, 매매+분양권·입주권. 단지 연결은 실거래 이름·동
-  const BAND = { "84": [70, 95], "59": [50, 70] }, RAW = {}; let POOL = null;
+  const BAND = { "84": [70, 95], "59": [50, 70], "big": [95, 999] }, RAW = {}; let POOL = null;
   const getM = f => fetch("data/master/" + f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
   const pool = () => POOL || (POOL = Promise.all([getM("zone_pool.json"), getM("complexes.json")]).then(([p, m]) => { const o = {}; Object.values(p.생활권).forEach(z => z.단지.forEach(x => { if (x.id) o[x.id] = (x.실거래 || []).map(q => q[0] + "|" + q[1]); })); m.단지.forEach(x => o[x.id] = [...new Set((o[x.id] || []).concat((x.실거래 || []).map(q => q.이름 + "|" + q.동)))]); return o; }).catch(e => { POOL = null; throw e; }));
   const raw = g => RAW[g] || (RAW[g] = get("gu.json").then(G => new Promise((ok, no) => { const have = () => (window.DATA_GU || {})[g]; if (have()) return ok(have()); const s = document.createElement("script"); s.src = `../data/${G.구[g].코드}.js`; s.onload = () => have() ? ok(have()) : no(new Error(g)); s.onerror = () => { s.remove(); no(new Error(g)); }; document.head.append(s); })).catch(e => { delete RAW[g]; throw e; }));
-  // deals(구) → (단지들, 평형) => 월 최고가
-  const deals = g => Promise.all([pool(), raw(g)]).then(([M, R]) => (xs, A) => {
+  // deals(구) → (단지들, 평형, 전세?) => 월 최고가. 전세는 신규 계약만
+  const deals = g => Promise.all([pool(), raw(g)]).then(([M, R]) => (xs, A, jeon) => {
     const who = new Map(), nm = {}, by = {}, [lo, hi] = BAND[A];
     xs.forEach(x => (M[x.id] || []).forEach(k => nm[k] = nm[k] || x.이름));
     R.complexes.forEach((c, i) => { const n = nm[c[0] + "|" + c[3]]; if (n) who.set(i, n); });
     const f = pre => r => { if (!who.has(r[0]) || r[1] < lo || r[1] >= hi) return; const b = by[r[2]] || (by[r[2]] = [r[2], 0, { n: 0 }]); b[2].n++; if (r[4] > b[1]) { b[1] = r[4]; b[2].who = who.get(r[0]); b[2].fl = r[5]; b[2].kind = pre ? (r[6] ? "입주권" : "분양권") : ""; } };
-    R.sale.forEach(f(0)); (R.presale || []).forEach(f(1));
+    if (jeon) R.jeonse.forEach(q => q[6] || f(0)(q)); else { R.sale.forEach(f(0)); (R.presale || []).forEach(f(1)); }
     return Object.values(by).sort((a, b) => a[0] - b[0]);
   });
   const naver = name => "https://m.land.naver.com/search/result/" + encodeURIComponent(name);
@@ -190,5 +190,5 @@ const G = (() => {
   function budget(R) { const IN = store.get("gongryak_cap", null); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
   // 로그인·계정 저장(sync.js)
   addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("firebase-config.js?v=1", () => ad("sync.js?v=2")); });
-  return { changed, budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, naver };
+  return { changed, budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, raw, getM, naver };
 })();

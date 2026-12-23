@@ -63,8 +63,8 @@ h2.sec .more{margin-left:auto;font:500 13px/1 var(--sans);color:var(--acc);lette
 .door span{display:block;font-size:13.5px;line-height:1.5;font-weight:500;opacity:.92}
 .door.n{background:#232d38;border-color:#40546a;color:#cddcec}
 [data-theme=light] .door.n{background:#e3ebf4;border-color:#b5c8de;color:#23415f}
-.door.z{background:none;border-style:dashed;border-color:var(--line);color:var(--sub)}
-.door.z:active{transform:none}
+.door.z{background:#30293a;border-color:#574a69;color:#ddd0ea}
+[data-theme=light] .door.z{background:#ece6f3;border-color:#cbbddc;color:#493763}
 .why{display:inline-block;margin:4px 0 0;color:var(--sub);font-size:13px}
 
 /* 밑줄 탭 (가로로 넘김) */

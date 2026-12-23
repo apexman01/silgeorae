@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=9">
+<link rel="stylesheet" href="g.css?v=10">
 <style>
   .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
   h1.pg{margin-top:4px}
@@ -88,7 +88,7 @@
 </main>
 <script src="../transit.js?v=1"></script>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=9"></script>
+<script src="g.js?v=10"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -261,7 +261,7 @@ function render() {
     <div class="btns" style="margin-top:-6px${G.EMB ? ";grid-template-columns:1fr" : ""}">
       ${G.EMB ? "" : `<a class="btn ghost" href="map.html?mode=apt&id=${encodeURIComponent(ID)}">${I.map}지도에서 보기</a>`}<a class="btn ghost" href="zone.html?g=${encodeURIComponent(X ? X.g : "")}&z=${encodeURIComponent(X ? X.z : "")}&a=${A}">${I.zone}생활권 비교</a>
     </div>
-    ${X ? `<a class="btn ghost" style="margin-top:-6px" href="compare.html?add=${encodeURIComponent(ID)}">${I.cmp}비교 공략에 넣기</a>` : ""}
+    ${X ? `<a class="btn ghost" style="margin-top:-6px" href="compare.html?add=${encodeURIComponent(ID)}">${I.cmp}비교 공략에 넣기</a>${DT && DT.rep && 시세 ? `<a class="btn ghost" style="margin-top:8px" href="level.html?id=${encodeURIComponent(ID)}&a=${A}">${I.calc}같은 돈으로 갈 수 있는 곳</a>` : ""}` : ""}
     ${c && c.월별 && c.월별.length > 1 ? `<section class="card"><h3>${A}㎡ 가격 흐름</h3><div class="chart">${G.chart(c.월별, { ref: 고점 ? [{ y: 고점[0], t: "전고점", c: "var(--warn)" }] : [], label: A + "㎡ 월별 실거래 중간값", name: "월 중간값",
       sub: (m, v) => { const q = (DEAL[A] || {})[m]; return [고점 ? `전고점 대비 ${G.pct((v / 고점[0] - 1) * 100)}` : "", q ? `최고 ${eok(q[1])} · ${q[2].fl}층${q[2].kind ? " " + q[2].kind : ""} · ${q[2].n}건 거래` : ""].filter(Boolean).join("<br>"); },
       start: () => G.deals(ID.split("|")[0]).then(f => { DEAL[A] = Object.fromEntries(f([c0], A).map(p => [p[0], p])); }) })}</div><p class="tkh">그래프를 누르거나 옆으로 밀면 그 달 거래를 볼 수 있어요.</p><p class="mute" style="font-size:12px;margin-top:6px">월별 실거래 중간값 · 거래 없는 달은 건너뜀</p></section>` : ""}
