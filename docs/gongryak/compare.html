@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="아파트PT">
 <meta property="og:title" content="비교 공략 — 아파트PT">
 <meta property="og:description" content="고민 중인 아파트를 5곳까지 가격·생활권 상단·대장·전고점으로 나란히 비교해요.">
-<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=2">
+<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="img/icon-180.png?v=2">
@@ -124,7 +124,7 @@
 <script src="../transit.js?v=1"></script>
 <script src="data/jb.js?v=1"></script>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=11"></script>
+<script src="g.js?v=12"></script>
 <script src="shot.js?v=1"></script>
 <script>
 G.shell("home", { back: "index.html" });
@@ -344,7 +344,7 @@ function overview() {
     ["세대수", c(o => o.x.h ? o.x.h.toLocaleString() : "-"), c(o => o.x.h || null)],
   ];
   if (BUD) rows.push([`내 예산<br>${eok(BUD)}`, c(o => o.p ? (BUD >= o.p ? `<span class="down">${eok(BUD - o.p) || "딱 맞음"}</span><small>여유</small>` : `<span class="up">${eok(o.p - BUD)}</span><small>부족</small>`) : "-")]);
-  return (L.length > 3 ? SW : "") + table(L.map(o => `<a href="${aHref(o)}">${no(o)}<span class="n">${esc(o.n)}</span></a>`), rows, "단지별 비교표") + `<p class="hr">초록 글씨는 고른 단지 중 가장 높은 값이에요. <span class="noshot">단지 이름을 누르면 공략 카드가 열려요.</span>${BUD ? "" : ' <span class="noshot"><a href="plan.html" style="color:var(--acc);font-weight:700">3분 공략</a>에 내 돈을 넣으면 여유·부족한 돈도 같이 나와요.</span>'}</p>`;
+  return (L.length > 3 ? SW : "") + table(L.map(o => `<a href="${aHref(o)}">${no(o)}<span class="n">${esc(o.n)}</span></a>`), rows, "단지별 비교표") + `<p class="hr">초록 글씨는 고른 단지 중 가장 높은 값이에요. <span class="noshot">단지 이름을 누르면 공략 카드가 열려요.</span>${BUD ? "" : ' <span class="noshot"><a href="plan.html" style="color:var(--acc);font-weight:700">1분 공략</a>에 내 돈을 넣으면 여유·부족한 돈도 같이 나와요.</span>'}</p>`;
 }
 function leadSub(z) {
   return `${esc(z.g)} ${esc(z.z)} 대장<br>` + z.L.map(o => !o.p ? `${un(o.n)} ${S.a}㎡ 시세가 없어요` : o.n === z.lead.n ? `고른 <b>${esc(o.n)}</b>${jo(o.n, "이", "가")} 바로 대장이에요` : `${un(o.n)} 대장의 <b>${Math.round(o.lead)}%</b> (${o.p === z.lead.v ? "같은 값" : (o.p > z.lead.v ? "+" : "−") + eok(Math.abs(o.p - z.lead.v))})`).join("<br>");

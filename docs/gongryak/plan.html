@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181b1a">
-<title>3분 공략 — 아파트PT</title>
-<meta name="description" content="내 돈으로 갈 수 있는 서울 생활권을 3분 안에 찾아보세요.">
+<title>1분 공략 — 아파트PT</title>
+<meta name="description" content="내 돈으로 갈 수 있는 서울 생활권을 1분 안에 찾아보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="아파트PT">
-<meta property="og:title" content="3분 공략 — 아파트PT">
-<meta property="og:description" content="내 돈으로 갈 수 있는 서울 생활권을 3분 안에 찾아보세요.">
-<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=2">
+<meta property="og:title" content="1분 공략 — 아파트PT">
+<meta property="og:description" content="내 돈으로 갈 수 있는 서울 생활권을 1분 안에 찾아보세요.">
+<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="img/icon-180.png?v=2">
@@ -31,7 +31,7 @@
   .kdesc{margin:0 0 14px;color:var(--sub);font-size:12.5px;line-height:1.55}
   .swp{margin:-4px 0 14px;padding:14px 14px 4px;border-radius:12px;border:1px dashed var(--bl);background:color-mix(in srgb,var(--bc) 45%,transparent)}
   .swp .note{margin:0 0 10px;color:var(--sub);font-size:12.5px;line-height:1.55}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .two .field{margin-bottom:10px}
   .two .inp input{font-size:16px}
   details.more{margin:2px 0 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
@@ -56,7 +56,7 @@
   .rate>span{flex:none;color:var(--sub);font-size:12.5px;font-weight:600}
   .rate .chips{margin:0;padding:0;flex:1}
   .rate .chips button{min-height:32px;padding:0 11px;font-size:13px}
-  .why{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--txt)}
+  .why{display:block;margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--txt)}
   .why b{color:var(--ink)}
   .warn{border-color:var(--bl);background:var(--bc);color:var(--bt)}.warn b{color:var(--bt)}
   .good{border-color:var(--gl);background:var(--gc);color:var(--gt)}.good b{color:var(--gt)}
@@ -64,7 +64,7 @@
   .nav .chips{margin:0;padding:0;flex:1}
   .nav .chips button{min-height:32px;padding:0 11px;font-size:13px}
   .nav .seg button{min-width:52px;min-height:30px;font-size:12.5px}
-  section.sx{scroll-margin-top:120px}
+  section.sx{scroll-margin-top:120px}#s-res{scroll-margin-top:66px}
   /* 쉽게 풀어보기 */
   .fs{margin:12px 0;padding:16px 16px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
   .fs .sh{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--ink);font-weight:700;font-size:15.5px}
@@ -94,7 +94,21 @@
   .lgd b{margin-left:auto;color:var(--ink);font:700 13px/1 var(--num);white-space:nowrap}
   .ans{padding:14px;border-radius:12px;background:var(--gc);border:1px solid var(--gl);color:var(--gt);font-size:14.5px;line-height:1.75}
   .ans b{color:var(--gt);font-family:var(--num)}
-  body.brief .ex,body.brief .fs p.g,body.brief .kdesc{display:none}
+  /* 보기 방식: 결과 바로 위 큰 전환 버튼 */
+  .vw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+  .vw button{min-height:56px;padding:8px 6px;border:0;border-radius:11px;background:none;color:var(--sub);text-align:center}
+  .vw button b{display:block;color:var(--txt);font-size:15.5px;font-weight:700;line-height:1.3}
+  .vw button small{display:block;margin-top:1px;font-size:12px;line-height:1.35}
+  .vw button.on{background:var(--acc);color:var(--acc-ink)}.vw button.on b{color:var(--acc-ink)}
+  .nav .tob{flex:none;min-height:32px;padding:0 11px;border:1px solid var(--acc);border-radius:999px;background:none;color:var(--acc);font-size:12.5px;font-weight:700}
+  .mb{display:flex;align-items:center;gap:12px;width:100%;margin:20px 0 0;padding:15px 16px;border:1px solid var(--acc);border-radius:var(--r);background:var(--gc);color:var(--gt);text-align:left}
+  .mb span{flex:1;min-width:0;font-size:12.5px;line-height:1.5}.mb b{display:block;color:var(--gt);font-size:15.5px}
+  .mb::after{content:"";flex:none;width:9px;height:9px;margin-right:3px;border:solid var(--gt);border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translateY(-3px)}
+  a.t3{color:inherit}
+  /* 핵심만: 결과 숫자·꼭 알 주의·생활권 3곳·저장만 */
+  body.brief .ex,body.brief .nav,body.brief .rate,body.brief #s-flow,body.brief #s-goal,body.brief #s-apt,body.brief #calcB,body.brief .dt{display:none}
+  body:not(.brief) .bf{display:none}
+  body.brief .seghd{margin-top:26px}body.brief .links{margin-top:10px}
   /* 생애최초 표 */
   .tb{width:100%;margin:10px 0 2px;border-collapse:collapse;font-size:12.5px}
   .tb th,.tb td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
@@ -140,8 +154,8 @@
 </head>
 <body>
 <main class="wrap">
-  <h1 class="pg">3분 공략</h1>
-  <p class="lead">내 돈과 소득을 넣으면, 대출 규칙으로 <b>살 수 있는 가격·매달 갚을 돈·갈 수 있는 생활권</b>을 한 번에 풀어 드려요.</p>
+  <h1 class="pg">1분 공략</h1>
+  <p class="lead">현금과 소득만 넣으면 <b>살 수 있는 가격·매달 갚을 돈·갈 수 있는 생활권</b>이 나와요.</p>
 
   <div class="step"><i>1</i>내 상황 고르기</div>
   <div class="kind" id="kind" role="radiogroup" aria-label="구입 유형">
@@ -179,13 +193,14 @@
 
   <div id="out" hidden>
     <div class="step" id="s-res"><i>3</i>결과</div>
+    <div class="vw" id="view" role="group" aria-label="결과 보기 방식"><button type="button" data-v="b"><b>핵심만</b><small>가격·생활권만 빠르게</small></button><button type="button" data-v="d"><b>자세히</b><small>이유와 단지까지 전부</small></button></div>
     <div class="big" id="big"></div>
     <div class="rate"><span>금리 바꿔 보기</span><div class="chips" id="rateC"></div></div>
     <div id="notes"></div>
 
     <div class="nav" id="nav">
       <div class="chips" id="navC"></div>
-      <div class="seg" id="view" role="group" aria-label="보기 방식"><button type="button" data-v="d">자세히</button><button type="button" data-v="b">핵심만</button></div>
+      <button class="tob" type="button" id="toB">핵심만</button>
     </div>
 
     <section class="sx" id="s-flow">
@@ -201,13 +216,14 @@
     <section class="sx" id="s-zone">
       <div class="seghd"><h2 class="sec" style="margin:0">갈 수 있는 생활권</h2>
         <div class="seg" id="seg" role="group" aria-label="평형"><button type="button" data-v="84">84㎡</button><button type="button" data-v="59">59㎡</button></div></div>
-      <p class="lead" style="margin:4px 0 0" id="zDesc"></p>
+      <p class="lead dt" style="margin:4px 0 0" id="zDesc"></p>
       <div class="card" id="top3"></div>
-      <ul class="rows" id="zRows"></ul>
+      <div class="dt"><ul class="rows" id="zRows"></ul>
       <button class="btn ghost" id="zMore" type="button" hidden style="margin-top:8px"></button>
       <h2 class="sec">조금만 더 모으면</h2>
       <p class="lead" style="margin:-4px 0 0">최대 가격보다 15% 안쪽으로 비싼 생활권</p>
-      <ul class="rows" id="nRows"></ul>
+      <ul class="rows" id="nRows"></ul></div>
+      <button class="mb bf" type="button" id="toD"><span><b>왜 이 가격인지 자세히 보기</b>대출이 막힌 이유 · 가고 싶은 집과 비교 · 이 가격대 단지</span></button>
     </section>
 
     <section class="sx" id="s-apt">
@@ -218,17 +234,17 @@
     </section>
 
     <section class="sx" id="s-img">
-      <h2 class="sec">결과 이미지 저장</h2>
-      <p class="lead" style="margin:-4px 0 10px">가족·지인과 나눌 때 쓰세요. <b>요약</b>에는 소득·자본·대출 금액이 들어가지 않아요.</p>
-      <div class="seg" id="imgSeg" role="group" aria-label="이미지 종류"><button type="button" data-v="s">요약 (공유용)</button><button type="button" data-v="d">상세 (자금 계획)</button></div>
+      <h2 class="sec dt">결과 이미지 저장</h2>
+      <p class="lead dt" style="margin:-4px 0 10px">가족·지인과 나눌 때 쓰세요. <b>요약</b>에는 소득·자본·대출 금액이 들어가지 않아요.</p>
+      <div class="seg dt" id="imgSeg" role="group" aria-label="이미지 종류"><button type="button" data-v="s">요약 (공유용)</button><button type="button" data-v="d">상세 (자금 계획)</button></div>
       <canvas id="cv" width="1080" height="1350" hidden></canvas>
-      <img class="imgp" id="imgP" alt="결과 이미지 미리보기">
-      <div class="btns"><button class="btn solid" type="button" id="imgSave">이미지 저장</button><button class="btn ghost" type="button" id="imgShare">공유하기</button></div>
+      <img class="imgp dt" id="imgP" alt="결과 이미지 미리보기">
+      <div class="btns"><button class="btn solid" type="button" id="imgSave">결과 이미지 저장</button><button class="btn ghost" type="button" id="imgShare">공유하기</button></div>
     </section>
 
     <section class="sx" id="s-calc">
-      <h2 class="sec">계산 내역</h2>
-      <details class="acc calc" id="calc"><summary>어떻게 계산했나요 <em id="calcEm"></em></summary><div class="in" id="calcIn"></div></details>
+      <div id="calcB"><h2 class="sec">계산 내역</h2>
+      <details class="acc calc" id="calc"><summary>어떻게 계산했나요 <em id="calcEm"></em></summary><div class="in" id="calcIn"></div></details></div>
       <div class="links">
         <a class="btn" href="map.html" id="lkMap">지도에서 내 예산 안 단지 보기</a>
         <a class="btn ghost" href="find.html" id="lkFind">예산 안 단지 찾기</a>
@@ -239,7 +255,7 @@
   <footer class="foot" id="foot">대출: LTV·스트레스 DSR·수도권 주담대 한도, 30년 원리금균등 가정<br>세금: 1주택 취득세·지방교육세, 중개보수(부가세 포함) 반영 · 참고용, 최종 확인은 은행·세무사</footer>
 </main>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=11"></script>
+<script src="g.js?v=12"></script>
 <script>
 G.shell("home", { back: "index.html" });
 const { $, esc, eok, I } = G;
@@ -252,6 +268,8 @@ const kindOf = () => IN.갈 ? "갈" : IN.첫 ? "첫" : "일반";
 const KD = { 일반: "무주택이고 예전에 집을 산 적이 있을 때. 서울은 규제지역이라 집값의 40%까지 빌릴 수 있어요.",
   첫: "본인·배우자 모두 집을 가진 적이 없을 때. 집값의 70%까지 빌릴 수 있고(상한은 같음), 12억 이하면 취득세에서 200만원을 빼 줘요. 6개월 안에 전입해야 해요.",
   갈: "지금 집 1채를 팔고 옮길 때. 판 돈은 자동으로 더하고, 새 집 대출을 받으려면 기존 집을 6개월 안에 팔아야 해요." };
+
+const KS = { 일반: "", 첫: "본인·배우자 모두 집을 가진 적이 없고, 6개월 안에 전입할 때예요.", 갈: "새 집 대출을 받으려면 지금 집을 6개월 안에 팔아야 해요." };   // 핵심만 볼 때
 
 /* ---------- 입력 ---------- */
 const QC = [2, 3, 5, 7, 10], QI = [5000, 7000, 10000, 15000];
@@ -269,7 +287,7 @@ function fill() {
 function kindUI() {
   const k = kindOf();
   [...$("kind").children].forEach(b => { const on = b.dataset.k === k; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-  $("kdesc").textContent = KD[k];
+  $("kdesc").innerHTML = `<span class="dt">${KD[k]}</span><span class="bf">${KS[k]}</span>`;
   $("swp").hidden = k !== "갈";
   $("cashL").innerHTML = k === "갈" ? `따로 가진 현금<small>집 판 돈 말고, 없으면 0</small>` : `지금 쓸 수 있는 현금<small>예금·주식·전세보증금 등</small>`;
 }
@@ -287,7 +305,7 @@ $("f").onsubmit = e => {
   if (IN.금리 != null && !(IN.금리 > 0 && IN.금리 < 20)) { $("rt").focus(); return G.toast("금리는 0~20% 사이로 넣어 주세요"); }
   save(); run(true);
 };
-$("rst").onclick = () => { if (!confirm("입력한 현금·소득·대출 값을 모두 지울까요?")) return; IN = { A: AREA }; save(); fill(); RES = null; $("out").hidden = true; G.toast("입력값을 지웠어요"); };
+$("rst").onclick = () => { if (!confirm("입력한 현금·소득·대출 값을 모두 지울까요?")) return; IN = IN.보기 ? { A: AREA, 보기: IN.보기 } : { A: AREA }; save(); fill(); RES = null; $("out").hidden = true; G.toast("입력값을 지웠어요"); };
 
 /* ---------- 계산 ---------- */
 const W = v => eok(Math.round(v * 1e3) * 10);          // 억 → '3.16억', '1,970만'
@@ -333,15 +351,15 @@ function rateChips() {
 /* 상황별 안내: 갈아타기 순 현금 · 한도 절벽 · 생애최초 · 간단 계산과 비교 */
 function notes() {
   const { r, b, sw, cash, ltvP } = RES; let h = "";
-  if (sw) h += `<div class="why"><b>갈아타기 가용 현금 ${W(cash)}</b><br>매도가 ${W(sw.매도)} − 남은 주담대 ${W(sw.잔대)} − 매도 중개보수 ${W(sw.중개)}(부가세 포함)${IN.자본 ? ` + 따로 가진 현금 ${W(IN.자본)}` : ""}${sw.순 < 0 ? `<br><span class="down">팔아도 대출을 다 못 갚아 ${W(-sw.순)} 부족해요(이 부분은 0으로 계산).</span>` : ""}</div>`;
-  if (r.절벽) { const c = r.절벽; h += `<div class="why warn"><b>⚠ ${c.경계}억 절벽에 걸렸어요</b><br>${c.경계}억을 넘으면 대출 상한이 <b>${c.한도전}억 → ${c.한도후}억</b>으로 줄어요. 그래서 ${W(c.위.가격)} 집은 현금 <b>${W(c.위.필요현금)}</b>이 필요해요(지금보다 ${W(c.부족)} 더). 상한이 그대로였다면 ${W(c.절벽없으면)}까지 갈 수 있는 돈이에요.</div>`; }
+  if (sw) h += `<div class="why"><b>갈아타기 가용 현금 ${W(cash)}</b><span class="ex"><br>매도가 ${W(sw.매도)} − 남은 주담대 ${W(sw.잔대)} − 매도 중개보수 ${W(sw.중개)}(부가세 포함)${IN.자본 ? ` + 따로 가진 현금 ${W(IN.자본)}` : ""}</span>${sw.순 < 0 ? `<br><span class="down">팔아도 대출을 다 못 갚아 ${W(-sw.순)} 부족해요(이 부분은 0으로 계산).</span>` : ""}</div>`;
+  if (r.절벽) { const c = r.절벽; h += `<div class="why warn"><b>⚠ ${c.경계}억 절벽에 걸렸어요</b><br>${c.경계}억을 넘으면 대출 상한이 <b>${c.한도전}억 → ${c.한도후}억</b>으로 줄어요.<span class="ex"> 그래서 ${W(c.위.가격)} 집은 현금 <b>${W(c.위.필요현금)}</b>이 필요해요(지금보다 ${W(c.부족)} 더). 상한이 그대로였다면 ${W(c.절벽없으면)}까지 갈 수 있는 돈이에요.</span></div>`; }
   if (IN.첫 && !IN.갈) {
     const M = CAP.make(R), a = R.LTV.생애최초, g = M.ltv, cap1 = R.주담대캡_수도권규제.구간[0].한도, edge = R.주담대캡_수도권규제.구간[0].상한가;
     const e1 = Math.round(cap1 / a * 10) / 10, pa = Math.round(a * 100), pg = Math.round(g * 100), r2 = v => Math.round(v * 100) / 100;
     const rows = [5, e1, 10, edge].map(P => { const c = M.capOf(P), L1 = Math.min(P * g, c), L2 = Math.min(P * a, c);
       return `<tr><td>${P}억</td><td>${r2(L1)}억</td><td><b>${r2(L2)}억</b></td><td>${L2 > L1 + 1e-9 ? "+" + r2(L2 - L1) + "억" : "같음"}</td></tr>`; }).join("");
-    h += `<div class="why good"><b>생애 첫 집: 빌릴 수 있는 비율 ${pg}% → ${pa}%</b><br>다만 대출은 <b>"비율로 계산한 금액"과 "정부 상한 ${cap1}억" 중 작은 쪽</b>이라, 집값이 ${e1}억을 넘으면 ${cap1}억에서 멈춰요. ${edge}억 집부터는 일반 구입과 같아져요.
-      <table class="tb"><tr><th>집값</th><th>일반 ${pg}%</th><th>첫 집 ${pa}%</th><th>차이</th></tr>${rows}</table></div>`;
+    h += `<div class="why good"><b>생애 첫 집: 빌릴 수 있는 비율 ${pg}% → ${pa}%</b><span class="ex"><br>다만 대출은 <b>"비율로 계산한 금액"과 "정부 상한 ${cap1}억" 중 작은 쪽</b>이라, 집값이 ${e1}억을 넘으면 ${cap1}억에서 멈춰요. ${edge}억 집부터는 일반 구입과 같아져요.</span>
+      <table class="tb ex"><tr><th>집값</th><th>일반 ${pg}%</th><th>첫 집 ${pa}%</th><th>차이</th></tr>${rows}</table></div>`;
   }
   const diff = b.가격 - r.강의;
   h += `<div class="why ex">간단 어림셈(현금 ÷ ${+(1 - ltvP / 100).toFixed(2)})으로는 <b>${W(Math.round(r.강의 * 10) / 10)}</b>이지만, 대출 상한·소득 한도·취득세·중개보수까지 넣은 정밀 계산은 <b>${W(b.가격)}</b>이에요(${diff < 0 ? "−" : "+"}${W(Math.abs(Math.round(diff * 10) / 10))}).</div>`;
@@ -420,7 +438,7 @@ function zones() {
   UP1 = up ? (q => q ? { z: up, 더: Math.max(0, q.필요현금 - RES.cash) } : null)(RES.r.at(Math.round(up.min / 1e3) / 10)) : null;
   $("zDesc").textContent = ok.length ? `서울 ${Ls.length}개 생활권 중 ${ok.length}곳에 ${eok(MAX)} 이하 ${AREA}㎡ 단지가 있어요. 비싼 생활권부터.` : "";
   $("top3").hidden = !TOP.length;
-  $("top3").innerHTML = `<h3>내가 갈 수 있는 생활권 TOP ${TOP.length}</h3>` + TOP.map((z, i) => `<div class="t3"><i>${i + 1}</i><span>${esc(z.z)}<small>${esc(z.g)} · ${esc(z.top.n)}</small></span><b>${eok(z.top[AREA][0])}</b></div>`).join("") +
+  $("top3").innerHTML = `<h3>가장 비싼 생활권 ${TOP.length}곳</h3>` + TOP.map((z, i) => `<a class="t3" href="zone.html?g=${encodeURIComponent(z.g)}&z=${encodeURIComponent(z.z)}&a=${AREA}"><i>${i + 1}</i><span>${esc(z.z)}<small>${esc(z.g)} · ${esc(z.top.n)}</small></span><b>${eok(z.top[AREA][0])}</b></a>`).join("") +
     (UP1 ? `<div class="why" style="margin-top:10px">한 단계 위 <b>${esc(UP1.z.g)} ${esc(UP1.z.z)}</b>까지는 현금 <b>${UP1.더 > 0 ? W(UP1.더) + " 더" : "지금으로도 가능"}</b><br><small class="mute">${esc(UP1.z.minX.n)} ${AREA}㎡ ${eok(UP1.z.min)} 기준 · 대출·세금 반영</small></div>` : "");
   const show = ZALL ? ok : ok.slice(0, 8);
   $("zRows").innerHTML = show.map(z => `<li><a class="row zrow" href="zone.html?g=${encodeURIComponent(z.g)}&z=${encodeURIComponent(z.z)}&a=${AREA}">
@@ -476,9 +494,16 @@ function nav() {
   $("navC").innerHTML = S.map(([id, t]) => `<button type="button" data-id="${id}">${t}</button>`).join("");
   $("navC").onclick = e => { const b = e.target.closest("button"); if (b) $(b.dataset.id).scrollIntoView({ behavior: "smooth", block: "start" }); };
 }
-function view(v) { IN.v = v; document.body.classList.toggle("brief", v === "b"); [...$("view").children].forEach(b => b.classList.toggle("on", b.dataset.v === v)); }
-$("view").onclick = e => { const b = e.target.closest("button"); if (!b) return; view(b.dataset.v); save(); };
-view(IN.v || "d");
+// 처음엔 핵심만. 직접 고른 방식(IN.보기)은 기억 — 예전 값 IN.v는 고르지 않아도 '자세히'로 저장돼 있어 쓰지 않음
+function view(v) {
+  document.body.classList.toggle("brief", v !== "d"); [...$("view").children].forEach(b => { const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  if (v !== "d" && IMG !== "s") { IMG = "s"; img(); }   // 핵심만에서는 소득·자본이 안 나오는 요약 이미지만
+}
+const setView = (v, to) => { IN.보기 = v; delete IN.v; save(); view(v); if (to) $(to).scrollIntoView({ block: "start" }); };
+$("view").onclick = e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); };
+$("toD").onclick = () => setView("d", "s-flow");
+$("toB").onclick = () => setView("b", "s-res");
+view(IN.보기 || "b");
 
 /* 결과 이미지 (1080×1350) */
 $("imgSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; IMG = b.dataset.v; img(); };
@@ -492,7 +517,7 @@ async function img() {
   g.fillStyle = C.bg; g.fillRect(0, 0, 1080, 1350);
   const t = (s, x, y, font, col, al) => { g.font = font; g.fillStyle = col; g.textAlign = al || "left"; g.fillText(s, x, y); };
   const rr = (x, y, w, h, r, fill, stroke) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); } };
-  t("아파트PT · 3분 공략", Lx, 110, `700 30px ${SF}`, C.acc);
+  t("아파트PT · 1분 공략", Lx, 110, `700 30px ${SF}`, C.acc);
   t(IN.갈 ? "갈아타기 진단" : IN.첫 ? "생애 첫 집 진단" : "내집마련 진단", 1080 - Lx, 110, `500 26px ${F}`, C.sub, "right");
   t(IMG === "s" ? "내가 갈 수 있는 서울" : "우리 집 자금 계획", Lx, 196, `700 54px ${SF}`, C.ink);
   rr(Lx, 236, Wd, 210, 28, C.gc);
@@ -521,10 +546,10 @@ async function img() {
   t("aptpt.kr", Lx, 1306, `500 22px ${F}`, C.sub);
   $("imgP").src = c.toDataURL("image/png");
 }
-$("imgSave").onclick = () => { const a = document.createElement("a"); a.href = $("cv").toDataURL("image/png"); a.download = `3분공략_${IMG === "s" ? "요약" : "상세"}.png`; document.body.appendChild(a); a.click(); a.remove(); G.toast("이미지를 저장했어요"); };
+$("imgSave").onclick = () => { const a = document.createElement("a"); a.href = $("cv").toDataURL("image/png"); a.download = `1분공략_${IMG === "s" ? "요약" : "상세"}.png`; document.body.appendChild(a); a.click(); a.remove(); G.toast("이미지를 저장했어요"); };
 $("imgShare").onclick = () => $("cv").toBlob(async bl => {
-  const file = new File([bl], "3분공략.png", { type: "image/png" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "3분 공략 결과" }); } catch (e) {} }
+  const file = new File([bl], "1분공략.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "1분 공략 결과" }); } catch (e) {} }
   else G.toast("이 브라우저는 공유를 지원하지 않아요. 이미지 저장을 눌러 주세요");
 });
 </script>
