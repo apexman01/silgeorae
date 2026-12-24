@@ -19,18 +19,34 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
 <link rel="stylesheet" href="g.css?v=10">
 <style>
-  .step{display:flex;align-items:center;gap:8px;margin:22px 0 10px;color:var(--acc);font-size:13px;font-weight:700}
-  .step i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--gl);background:var(--gc);color:var(--gt);font:700 12px/1 var(--num)}
-  /* 내 상황 고르기 */
-  .kind{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 6px}
-  .kind button{min-height:64px;padding:9px 6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);text-align:center}
-  .kind button b{display:block;color:var(--ink);font-size:14.5px;font-weight:700}
-  .kind button small{display:block;margin-top:2px;font-size:11.5px;line-height:1.35;color:var(--sub)}
-  .kind button.on{border-color:var(--acc);background:var(--gc);box-shadow:inset 0 0 0 1px var(--acc)}
-  .kind button.on b{color:var(--gt)}
-  .kdesc{margin:0 0 14px;color:var(--sub);font-size:12.5px;line-height:1.55}
-  .swp{margin:-4px 0 14px;padding:14px 14px 4px;border-radius:12px;border:1px dashed var(--bl);background:color-mix(in srgb,var(--bc) 45%,transparent)}
-  .swp .note{margin:0 0 10px;color:var(--sub);font-size:12.5px;line-height:1.55}
+  /* 한 화면에 질문 하나 */
+  .pr{display:flex;align-items:center;gap:10px;margin:12px 0 0;color:var(--sub);font:600 13px/1 var(--num)}
+  .pr h1{margin:0;color:var(--acc);font:700 13.5px/1.3 var(--sans);letter-spacing:0}
+  .pr div{flex:1;display:flex;gap:4px}.pr div i{flex:1;height:4px;border-radius:2px;background:var(--card2)}.pr div i.on{background:var(--acc)}
+  .tr{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.tr:empty{display:none}
+  .tr button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:1px solid var(--gl);border-radius:999px;background:var(--gc);color:var(--gt);font-size:13px;font-weight:700}
+  .tr button svg{width:13px;height:13px;opacity:.75}
+  .tr button.re{border-color:var(--line);background:none;color:var(--sub);font-weight:600}
+  .q{margin:16px 0 0}.q h2{margin:0;color:var(--ink);font:700 26px/1.35 var(--serif);letter-spacing:-.9px;outline:0}
+  .q .hp{margin:4px 0 12px;color:var(--sub);font-size:14px;line-height:1.6}
+  .q .field{margin-bottom:12px}.q .inp{height:56px}.q .inp input{font-size:24px}.q .inp em{font-size:16px}
+  .ql{margin:10px 0 8px;color:var(--sub);font-size:13px}
+  .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .big3 button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 16.5px/1 var(--num)}
+  .big3 button.on{border-color:var(--acc);background:var(--gc);color:var(--gt);box-shadow:inset 0 0 0 1px var(--acc)}
+  .nx{display:grid;grid-template-columns:96px 1fr;gap:8px;margin-top:14px}
+  .hint{min-height:20px;margin:-5px 0 0;color:var(--acc);font-size:13px;font-weight:600}
+  .priv{margin:16px 0 0;color:var(--sub);font-size:12.5px;text-align:center}
+  .kind{display:grid;gap:10px;margin:18px 0 0}
+  .kind .door{display:flex;align-items:center;gap:14px;width:100%;min-height:104px;padding:14px 16px;text-align:left}
+  .kind .door>svg{flex:none;width:26px;height:26px;opacity:.9}.kind .door>svg:last-child{width:20px;height:20px}
+  .kind .door div{flex:1;min-width:0}.kind .door b{margin:0 0 4px;font-size:22px}
+  .kind .door.on{box-shadow:inset 0 0 0 1.5px currentColor}
+  body.ask #out,body.ask .foot,body:not(.ask) #f{display:none}
+  @media(prefers-reduced-motion:no-preference){.q:not([hidden]){animation:qi .22s ease-out}@keyframes qi{from{opacity:0;transform:translateX(14px)}}}
+  #out.nil #big~*,#out.nil .vw{display:none!important}
+  .kdesc{margin:10px 0 0;color:var(--sub);font-size:12.5px;line-height:1.55}
+  .kdesc:has(.bf:empty){margin:0}
   .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .two .field{margin-bottom:10px}
   .two .inp input{font-size:16px}
@@ -154,49 +170,47 @@
 </head>
 <body>
 <main class="wrap">
-  <h1 class="pg">1분 공략</h1>
-  <p class="lead">현금과 소득만 넣으면 <b>살 수 있는 가격·매달 갚을 돈·갈 수 있는 생활권</b>이 나와요.</p>
+  <div class="pr"><h1>1분 공략</h1><div id="prB" aria-hidden="true"></div><span id="prN"></span></div>
+  <div class="tr" id="tr" aria-label="지금까지 고른 내용. 누르면 고칠 수 있어요"></div>
 
-  <div class="step"><i>1</i>내 상황 고르기</div>
-  <div class="kind" id="kind" role="radiogroup" aria-label="구입 유형">
-    <button type="button" role="radio" data-k="일반"><b>일반 구입</b><small>무주택 · 첫 집 아님</small></button>
-    <button type="button" role="radio" data-k="첫"><b>생애 첫 집</b><small>LTV 70% · 감면</small></button>
-    <button type="button" role="radio" data-k="갈"><b>갈아타기</b><small>지금 집 팔고 이사</small></button>
-  </div>
-  <p class="kdesc" id="kdesc"></p>
-
-  <div class="step"><i>2</i>내 돈 넣기</div>
-  <form id="f" autocomplete="off">
-    <div class="swp" id="swp" hidden>
-      <p class="note">지금 집을 팔고 남는 돈(매도가 − 남은 주담대 − 매도 중개보수)을 자동으로 더해요. 양도세는 넣지 않아요(1세대 1주택 비과세 가정).</p>
-      <div class="two">
-        <label class="field"><span>예상 매도가</span><div class="inp"><input id="sell" inputmode="decimal" placeholder="예: 9"><em>억</em></div></label>
-        <label class="field"><span>남은 주담대</span><div class="inp"><input id="debt" inputmode="decimal" placeholder="없으면 0"><em>억</em></div></label>
-      </div>
-    </div>
-    <label class="field"><span id="cashL">지금 쓸 수 있는 현금<small>예금·주식·전세보증금 등</small></span>
-      <div class="inp"><input id="cash" inputmode="decimal" placeholder="예: 5"><em>억</em></div>
-      <div class="qk" id="qkC" data-for="cash"></div>
-    </label>
-    <label class="field"><span>세전 연소득<small>부부 합산</small></span>
-      <div class="inp"><input id="inc" inputmode="numeric" placeholder="예: 8000"><em>만원</em></div>
-      <div class="qk" id="qkI" data-for="inc"></div>
-    </label>
-    <details class="more" id="more"><summary>더 정확하게 <em>선택 · 비워 두면 기본값</em></summary><div class="in">
-      <label class="field"><span>이미 갚고 있는 다른 대출<small>1년 원리금</small></span><div class="inp"><input id="etc" inputmode="numeric" placeholder="신용대출·차 할부 등, 없으면 비움"><em>만원</em></div><small class="fh">은행은 이 돈까지 합쳐서 소득의 40% 안인지 봐요(DSR).</small></label>
-      <label class="field"><span>매달 갚을 수 있는 돈<small>상한</small></span><div class="inp"><input id="mon" inputmode="numeric" placeholder="비우면 제한 없음"><em>만원</em></div><small class="fh">넣으면 이 금액 안에서 갚을 수 있는 만큼만 빌린다고 계산해요.</small></label>
-      <label class="field"><span>대출 금리 가정</span><div class="inp"><input id="rt" inputmode="decimal" placeholder="기본 4"><em>%</em></div><small class="fh">결과 화면에서도 바로 바꿔 볼 수 있어요.</small></label>
-    </div></details>
-    <button class="btn solid" type="submit">공략 시작</button>
-    <button class="rst" type="button" id="rst">입력값 모두 지우기</button>
+  <form id="f" autocomplete="off" novalidate>
+    <section class="q" data-s="kind" hidden><h2 tabindex="-1">어떤 상황인가요?</h2>
+      <div class="kind" id="kind">
+        <button class="door g" type="button" data-k="첫"><div><b>생애 첫 집</b><span>본인·배우자 모두 집을 산 적이 없어요</span></div></button>
+        <button class="door b" type="button" data-k="일반"><div><b>일반 구입</b><span>지금은 집이 없지만, 전에 산 적이 있어요</span></div></button>
+        <button class="door n" type="button" data-k="갈"><div><b>갈아타기</b><span>지금 집을 팔고 이사하려고 해요</span></div></button>
+      </div></section>
+    <section class="q" data-s="swap" hidden><h2 tabindex="-1">지금 집은 얼마에 팔 것 같나요?</h2>
+      <p class="hp">팔고 남는 돈을 자동으로 계산해요.</p>
+      <label class="field"><span>예상 매도가</span><div class="inp"><input id="sell" inputmode="decimal" placeholder="예: 9"><em>억</em></div></label>
+      <label class="field"><span>남은 주택담보대출</span><div class="inp"><input id="debt" inputmode="decimal" placeholder="없으면 비워 두세요"><em>억</em></div></label>
+      <p class="hint" id="hSwap" aria-live="polite"></p></section>
+    <section class="q" data-s="cash" hidden><h2 tabindex="-1" id="cashQ"></h2>
+      <p class="hp" id="cashH"></p>
+      <label class="field"><span class="sr">현금</span><div class="inp"><input id="cash" inputmode="decimal" placeholder="직접 입력"><em>억</em></div></label>
+      <p class="ql">비슷한 금액을 누르면 바로 넘어가요</p><div class="big3" id="qkC" data-for="cash"></div></section>
+    <section class="q" data-s="inc" hidden><h2 tabindex="-1">1년에 얼마를 버나요?</h2>
+      <p class="hp">세금 떼기 전 금액이에요. 부부라면 합쳐서 넣어 주세요.</p>
+      <label class="field"><span class="sr">세전 연소득</span><div class="inp"><input id="inc" inputmode="numeric" placeholder="직접 입력"><em>만원</em></div></label>
+      <p class="hint" id="hInc" aria-live="polite"></p>
+      <p class="ql">비슷한 금액을 누르면 바로 넘어가요</p><div class="big3" id="qkI" data-for="inc"></div></section>
+    <div class="nx" id="nx"><button class="btn ghost" type="button" id="pv">이전</button><button class="btn solid" type="submit" id="nxB">다음</button></div>
+    <p class="priv" id="priv">넣은 값은 이 기기에만 저장돼요</p>
   </form>
 
   <div id="out" hidden>
-    <div class="step" id="s-res"><i>3</i>결과</div>
+    <p class="kdesc" id="kdesc"></p>
+    <div id="s-res" style="height:14px"></div>
     <div class="vw" id="view" role="group" aria-label="결과 보기 방식"><button type="button" data-v="b"><b>핵심만</b><small>가격·생활권만 빠르게</small></button><button type="button" data-v="d"><b>자세히</b><small>이유와 단지까지 전부</small></button></div>
     <div class="big" id="big"></div>
     <div class="rate"><span>금리 바꿔 보기</span><div class="chips" id="rateC"></div></div>
     <div id="notes"></div>
+    <details class="more" id="more" style="margin:12px 0 0"><summary>조건 더 넣기 <em id="moreE"></em></summary><form class="in" id="f2" autocomplete="off" novalidate>
+      <label class="field"><span>이미 갚고 있는 다른 대출<small>1년 원리금</small></span><div class="inp"><input id="etc" inputmode="numeric" placeholder="신용대출·차 할부 등, 없으면 비움"><em>만원</em></div><small class="fh">은행은 이 돈까지 합쳐서 소득의 40% 안인지 봐요(DSR).</small></label>
+      <label class="field"><span>매달 갚을 수 있는 돈<small>상한</small></span><div class="inp"><input id="mon" inputmode="numeric" placeholder="비우면 제한 없음"><em>만원</em></div><small class="fh">넣으면 이 금액 안에서 갚을 수 있는 만큼만 빌린다고 계산해요.</small></label>
+      <label class="field"><span>대출 금리 가정</span><div class="inp"><input id="rt" inputmode="decimal" placeholder="기본 4"><em>%</em></div></label>
+      <button class="btn solid" type="submit" style="margin-bottom:12px">다시 계산하기</button>
+    </form></details>
 
     <div class="nav" id="nav">
       <div class="chips" id="navC"></div>
@@ -271,51 +285,105 @@ const KD = { 일반: "무주택이고 예전에 집을 산 적이 있을 때. �
 
 const KS = { 일반: "", 첫: "본인·배우자 모두 집을 가진 적이 없고, 6개월 안에 전입할 때예요.", 갈: "새 집 대출을 받으려면 지금 집을 6개월 안에 팔아야 해요." };   // 핵심만 볼 때
 
-/* ---------- 입력 ---------- */
-const QC = [2, 3, 5, 7, 10], QI = [5000, 7000, 10000, 15000];
-$("qkC").innerHTML = QC.map(v => `<button type="button" data-v="${v}">${v}억</button>`).join("");
-$("qkI").innerHTML = QI.map(v => `<button type="button" data-v="${v}">${v >= 10000 ? v / 10000 + "억" : v.toLocaleString() + "만"}</button>`).join("");
-document.querySelectorAll(".qk").forEach(q => q.onclick = e => { const b = e.target.closest("button"); if (!b) return; $(q.dataset.for).value = b.dataset.v; syncQk(); });
-const syncQk = () => document.querySelectorAll(".qk").forEach(q => [...q.children].forEach(b => b.classList.toggle("on", b.dataset.v === $(q.dataset.for).value.trim())));
-["cash", "inc"].forEach(k => $(k).oninput = syncQk);
+/* ---------- 질문: 한 화면에 하나씩 ---------- */
+const ARR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>', PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const SWP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
+[...$("kind").children].forEach((b, i) => { b.insertAdjacentHTML("afterbegin", [I.star, I.building, SWP][i]); b.insertAdjacentHTML("beforeend", ARR); });
+const steps = () => IN.갈 ? ["kind", "swap", "cash", "inc"] : ["kind", "cash", "inc"];
+const done = () => IN.소득 > 0 && (IN.갈 ? IN.매도 > 0 : IN.자본 > 0);
+const manS = v => v >= 10000 && v % 1000 === 0 ? v / 10000 + "억" : (+v).toLocaleString() + "만";
+let CUR = null;   // 지금 화면 {s: 질문 이름 | "out", q: 이 다음에 물을 질문들}
+function quick() {
+  const C = IN.갈 ? [0, 1, 2, 3, 5, 7] : [1, 2, 3, 4, 5, 6, 7, 10, 15], N = [4000, 5000, 6000, 7000, 8000, 10000, 12000, 15000, 20000], h = (L, f) => L.map(v => `<button type="button" data-v="${v}">${f(v)}</button>`).join("");
+  $("qkC").innerHTML = h(C, v => v ? v + "억" : "없어요"); $("qkI").innerHTML = h(N, manS);
+}
+const syncQk = () => ["qkC", "qkI"].forEach(k => [...$(k).children].forEach(b => b.classList.toggle("on", b.dataset.v === $($(k).dataset.for).value.trim())));
+["qkC", "qkI"].forEach(k => $(k).onclick = e => { const b = e.target.closest("button"); if (!b) return; $($(k).dataset.for).value = b.dataset.v; syncQk(); answer(); });
+function hints() {
+  const i = num($("inc").value), s = num($("sell").value), d = num($("debt").value) || 0;
+  $("hInc").textContent = i >= 100 ? `${manS(i)}${i >= 10000 && i % 1000 === 0 ? "" : "원"} · 한 달에 약 ${Math.round(i / 12).toLocaleString()}만원` : "";
+  $("hSwap").textContent = s > 0 ? (s >= d ? `팔고 대출을 갚으면 약 ${eok(Math.round((s - d) * 1e4))} 남아요(중개보수·세금 빼기 전)` : "대출이 매도가보다 많아요") : "";
+}
+["cash", "inc", "sell", "debt"].forEach(k => $(k).oninput = () => { syncQk(); hints(); });
 function fill() {
   $("cash").value = IN.자본 ?? ""; $("inc").value = IN.소득 ?? ""; $("sell").value = IN.매도 ?? ""; $("debt").value = IN.잔대 ?? "";
   $("etc").value = IN.기타 ?? ""; $("mon").value = IN.월 ?? ""; $("rt").value = IN.금리 ?? "";
-  if (IN.기타 != null || IN.월 != null || IN.금리 != null) $("more").open = true;
-  syncQk(); kindUI();
+  kindUI();
 }
 function kindUI() {
-  const k = kindOf();
-  [...$("kind").children].forEach(b => { const on = b.dataset.k === k; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+  const k = kindOf(), old = IN.첫 != null || IN.갈 != null;
+  [...$("kind").children].forEach(b => b.classList.toggle("on", old && b.dataset.k === k));
   $("kdesc").innerHTML = `<span class="dt">${KD[k]}</span><span class="bf">${KS[k]}</span>`;
-  $("swp").hidden = k !== "갈";
-  $("cashL").innerHTML = k === "갈" ? `따로 가진 현금<small>집 판 돈 말고, 없으면 0</small>` : `지금 쓸 수 있는 현금<small>예금·주식·전세보증금 등</small>`;
+  $("cashQ").textContent = IN.갈 ? "집 판 돈 말고 따로 가진 현금은?" : "쓸 수 있는 현금은 얼마예요?";
+  $("cashH").textContent = IN.갈 ? "예금·주식 등이에요. 없으면 '없어요'를 누르세요." : "예금·주식·돌려받을 전세보증금을 모두 합쳐 주세요.";
+  quick(); syncQk(); hints();
 }
-$("kind").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; IN.첫 = k === "첫"; IN.갈 = k === "갈"; kindUI(); read(); save(); if (k === "갈" && !(IN.매도 > 0)) { $("out").hidden = true; RES = null; $("sell").focus(); return G.toast("예상 매도가를 넣고 공략 시작을 눌러 주세요"); } if (RES || (IN.자본 > 0 && IN.소득 > 0)) run(false); };
+// 고른 내용: 누르면 그 질문만 다시
+function trail() {
+  const L = steps(), at = CUR.s === "out" ? L.length : L.indexOf(CUR.s);
+  const T = { kind: { 일반: "일반 구입", 첫: "생애 첫 집", 갈: "갈아타기" }[kindOf()], swap: `매도 ${IN.매도}억${IN.잔대 > 0 ? ` · 대출 ${IN.잔대}억` : ""}`, cash: IN.자본 > 0 ? `현금 ${IN.자본}억` : "현금 없음", inc: `소득 ${manS(IN.소득 || 0)}` };
+  $("tr").innerHTML = L.slice(0, at).map(k => `<button type="button" data-s="${k}" aria-label="${esc(T[k])} 고치기">${esc(T[k])}${PEN}</button>`).join("") + (CUR.s === "out" ? '<button class="re" type="button" id="rst">처음부터</button>' : "");
+  $("prB").innerHTML = CUR.s === "out" ? "" : L.map((_, i) => `<i class="${i <= at ? "on" : ""}"></i>`).join("");
+  $("prN").textContent = CUR.s === "out" ? "" : `${at + 1} / ${L.length}`;
+}
+$("tr").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "rst") { if (!confirm("입력한 현금·소득·대출 값을 모두 지우고 처음부터 할까요?")) return; IN = IN.보기 ? { A: AREA, 보기: IN.보기 } : { A: AREA }; save(); fill(); RES = null; $("more").open = false; return go({ s: "kind" }); }
+  const s = b.dataset.s; go({ s, q: done() ? [] : steps().slice(steps().indexOf(s) + 1) });
+};
+// 화면 바꾸기. 휴대폰 뒤로 가기는 바로 앞 질문으로
+function go(st, how) {
+  if (how !== "pop") history[how === "first" ? "replaceState" : "pushState"](st, "", location.pathname);
+  CUR = st; const out = st.s === "out"; document.body.classList.toggle("ask", !out);
+  document.querySelectorAll(".q").forEach(q => q.hidden = q.dataset.s !== st.s);
+  $("nx").hidden = $("priv").hidden = st.s === "kind"; $("nx").style.display = st.s === "kind" ? "none" : "";
+  $("nxB").textContent = st.q && st.q.length ? "다음" : "결과 보기"; fill(); trail();
+  if (out) { if (R) run(false); if (how !== "first") scrollTo(0, 0); return; }
+  if (how === "first") return; scrollTo(0, 0);
+  const f = { swap: "sell", cash: "cash", inc: "inc" }[st.s];   // 휴대폰은 자판이 버튼을 가리지 않게 제목에만 초점
+  (f && matchMedia("(pointer:fine)").matches ? $(f) : document.querySelector(`.q[data-s="${st.s}"] h2`)).focus({ preventScroll: true });
+}
+addEventListener("popstate", e => { if (e.state && e.state.s) go(e.state.s === "out" && !done() ? { s: "kind" } : e.state, "pop"); });
+$("pv").onclick = () => { const L = steps(), i = L.indexOf(CUR.s); done() && !(CUR.q || []).length ? go({ s: "out" }) : go({ s: L[Math.max(0, i - 1)], q: L.slice(i) }); };
+$("kind").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k, was = !!IN.갈, had = done();
+  IN.첫 = k === "첫"; IN.갈 = k === "갈"; save();
+  // 갈아타기로 바꾸거나 되돌리면 '현금'의 뜻이 달라져 다시 물음
+  next(had && was === IN.갈 ? [] : had && IN.소득 > 0 ? (IN.갈 ? ["swap", "cash"] : ["cash"]) : steps().slice(1));
+};
+const next = q => q.length ? go({ s: q[0], q: q.slice(1) }) : go(done() ? { s: "out" } : { s: IN.갈 && !(IN.매도 > 0) ? "swap" : !IN.갈 && !(IN.자본 > 0) ? "cash" : "inc", q: [] });
 function read() {
   const g = id => num($(id).value);
   Object.assign(IN, { 자본: g("cash"), 소득: g("inc"), 매도: g("sell"), 잔대: g("debt"), 기타: g("etc"), 월: g("mon"), 금리: g("rt"), A: AREA });
   for (const k of Object.keys(IN)) if (IN[k] == null) delete IN[k];
 }
 const save = () => G.store.set(CK, IN);
-$("f").onsubmit = e => {
-  e.preventDefault(); read();
-  if (IN.갈 ? !(IN.매도 > 0) : !(IN.자본 > 0)) { const id = IN.갈 ? "sell" : "cash"; $(id).focus(); return G.toast(IN.갈 ? "예상 매도가를 억 단위로 넣어 주세요" : "현금을 억 단위로 넣어 주세요"); }
-  if (!(IN.소득 > 0)) { $("inc").focus(); return G.toast("연소득을 만원 단위로 넣어 주세요"); }
-  if (IN.금리 != null && !(IN.금리 > 0 && IN.금리 < 20)) { $("rt").focus(); return G.toast("금리는 0~20% 사이로 넣어 주세요"); }
-  save(); run(true);
+// 답 확인: 단위를 잘못 넣은 값도 여기서 걸러 줌
+function answer() {
+  const s = CUR.s, v = id => num($(id).value), no = (id, t) => { $(id).focus(); G.toast(t); };
+  if (s === "swap") { if (!(v("sell") > 0)) return no("sell", "예상 매도가를 억 단위로 넣어 주세요"); if (v("sell") >= 1000) return no("sell", "억 단위예요. 9억이면 9를 넣어 주세요"); if (v("debt") < 0 || v("debt") >= 1000) return no("debt", "억 단위예요. 2억이면 2를 넣어 주세요"); }
+  if (s === "cash") { if (!IN.갈 && !(v("cash") > 0)) return no("cash", "현금을 억 단위로 넣어 주세요"); if (v("cash") < 0 || v("cash") >= 1000) return no("cash", "억 단위예요. 5억이면 5를 넣어 주세요"); }
+  if (s === "inc") { if (!(v("inc") > 0)) return no("inc", "연소득을 만원 단위로 넣어 주세요"); if (v("inc") < 100) return no("inc", "만원 단위예요. 8천만원이면 8000을 넣어 주세요"); }
+  read(); save(); next(CUR.q || []);
+}
+$("f").onsubmit = e => { e.preventDefault(); if (CUR && CUR.s !== "kind") answer(); };
+$("f2").onsubmit = e => {
+  e.preventDefault(); const t = num($("rt").value);
+  if (t != null && !(t > 0 && t < 20)) { $("rt").focus(); return G.toast("금리는 0~20% 사이로 넣어 주세요"); }
+  read(); save(); $("more").open = false; run(true);
 };
-$("rst").onclick = () => { if (!confirm("입력한 현금·소득·대출 값을 모두 지울까요?")) return; IN = IN.보기 ? { A: AREA, 보기: IN.보기 } : { A: AREA }; save(); fill(); RES = null; $("out").hidden = true; G.toast("입력값을 지웠어요"); };
 
 /* ---------- 계산 ---------- */
 const W = v => eok(Math.round(v * 1e3) * 10);          // 억 → '3.16억', '1,970만'
 const man = v => Math.round(v).toLocaleString() + "만원";
 const pctS = v => +(v * 100).toFixed(2) + "%";
 Promise.all([fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()), G.apts()]).then(([r, a]) => {
-  R = r; AP = a; fill(); if ((IN.자본 || IN.매도) && IN.소득) run(false);
-  // 단지 공략 '이 집 팔고 갈아타기'에서 온 경우: 넣어 둔 값을 알려 주고 빈칸으로 안내
-  if (G.qs().from === "swap" && IN.갈 && IN.매도) { history.replaceState(null, "", location.pathname); const s = $("debt").value ? "" : " 남은 대출이 있으면 넣어 주세요"; G.toast(`예상 매도가 ${IN.매도}억을 넣었어요.${s}`); setTimeout(() => $("sell").scrollIntoView({ block: "center" }), 60); }
+  R = r; AP = a; if (CUR.s === "out") run(false);
 }).catch(() => G.toast("기준 자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요"));
+
+// 처음 화면: 다시 온 사람은 바로 결과. '이 집 팔고 갈아타기'로 왔으면 매도가부터 확인
+if (G.qs().from === "swap" && IN.갈 && IN.매도) go({ s: "swap", q: IN.소득 > 0 ? ["cash"] : ["cash", "inc"] }, "first");
+else go(done() ? { s: "out" } : { s: "kind" }, "first");
 
 function run(scroll) {
   if (!R || !AP) return;
@@ -323,8 +391,9 @@ function run(scroll) {
   const sw = CAP.sellNet(R, IN), cash = Math.round(CAP.cashOf(R, IN) * 1e4) / 1e4, 소득 = +IN.소득;
   const r = CAP.calc(R, { 자본: cash, 연소득: 소득 / 1e4, 기타연상환: (IN.기타 || 0) / 1e4, 월상환: IN.월 != null ? IN.월 / 1e4 : null, 금리: rate, 생애최초: !!IN.첫 && !IN.갈 });
   const b = r.최대;
-  $("out").hidden = false;
-  if (!b) { RES = null; MAX = null; $("big").innerHTML = `<small>살 수 있는 최대 가격</small><b>계산 불가</b><span>현금 ${W(cash)}으로는 세금·수수료를 내고 0.1억 이상 집을 사기 어려워요.</span>`; ["notes", "flow", "goal"].forEach(id => $(id).innerHTML = ""); return; }
+  $("out").hidden = false; $("out").classList.toggle("nil", !b);
+  $("moreE").textContent = [IN.기타 && `다른 대출 연 ${(+IN.기타).toLocaleString()}만`, IN.월 && `월 ${(+IN.월).toLocaleString()}만까지`, IN.금리 && `금리 ${IN.금리}%`].filter(Boolean).join(" · ") || "다른 대출 · 월 상환 한도 · 금리";
+  if (!b) { RES = null; MAX = null; $("big").innerHTML = `<small>살 수 있는 최대 가격</small><b>계산 불가</b><span>현금 ${W(cash)}으로는 세금·수수료를 내고 0.1억 이상 집을 사기 어려워요.</span>`; ["flow", "goal"].forEach(id => $(id).innerHTML = ""); return; }
   MAX = Math.round(b.가격 * 1e4);
   const tier = R.주담대캡_수도권규제.구간.find(t => t.상한가 == null || b.가격 <= t.상한가 + 1e-9) || {};
   const ltvP = Math.round(r.ltv * 100);
