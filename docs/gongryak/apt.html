@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=10">
+<link rel="stylesheet" href="g.css?v=11">
 <style>
   .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
   h1.pg{margin-top:4px}
@@ -75,6 +75,13 @@
   .kv li small{display:block;color:var(--sub);font-size:12px;font-weight:400}
   .rkn{flex:none;min-width:44px;color:var(--sub);font:700 13px/1 var(--num)}.rkn.hi{color:var(--acc)}
   .two{display:grid;gap:8px;margin-top:14px}
+  /* 핵심만 / 자세히 */
+  body.brief .dq,body.brief .dt,body:not(.brief) .bf{display:none!important}
+  .mine{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:10px 0 0;padding:13px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-align:left}
+  .mine small{display:block;color:var(--sub);font-size:13px}.mine b{color:var(--ink);font:700 17px/1.4 var(--num)}.mine em{flex:none;color:var(--acc);font-size:13.5px;font-style:normal;font-weight:700}
+  .do{margin:0;padding:0;list-style:none}
+  .do a,.do button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:15px;font-weight:600;text-align:left}
+  .do svg{flex:none;width:19px;height:19px;color:var(--acc)}.do span{flex:1}.do i{color:var(--sub);font-style:normal}
   .save.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
   .save svg,.btn svg{width:19px;height:19px}
 </style>
@@ -226,7 +233,15 @@ function dxLine(o, zn) {   // 한 줄 진단: 입지 → 사이클 → 대장
   const c = o.pk != null ? (o.cv === "전고점 돌파" ? `전고점을 <b class="up">${Math.abs(o.pk).toFixed(1)}%</b> 넘었어요` : o.pk === 0 ? "전고점과 <b>같은 값</b>이에요" : `전고점보다 <b class="down">${Math.abs(o.pk).toFixed(1)}%</b> 낮아요`) : { 신축: "전고점이 없는 <b>신축</b>이에요", "정비사업 중": "<b>정비사업</b>이 진행 중이에요", "하락 없음": "뚜렷한 <b>하락기가 없었어요</b>" }[o.cv] || "전고점 비교는 거래가 부족해요";
   return `${a.length ? a.join(", ") + "이고, " : ""}${c}.${o.dn > 0 ? " 하락기에는 이웃 단지보다 <b>덜 떨어졌어요</b>." : o.dn < 0 ? " 하락기에는 이웃 단지보다 <b>더 떨어졌어요</b>." : ""}`;
 }
-const OK_ = "gongryak_apt_open";
+const OK_ = "gongryak_apt_open2", VK = "gongryak_apt_view";   // 펼친 진단 · 핵심만(b)/자세히(d), 이 기기에 기억
+function view(v) {
+  document.body.classList.toggle("brief", v !== "d");
+  document.querySelectorAll("#view button").forEach(b => { const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+}
+function setView(v, k) {   // k: 자세히로 바꾸면서 펼칠 진단
+  G.store.set(VK, v); view(v); const d = k && $("d-" + k); if (d) d.open = true;
+  if (v === "d") (d || $("s-dg")).scrollIntoView({ block: "start" });
+}
 addEventListener("gong:synced", () => { const b = $("save"); if (b && b.classList.contains("on") !== G.isSaved(ID)) render(); });
 function render() {
   [...$("seg").children].forEach(b => b.classList.toggle("on", b.dataset.v === AREA));
@@ -239,11 +254,14 @@ function render() {
   const peers = AP.단지.filter(q => q.g === X?.g && q.z === X?.z && q[A] && q[A][0]).sort((a, b) => b[A][0] - a[A][0]);
   const rk = peers.findIndex(q => q.id === ID) + 1;
 
-  const DX = diag(시세, 전세, c), OP = G.store.get(OK_, ["loc", "cyc"]);
+  const DX = diag(시세, 전세, c), OP = G.store.get(OK_, []);
   const CH = [["loc", "입지"], ["cyc", "사이클"], ["lead", "대장"], ["buy", "내 돈"]].filter(([k]) => DX.chip[k]);
 
   const on = G.isSaved(ID);
+  const more = [G.EMB ? "" : [`map.html?mode=apt&id=${encodeURIComponent(ID)}`, I.map, "지도에서 보기"], [`zone.html?g=${encodeURIComponent(X ? X.g : "")}&z=${encodeURIComponent(X ? X.z : "")}&a=${A}`, I.zone, "이 생활권 보기"],
+    X ? [`compare.html?add=${encodeURIComponent(ID)}`, I.cmp, "비교 공략에 넣기"] : "", X && DT && DT.rep && 시세 ? [`level.html?id=${encodeURIComponent(ID)}&a=${A}`, I.calc, "같은 돈으로 갈 수 있는 곳"] : ""].filter(Boolean);
   $("body").innerHTML = `
+    <div class="vw" id="view" role="group" aria-label="보기 방식"><button type="button" data-v="b"><b>핵심만</b><small>시세와 한 줄 진단</small></button><button type="button" data-v="d"><b>자세히</b><small>순위·교통·거래 전부</small></button></div>
     <div class="big">
       <small>${A}㎡ 시세</small><b>${시세 ? eok(시세) : "거래 없음"}</b>
       <span>${근거 ? `${esc(근거.층조건)} 최근 ${근거.건수}건 중간값 · 마지막 거래 ${G.ymd(근거.최근)}` : "생활권 목록 기준 시세"}</span>
@@ -255,24 +273,28 @@ function render() {
       <div class="stat"><small>전고점</small><b>${고점 ? eok(고점[0]) : "-"}</b><em>${고점 ? G.ym(String(고점[1]).slice(0, 6)) : c && c.사이클 && c.사이클.이유 === "신축" ? "신축" : "&nbsp;"}</em></div>
       <div class="stat"><small>1년 거래</small><b>${c && c.건수12 != null ? c.건수12 + "건" : "-"}</b><em>${A}㎡ 매매</em></div>
     </div>
+    ${DX.chip.buy ? `<button class="mine bf" type="button" id="mine"><span><small>내 돈으로 사면</small><b>${DX.chip.buy}</b></span><em>계산 보기 ›</em></button>` : ""}
     <div class="btns">
       <button class="btn save${on ? " on" : ""}" id="save" type="button" aria-pressed="${on}">${on ? I.starF + "담았어요" : I.star + "내 공략에 담기"}</button>
       <a class="btn brown" href="${G.naver(X ? X.q || X.n : DT.c.검색명)}" target="_blank" rel="noopener">네이버 매물 ${I.ext}</a>
     </div>
-    <div class="btns" style="margin-top:-6px${G.EMB ? ";grid-template-columns:1fr" : ""}">
-      ${G.EMB ? "" : `<a class="btn ghost" href="map.html?mode=apt&id=${encodeURIComponent(ID)}">${I.map}지도에서 보기</a>`}<a class="btn ghost" href="zone.html?g=${encodeURIComponent(X ? X.g : "")}&z=${encodeURIComponent(X ? X.z : "")}&a=${A}">${I.zone}생활권 비교</a>
-    </div>
-    ${X ? `<a class="btn ghost" style="margin-top:-6px" href="compare.html?add=${encodeURIComponent(ID)}">${I.cmp}비교 공략에 넣기</a>${DT && DT.rep && 시세 ? `<a class="btn ghost" style="margin-top:8px" href="level.html?id=${encodeURIComponent(ID)}&a=${A}">${I.calc}같은 돈으로 갈 수 있는 곳</a>` : ""}` : ""}
     ${c && c.월별 && c.월별.length > 1 ? `<section class="card"><h3>${A}㎡ 가격 흐름</h3><div class="chart">${G.chart(c.월별, { ref: 고점 ? [{ y: 고점[0], t: "전고점", c: "var(--warn)" }] : [], label: A + "㎡ 월별 실거래 중간값", name: "월 중간값",
       sub: (m, v) => { const q = (DEAL[A] || {})[m]; return [고점 ? `전고점 대비 ${G.pct((v / 고점[0] - 1) * 100)}` : "", q ? `최고 ${eok(q[1])} · ${q[2].fl}층${q[2].kind ? " " + q[2].kind : ""} · ${q[2].n}건 거래` : ""].filter(Boolean).join("<br>"); },
-      start: () => G.deals(ID.split("|")[0]).then(f => { DEAL[A] = Object.fromEntries(f([c0], A).map(p => [p[0], p])); }) })}</div><p class="tkh">그래프를 누르거나 옆으로 밀면 그 달 거래를 볼 수 있어요.</p><p class="mute" style="font-size:12px;margin-top:6px">월별 실거래 중간값 · 거래 없는 달은 건너뜀</p></section>` : ""}
+      start: () => G.deals(ID.split("|")[0]).then(f => { DEAL[A] = Object.fromEntries(f([c0], A).map(p => [p[0], p])); }) })}</div><p class="tkh">그래프를 누르거나 옆으로 밀면 그 달 거래를 볼 수 있어요.</p><p class="mute dt" style="font-size:12px;margin-top:6px">월별 실거래 중간값 · 거래 없는 달은 건너뜀</p></section>` : ""}
+    <button class="btn solid bf" type="button" id="toD" style="width:100%;margin-top:12px">자세히 보기 · 순위, 교통, 최근 거래</button>
+    <div class="dt" id="s-dg" style="scroll-margin-top:62px">
     <div class="dh"><h2>자세한 진단</h2><button type="button" id="opAll"></button></div>
     <div id="dg">${DX.D.map(([k, t, v, h]) => `<details class="acc" id="d-${k}" data-k="${k}"${OP.includes(k) ? " open" : ""}><summary>${t}<em>${v}</em></summary><div class="in">${h}</div></details>`).join("")}</div>
-    ${시세 ? `<button class="btn brown" type="button" id="swap" style="width:100%;margin:18px 0 12px">이 집 팔고 갈아타기 계산</button>` : ""}
-    ${근거 && 근거.거래 && 근거.거래.length ? `<section class="card"><h3>시세를 만든 최근 거래</h3><ul class="trs">${근거.거래.slice().reverse().map(t => `<li><time>${G.ymd(t[0])}</time><span class="mute">${t[2]}층 · ${esc(t[3])}</span><b>${eok(t[1])}</b></li>`).join("")}</ul></section>` : ""}
+    <h2 class="sec">이 단지로 더 해보기</h2>
+    <ul class="do">${more.map(([u, ic, t]) => `<li><a href="${u}">${ic}<span>${t}</span><i>›</i></a></li>`).join("")}${시세 ? `<li><button type="button" id="swap">${I.wallet}<span>이 집 팔고 갈아타기 계산</span><i>›</i></button></li>` : ""}</ul>
+    ${근거 && 근거.거래 && 근거.거래.length ? `<section class="card" style="margin-top:18px"><h3>시세를 만든 최근 거래</h3><ul class="trs">${근거.거래.slice().reverse().map(t => `<li><time>${G.ymd(t[0])}</time><span class="mute">${t[2]}층 · ${esc(t[3])}</span><b>${eok(t[1])}</b></li>`).join("")}</ul></section>` : ""}
     ${peers.length > 1 ? `<h2 class="sec">${esc(X.z)}의 다른 단지<a class="more" href="find.html?g=${encodeURIComponent(X.g)}&z=${encodeURIComponent(X.z)}&a=${A}">전체 ›</a></h2>
       <ul class="rows">${peers.filter(q => q.id !== ID).sort((a, b) => Math.abs(a[A][0] - 시세) - Math.abs(b[A][0] - 시세)).slice(0, 4).map(q => `<li><a class="row" href="apt.html?id=${encodeURIComponent(q.id)}&a=${A}"><span class="bd"><b>${esc(q.n)}</b><small>${esc(q.d)} · ${q.y ? q.y + "년" : ""}${q.h ? " · " + q.h.toLocaleString() + "세대" : ""}</small></span><span class="rt"><b>${eok(q[A][0])}</b>${q[A][0] === 시세 ? '<small class="mute">같은 값</small>' : `<small class="${q[A][0] > 시세 ? "up" : "down"}">${q[A][0] > 시세 ? "+" : "−"}${eok(Math.abs(q[A][0] - 시세))}</small>`}</span></a></li>`).join("")}</ul>` : ""}
+    </div>
     <footer class="foot">국토교통부 실거래가 · 해제·직거래 제외</footer>`;
+  view(G.store.get(VK, "b"));
+  $("view").onclick = e => { const b = e.target.closest("button"); if (b) { G.store.set(VK, b.dataset.v); view(b.dataset.v); } };
+  $("toD").onclick = () => setView("d"); if ($("mine")) $("mine").onclick = () => setView("d", "buy");
   $("save").onclick = () => { const now = G.toggleSave(ID, AREA); G.toast(now ? "내 공략에 담았어요" : "내 공략에서 뺐어요"); render(); };
   // 진단: 칩을 누르면 그 항목으로, 펼친 상태는 이 기기에 기억
   const ds = [...document.querySelectorAll("#dg details")], opT = () => $("opAll").textContent = ds.every(d => d.open) ? "모두 접기" : "모두 펼치기";
