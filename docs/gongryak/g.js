@@ -60,7 +60,7 @@ const G = (() => {
     }
     const head = document.createElement("header");
     head.className = "top";
-    head.innerHTML = `<div class="wrap">${o.back ? `<a class="ib" href="${esc(o.back)}" aria-label="뒤로" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1){history.back();return false}">${I.back}</a>` : ""}<a class="brand" href="index.html">아파트PT<small id="basis"></small></a>${tab === "find" && !o.back ? "" : `<a class="ib" href="find.html" aria-label="단지 찾기">${I.search}</a>`}<button class="ib" id="thBtn" type="button"></button><button class="ib" id="acBtn" type="button" hidden></button></div>`;
+    head.innerHTML = `<div class="wrap">${o.back ? `<a class="ib" href="${esc(o.back)}" aria-label="뒤로" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1){history.back();return false}">${I.back}</a>` : ""}<a class="brand" href="index.html">아파트PT<small id="basis"></small></a>${tab === "find" && !o.back ? "" : `<a class="ib" href="find.html" aria-label="아파트 검색">${I.search}</a>`}<button class="ib" id="thBtn" type="button"></button><button class="ib" id="acBtn" type="button" hidden></button></div>`;
     document.body.prepend(head);
     const bar = document.createElement("nav");
     bar.className = "bar";

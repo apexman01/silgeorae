@@ -52,7 +52,7 @@
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=12"></script>
+<script src="g.js?v=13"></script>
 <script src="m.js?v=4"></script>
 <script>
 M.shell("gap");
@@ -130,7 +130,7 @@ function card(r) {
     more = `<div class="jp">${can.length ? `이 지분이면 서울 ${z.순위}위 생활권에서 <b>${can[0].순위}위 ${esc(can[0].이름)}</b>까지 넘볼 수 있어요.<ul>${can.slice(0, 3).map(q => `<li><span>${q.순위}위 ${esc(q.구)} ${esc(q.이름)}</span><span>갭 ${eok(q.갭중간)}</span></li>`).join("")}</ul>` : nr ? `바로 위 <b>${nr.순위}위 ${esc(nr.이름)}</b>까지 <b>${eok(nr.갭중간 - v.eq)}</b> 더 필요해요.` : "더 순위가 높은 생활권이 없어요."}</div>`;
   }
   return `<section class="card gx"><div class="h"><div><a${/^[xk]\|/.test(r.id) ? "" : ` href="${M.apt(r.id, r.A)}"`}>${esc(r.이름)}</a><small>${esc(r.구)} ${esc(r.생활권 || r.동)}${z.순위 ? ` · 서울 ${z.순위}위 생활권` : ""}<br>${[r.준공 && r.준공 + "년", r.세대수 && r.세대수.toLocaleString() + "세대"].filter(Boolean).join(" · ")}</small></div><div class="v">${big}</div></div>${body}
-    <details><summary>자세히 ▾</summary>${more}<div class="act">${/^[xk]\|/.test(r.id) ? "" : `<a href="${M.apt(r.id, r.A)}">단지 공략</a>${M.saveBtn(r.id, r.A)}`}<a href="${G.naver(r.검색명 || r.이름)}" target="_blank" rel="noopener">네이버 매물</a>${r.생활권 ? `<a href="${M.zone(r.구, r.생활권)}">생활권</a>` : ""}</div></details></section>`;
+    <details><summary>자세히 ▾</summary>${more}<div class="act">${/^[xk]\|/.test(r.id) ? "" : `<a href="${M.apt(r.id, r.A)}">단지 보기</a>${M.saveBtn(r.id, r.A)}`}<a href="${G.naver(r.검색명 || r.이름)}" target="_blank" rel="noopener">네이버 매물</a>${r.생활권 ? `<a href="${M.zone(r.구, r.생활권)}">생활권</a>` : ""}</div></details></section>`;
 }
 function draw() {
   const { q, lack } = rows(), L = S.lk && S.m === "bt" ? q.concat(lack) : q;

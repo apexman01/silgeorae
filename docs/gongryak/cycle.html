@@ -55,7 +55,7 @@
   <div id="gl"><div class="skel"></div></div>
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
-<script src="g.js?v=12"></script>
+<script src="g.js?v=13"></script>
 <script src="m.js?v=4"></script>
 <script>
 M.shell("cycle");
@@ -106,7 +106,7 @@ function rep() {
 function card_(e, all) {
   const A = e[S.a] ? S.a : e["84"] ? "84" : e["59"] ? "59" : "", a = A && e[A], z = C.생활권.find(q => q.구 === e.g && q.이름 === e.z), w = all.하락기, span = `${G.ym(w[0])}~${G.ym(w[1])}`;
   const hd = `<h3>${esc(e.n)} <span class="mute" style="font:500 13px var(--sans)">${A ? A + "㎡ · " : ""}${esc(e.g)} ${esc(e.z)}</span></h3><p class="mute" style="font-size:12.5px;margin:-8px 0 8px">${[e.d, e.y && String(e.y).slice(0, 4) + "년", e.h && e.h.toLocaleString() + "세대"].filter(Boolean).map(esc).join(" · ")}</p>`;
-  const act = `<div class="act">${M.inZone(e) ? `<a href="${M.apt(e.id, A || "84")}">단지 공략</a>${M.saveBtn(e.id, A || "84")}` : ""}<a href="${G.naver(e.q || e.n)}" target="_blank" rel="noopener">네이버 매물</a>${e.z ? `<a href="${M.zone(e.g, e.z)}">생활권</a>` : ""}</div>`;
+  const act = `<div class="act">${M.inZone(e) ? `<a href="${M.apt(e.id, A || "84")}">단지 보기</a>${M.saveBtn(e.id, A || "84")}` : ""}<a href="${G.naver(e.q || e.n)}" target="_blank" rel="noopener">네이버 매물</a>${e.z ? `<a href="${M.zone(e.g, e.z)}">생활권</a>` : ""}</div>`;
   const out = h => { $("rep").innerHTML = `<section class="card">${hd}${h}${act}</section>`; $("rep").onclick = ev => { const b = ev.target.closest("[data-go]"); if (b) { S.id = b.dataset.go; sv(); rep(); } }; };
   const row = (t, d, v) => `<tr><td><b>${t}</b><small>${d}</small></td><td><b>${v}</b></td></tr>`;
   if (!e.t[0] && !e.t[4]) return out(M.same(e, all.by));
