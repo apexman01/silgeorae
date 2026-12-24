@@ -40,7 +40,7 @@
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=12"></script>
+<script src="g.js?v=13"></script>
 <script src="m.js?v=4"></script>
 <script>
 M.shell("dong");
@@ -57,7 +57,7 @@ Promise.all([G.getM("zone_pool.json"), G.get("gu.json"), G.apts(), M.rules()]).t
   M.seg("so", [["rank", "비싼 순"], ["zone", "생활권별"]], S.so, v => { S.so = v; sv(); draw(); });
   fil(); [["mx", v => v ? +v : ""], ["hh", Number], ["jr", Number]].forEach(([k, f]) => $(k).onchange = e => { S[k] = f(e.target.value); OP = {}; sv(); draw(); });
   if (BUD) { $("mine").hidden = false; $("mine").textContent = `내 예산 ${eok(BUD)} 이하만`; $("mine").onclick = () => { const v = Math.floor(BUD / 1e3) / 10; S.mx = S.mx === v ? "" : v; fil(); sv(); draw(); }; }
-  $("how").innerHTML = [`<b>최고가</b> = 최근 12개월(${G.ym(from)}~${G.ym(last)}) 일반 매매 중 가장 비싼 거래. 분양권·입주권·해제·직거래는 뺐어요.`, "<b>전세</b> = 같은 평형대 신규 전세 최근 3건의 중간값.", "<b>전세가율</b> = 전세 ÷ 최고가. 시세 기준으로 계산하는 단지 공략 화면과는 값이 달라요.", "생활권 안 80세대 이상 단지만 담았어요."].map(x => `<li>${x}</li>`).join("");
+  $("how").innerHTML = [`<b>최고가</b> = 최근 12개월(${G.ym(from)}~${G.ym(last)}) 일반 매매 중 가장 비싼 거래. 분양권·입주권·해제·직거래는 뺐어요.`, "<b>전세</b> = 같은 평형대 신규 전세 최근 3건의 중간값.", "<b>전세가율</b> = 전세 ÷ 최고가. 시세 기준으로 계산하는 단지 화면과는 값이 달라요.", "생활권 안 80세대 이상 단지만 담았어요."].map(x => `<li>${x}</li>`).join("");
   $("list").onclick = e => { const b = e.target.closest("button[data-d]"); if (!b) return; OP[b.dataset.d] = !OP[b.dataset.d]; draw(); };
   $("jp").onclick = e => { const b = e.target.closest("button"); if (b) document.getElementById("d-" + b.dataset.d).scrollIntoView({ behavior: "smooth" }); };
   return load();

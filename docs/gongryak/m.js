@@ -69,7 +69,7 @@ const M = (() => {
   let AL = null;
   const all = () => AL || (AL = G.get("all.json").then(d => { d.by = Object.fromEntries(d.단지.map(x => [x.id, x])); return d; }));
   const allList = () => all().then(d => d.단지.map(x => ({ id: x.id, n: x.n, q: x.q, w: (x.r ? 1e5 : 0) + (x.h || x.t[0]), s: `${x.g} ${x.d || x.z}${x.y ? " · " + String(x.y).slice(0, 4) + "년" : ""}${x.t[0] || x.a ? "" : " · 매매 없음"}` })));
-  const inZone = x => !/^[xk]\|/.test(x.id);   // 단지 공략이 있는 단지
+  const inZone = x => !/^[xk]\|/.test(x.id);   // 단지 화면이 있는 단지
   // 이름이 달라 연결하지 못한 단지: 같은 동·같은 시기 단지로 이어 줌
   const same = (x, by) => x.a ? `<p>이 이름으로 연결된 실거래가 없어요. 실거래 자료에는 <b>다른 이름</b>으로 올라 있을 수 있어요. 가까운 이름이나 같은 동에서 비슷한 때 지은 단지예요.</p><div class="act">${x.a.map(id => by[id]).filter(Boolean).map(y => `<button type="button" data-go="${esc(y.id)}">${esc(y.n)}${y.y ? ` (${String(y.y).slice(0, 4)})` : ""}</button>`).join("")}</div>` : "<p>2021년 이후 이 단지의 매매·전세 실거래를 찾지 못했어요.</p>";
   const rules = () => fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null);

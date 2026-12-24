@@ -269,7 +269,7 @@
   <footer class="foot" id="foot">대출: LTV·스트레스 DSR·수도권 주담대 한도, 30년 원리금균등 가정<br>세금: 1주택 취득세·지방교육세, 중개보수(부가세 포함) 반영 · 참고용, 최종 확인은 은행·세무사</footer>
 </main>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=12"></script>
+<script src="g.js?v=13"></script>
 <script>
 G.shell("home", { back: "index.html" });
 const { $, esc, eok, I } = G;
@@ -472,7 +472,7 @@ function flow() {
 let GOAL = null;
 function goal() {
   const L = G.saved().map(s => ({ s, x: AP.byId[s.id] })).filter(o => o.x);
-  if (!L.length) { $("goal").innerHTML = `<div class="empty"><b>아직 담은 단지가 없어요</b>단지 공략 카드에서 ★ 담기를 누르면 여기서 비교할 수 있어요.<br><a class="btn ghost" href="find.html" style="margin-top:12px">단지 찾으러 가기</a></div>`; return; }
+  if (!L.length) { $("goal").innerHTML = `<div class="empty"><b>아직 담은 단지가 없어요</b>단지 화면에서 ★ 담기를 누르면 여기서 비교할 수 있어요.<br><a class="btn ghost" href="find.html" style="margin-top:12px">단지 찾으러 가기</a></div>`; return; }
   if (!GOAL || !L.some(o => o.s.id === GOAL)) GOAL = L[0].s.id;
   const o = L.find(o => o.s.id === GOAL), A = o.s.area && o.x[o.s.area] ? o.s.area : (o.x["84"] ? "84" : "59"), P = o.x[A] && o.x[A][0];
   let body = "";
@@ -481,7 +481,7 @@ function goal() {
     body = `<div class="gap"><div class="hd"><small>${esc(o.x.n)} ${A}㎡ · 시세 ${eok(P)} 기준</small><b class="${gap > 0 ? "up" : "down"}">${gap > 0 ? "현금 " + W(gap) + " 더 필요" : "현금 " + W(-gap) + " 여유"}</b></div>
       <dl class="brk"><dt>집값</dt><dd>${W(q.가격)}</dd><dt>은행 대출 (${esc(q.제약)})</dt><dd>− ${W(q.대출)}</dd><dt>취득세${q.취득세감면 ? " (감면 반영)" : ""}</dt><dd>+ ${W(q.취득세)}</dd><dt>중개보수</dt><dd>+ ${W(q.중개보수)}</dd>
       <dt class="tot">필요 현금</dt><dd>${W(q.필요현금)}</dd><dt class="tot">내 현금</dt><dd>${W(RES.cash)}</dd><dt>매달 갚을 돈</dt><dd>약 ${man(mon)}</dd></dl>
-      <a class="btn ghost" href="apt.html?id=${encodeURIComponent(o.x.id)}&a=${A}" style="margin-top:12px">이 단지 공략 카드 보기</a></div>`;
+      <a class="btn ghost" href="apt.html?id=${encodeURIComponent(o.x.id)}&a=${A}" style="margin-top:12px">이 단지 자세히 보기</a></div>`;
   } else body = `<div class="why">${esc(o.x.n)}은 ${A}㎡ 시세가 아직 없어요.</div>`;
   $("goal").innerHTML = `<label class="pick"><select id="goalS" aria-label="담은 단지">${L.map(o => `<option value="${esc(o.s.id)}" ${o.s.id === GOAL ? "selected" : ""}>${esc(o.x.n)} · ${esc(o.x.g)} ${o.s.area || ""}${o.s.area ? "㎡" : ""}</option>`).join("")}</select></label>` + body;
   $("goalS").onchange = e => { GOAL = e.target.value; goal(); };

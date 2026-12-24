@@ -37,7 +37,7 @@
   <footer class="foot"><a href="terms.html">이용 안내·개인정보</a></footer>
 </main>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=12"></script>
+<script src="g.js?v=13"></script>
 <script>
 G.shell("me");
 const { $, esc, eok, I } = G;
@@ -59,7 +59,7 @@ function render() {
   $("cmp").innerHTML = `${I.cmp}담은 단지 ${S.length > 5 ? "앞 5곳" : S.length + "곳"} 비교하기`;
   $("cmp").href = "compare.html?" + S.slice(0, 5).map(o => "c=" + encodeURIComponent(o.x.id)).join("&");
   if (!S.length) {
-    $("list").innerHTML = `<li class="empty"><b>아직 담은 단지가 없어요</b>단지 공략 카드에서 ☆ 내 공략에 담기를 눌러 보세요.<div style="margin-top:16px"><a class="btn" href="find.html">${I.search}단지 찾으러 가기</a></div></li>`;
+    $("list").innerHTML = `<li class="empty"><b>아직 담은 단지가 없어요</b>단지 화면에서 ☆ 내 공략에 담기를 눌러 보세요.<div style="margin-top:16px"><a class="btn" href="find.html">${I.search}단지 찾으러 가기</a></div></li>`;
     return;
   }
   $("list").innerHTML = S.map(({ s, x }) => {

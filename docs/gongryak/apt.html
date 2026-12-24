@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181b1a">
-<title>단지 공략 — 아파트PT</title>
+<title>단지 진단 — 아파트PT</title>
 <meta name="description" content="시세, 입지 서열, 사이클, 대장과의 차이를 한 번에 진단해요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="아파트PT">
-<meta property="og:title" content="단지 공략 — 아파트PT">
+<meta property="og:title" content="단지 진단 — 아파트PT">
 <meta property="og:description" content="시세, 입지 서열, 사이클, 대장과의 차이를 한 번에 진단해요.">
 <meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
@@ -88,7 +88,7 @@
 </main>
 <script src="../transit.js?v=1"></script>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=12"></script>
+<script src="g.js?v=13"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -99,7 +99,7 @@ const DEAL = {};   // 평형 → {월: 월 최고가 거래}
 Promise.all([G.apts(), G.detail(ID), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null), G.get("cx.json"), G.get("cx_pool.json").catch(() => null)]).then(([a, d, r, cx, px]) => {
   CX = cx; PX = px;
   AP = a; X = a.byId[ID]; DT = d; RULES = r;
-  if (!X && !d) { $("nm").textContent = "단지를 찾지 못했어요"; $("body").innerHTML = '<p class="empty"><a class="btn ghost" href="find.html">단지 찾기로</a></p>'; return; }
+  if (!X && !d) { $("nm").textContent = "단지를 찾지 못했어요"; $("body").innerHTML = '<p class="empty"><a class="btn ghost" href="find.html">아파트 검색으로</a></p>'; return; }
   const sv = G.saved().find(q => q.id === ID);
   const areas = ["84", "59"].filter(A => (d && d.c[A] && d.c[A].시세) || G.has(X, A));
   if (!areas.includes(AREA)) AREA = sv && areas.includes(sv.area) ? sv.area : areas[0] || "84";
