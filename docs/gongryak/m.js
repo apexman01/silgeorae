@@ -1,21 +1,19 @@
 // 아파트PT — 시장 공략 화면들 공통 함수 (g.js 다음에 불러옴)
 const M = (() => {
   const { $, esc, eok } = G;
-  const TOOLS = [
-    ["seoul", "서울 시세 지도", "25개 구의 시세·상승·전고점을 지도로, 2021년부터 재생", "map"],
-    ["cycle", "상승·하락", "전고점에서 얼마나 떨어졌다 지금 어디까지 왔나", "chart"],
-    ["gap", "매전갭", "매매와 전세의 차이, 하락기에 샀다면 지금 얼마", "wallet"],
-    ["level", "같은 돈 사다리", "같은 금액으로 갈 수 있는 가장 높은 생활권", "calc"],
-    ["zones", "생활권 비교", "상단이 비슷한 생활권 찾기, 3곳까지 그래프로 비교", "cmp"],
-    ["dong", "동별 순위", "동마다 아파트를 비싼 순으로 줄 세우기", "building"],
-    ["redev", "정비사업", "재개발·재건축 구역을 단계와 세대수로 찾기", "zone"],
+  // 시장 공략 = 질문 4개. 카드를 누르면 묶음의 첫 화면이 열리고, 화면 위에는 같은 질문의 화면끼리만 바꾸는 버튼이 나옴
+  const ASK = [
+    { q: "지금 어디가 오르나?", hint: "지역 흐름으로", c: "g", i: "chart", t: [["seoul", "서울 시세 지도"], ["cycle", "상승·하락"]] },
+    { q: "어느 동네가 비싼가?", hint: "순위로", c: "b", i: "building", t: [["zones", "생활권 비교"], ["dong", "동별 순위"]] },
+    { q: "내 돈이면 어디까지?", hint: "금액으로", c: "n", i: "wallet", t: [["level", "같은 돈 사다리"], ["gap", "매전갭"]] },
+    { q: "새 아파트가 될 곳은?", hint: "재개발·재건축", c: "z", i: "zone", t: [["redev", "정비사업"]] },
   ];
   function shell(k) {
     G.shell("home", { back: "market.html" });
-    const n = document.createElement("nav"); n.className = "tl"; n.setAttribute("aria-label", "시장 공략 메뉴");
-    n.innerHTML = TOOLS.map(([q, t]) => `<a href="${q}.html" class="${q === k ? "on" : ""}"${q === k ? ' aria-current="page"' : ""}>${t}</a>`).join("");
+    const a = ASK.find(x => x.t.some(t => t[0] === k)), n = document.createElement("nav"); n.className = "mq"; n.setAttribute("aria-label", "시장 공략");
+    n.innerHTML = `<a class="ask ${a.c}" href="market.html" aria-label="${a.q} 다른 질문 고르기">${G.I[a.i]}<b>${a.q}</b><span>다른 질문</span></a>` +
+      (a.t.length > 1 ? `<div class="mw">${a.t.map(([q, t]) => `<a href="${q}.html" class="${q === k ? "on" : ""}"${q === k ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</div>` : "");
     document.querySelector("main").prepend(n);
-    const on = n.querySelector(".on"); if (on) n.scrollLeft = on.offsetLeft - n.clientWidth / 2 + on.offsetWidth / 2;
   }
   // 버튼 묶음: opts=[[값, 글], ...]
   function seg(id, opts, cur, cb) {
@@ -81,5 +79,5 @@ const M = (() => {
   const saveBtn = (id, a) => { const on = G.isSaved(id); return `<button type="button" data-sv="${esc(id)}" data-a="${a}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "★ 담았어요" : "☆ 내 공략에 담기"}</button>`; };
   document.addEventListener("click", e => { const b = e.target.closest("[data-sv]"); if (!b) return; const on = G.toggleSave(b.dataset.sv, b.dataset.a); G.toast(on ? "내 공략에 담았어요" : "내 공략에서 뺐어요"); document.querySelectorAll("[data-sv]").forEach(q => { if (q.dataset.sv === b.dataset.sv) q.outerHTML = saveBtn(q.dataset.sv, q.dataset.a); }); });
   const fail = id => e => { console.warn(e); $(id).innerHTML = '<p class="empty">자료를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; };
-  return { all, allList, inZone, same, TOOLS, shell, seg, opt, db, LGD, ramp, ink, pal, lines, search, rules, cash, apt, zone, saveBtn, fail, idx };
+  return { all, allList, inZone, same, ASK, shell, seg, opt, db, LGD, ramp, ink, pal, lines, search, rules, cash, apt, zone, saveBtn, fail, idx };
 })();
