@@ -186,7 +186,7 @@ const G = (() => {
   });
   const naver = name => "https://m.land.naver.com/search/result/" + encodeURIComponent(name);
 
-  // 내 예산(만원): 3분 공략에 넣은 값(gongryak_cap) 전체 — 기타 대출·월 상환·금리·갈아타기까지 — 로 계산. 입력이 모자라면 null
+  // 내 예산(만원): 1분 공략에 넣은 값(gongryak_cap) 전체 — 기타 대출·월 상환·금리·갈아타기까지 — 로 계산. 입력이 모자라면 null
   function budget(R) { const IN = store.get("gongryak_cap", null); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
   // 로그인·계정 저장(sync.js)
   addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("firebase-config.js?v=1", () => ad("sync.js?v=2")); });
