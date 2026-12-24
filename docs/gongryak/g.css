@@ -257,3 +257,9 @@ body.embed .toast{bottom:24px}
 .vault{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-align:left}
 .vault span{flex:1;min-width:0}.vault b{display:block;color:var(--ink);font-size:15px}.vault small{display:block;margin-top:2px;color:var(--sub);font-size:12.5px;line-height:1.5}
 .vault em{flex:none;font-style:normal;color:var(--acc);font-size:13.5px;font-weight:700}
+/* 핵심만 / 자세히 (1분 공략, 단지 화면) */
+.vw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.vw button{min-height:56px;padding:8px 6px;border:0;border-radius:11px;background:none;color:var(--sub);text-align:center}
+.vw button b{display:block;color:var(--txt);font-size:15.5px;font-weight:700;line-height:1.3}
+.vw button small{display:block;margin-top:1px;font-size:12px;line-height:1.35}
+.vw button.on{background:var(--acc);color:var(--acc-ink)}.vw button.on b{color:var(--acc-ink)}
