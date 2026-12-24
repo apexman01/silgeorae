@@ -22,7 +22,7 @@
   function merge(a, b) {
     const on = {}, off = {};
     [a, b].forEach(s => { ((s && s.saved) || []).forEach(x => { if (x && x.id && (!on[x.id] || (x.at || 0) > (on[x.id].at || 0))) on[x.id] = x; }); ((s && s.del) || []).forEach(x => { if (x && x.id) off[x.id] = Math.max(off[x.id] || 0, x.at || 0); }); });
-    const saved = Object.values(on).filter(x => !(off[x.id] > (x.at || 0))).sort((p, q) => (q.at || 0) - (p.at || 0)).map(x => ({ id: x.id, area: x.area || "84", at: x.at || 0 }));
+    const saved = Object.values(on).filter(x => !(off[x.id] > (x.at || 0))).sort((p, q) => (q.at || 0) - (p.at || 0)).map(x => ({ id: x.id, area: x.area || "84", at: x.at || 0, on: x.on || x.at || 0 }));
     const has = new Set(saved.map(x => x.id)), del = Object.entries(off).filter(([id]) => !has.has(id)).map(([id, at]) => ({ id, at })).sort((p, q) => q.at - p.at).slice(0, MAXD);
     return { saved, del };
   }
@@ -39,7 +39,7 @@
       store.set(SK, Object.assign(s, m));
       if (cmp !== L.cmp) store.set(CK, Object.assign(store.get(CK, {}) || {}, { ids: cmp.ids || [], a: cmp.a || "84", t: cmp.t }));
       const gong = { saved: m.saved, del: m.del, cmp: { ids: cmp.ids || [], a: cmp.a || "84", t: cmp.t || 0 } };
-      if (!snap.exists || JSON.stringify([gong.saved, gong.del, gong.cmp.t]) !== JSON.stringify([cloud.saved, cloud.del, cc.t].map((v, i) => v === undefined ? (i < 2 ? null : 0) : v && Array.isArray(v) ? v.map(x => "area" in x ? { id: x.id, area: x.area, at: x.at } : { id: x.id, at: x.at }) : v))) {
+      if (!snap.exists || JSON.stringify([gong.saved, gong.del, gong.cmp.t]) !== JSON.stringify([cloud.saved, cloud.del, cc.t].map((v, i) => v === undefined ? (i < 2 ? null : 0) : v && Array.isArray(v) ? v.map(x => "area" in x ? { id: x.id, area: x.area, at: x.at, on: x.on } : { id: x.id, at: x.at }) : v))) {
         const p = { fav: { gong }, t: Date.now() };
         if (!snap.exists) Object.assign(p, { plan: "free", notify: false, created: Date.now() });
         await ref.set(p, { merge: true });

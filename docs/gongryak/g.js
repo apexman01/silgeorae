@@ -103,11 +103,11 @@ const G = (() => {
   const changed = () => dispatchEvent(new CustomEvent("gong:change"));
   function toggleSave(id, area) {
     const s = S(), i = s.saved.findIndex(q => q.id === id); s.del = (s.del || []).filter(q => q.id !== id);
-    if (i > -1) { s.saved.splice(i, 1); s.del.unshift({ id, at: Date.now() }); s.del.length = Math.min(s.del.length, 200); } else s.saved.unshift({ id, area, at: Date.now() });
+    if (i > -1) { s.saved.splice(i, 1); s.del.unshift({ id, at: Date.now() }); s.del.length = Math.min(s.del.length, 200); } else { const t = Date.now(); s.saved.unshift({ id, area, at: t, on: t }); }   // at=마지막으로 바꾼 때(기기끼리 맞추기용), on=처음 담은 때(시세 비교용)
     store.set(SK, s); changed();
     return i === -1;
   }
-  function setArea(id, area) { const s = S(), it = s.saved.find(q => q.id === id); if (it) { it.area = area; it.at = Date.now(); store.set(SK, s); changed(); } }
+  function setArea(id, area) { const s = S(), it = s.saved.find(q => q.id === id); if (it) { it.on = it.on || it.at; it.area = area; it.at = Date.now(); store.set(SK, s); changed(); } }
   function seen(id) { const s = S(); s.recent = [id].concat(s.recent.filter(q => q !== id)).slice(0, 12); store.set(SK, s); }
   const recent = () => S().recent;
 
@@ -184,11 +184,22 @@ const G = (() => {
     if (jeon) R.jeonse.forEach(q => q[6] || f(0)(q)); else { R.sale.forEach(f(0)); (R.presale || []).forEach(f(1)); }
     return Object.values(by).sort((a, b) => a[0] - b[0]);
   });
+  // 거래(구) → (단지 id(마스터), 평형) => [[YYYYMMDD, 만원, 층, 구분], ...] 날짜순. 분양권·입주권 포함(시세 계산과 같은 자료)
+  const trades = g => Promise.all([pool(), raw(g)]).then(([M, R]) => (mid, A) => {
+    const [lo, hi] = BAND[A], k = new Set(M[mid] || []), w = new Set(); R.complexes.forEach((c, i) => k.has(c[0] + "|" + c[3]) && w.add(i));
+    const f = pre => r => w.has(r[0]) && r[1] >= lo && r[1] < hi ? [[r[2] * 100 + r[3], r[4], r[5], pre ? (r[6] ? "입주권" : "분양권") : ""]] : [];
+    return R.sale.flatMap(f(0)).concat((R.presale || []).flatMap(f(1))).sort((a, b) => a[0] - b[0]);
+  });
+  // 그날 기준 시세: scripts/build_beta.js 와 같은 규칙(4층 이상 · 최근 12개월 · 최근 3건 중간값)
+  function priceAt(rows, d) {
+    const m = q => Math.floor(q / 10000) * 12 + Math.floor(q / 100) % 100, q = rows.filter(r => r[0] <= d && m(r[0]) >= m(d) - 11), u = q.filter(r => r[2] >= 4), v = (u.length ? u : q).slice(-3).map(r => r[1]).sort((a, b) => a - b), h = v.length >> 1;
+    return v.length ? (v.length % 2 ? v[h] : Math.round((v[h - 1] + v[h]) / 2)) : null;
+  }
   const naver = name => "https://m.land.naver.com/search/result/" + encodeURIComponent(name);
 
   // 내 예산(만원): 1분 공략에 넣은 값(gongryak_cap) 전체 — 기타 대출·월 상환·금리·갈아타기까지 — 로 계산. 입력이 모자라면 null
   function budget(R) { const IN = store.get("gongryak_cap", null); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
   // 로그인·계정 저장(sync.js)
-  addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("firebase-config.js?v=1", () => ad("sync.js?v=2")); });
-  return { changed, budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, raw, getM, naver };
+  addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("firebase-config.js?v=1", () => ad("sync.js?v=3")); });
+  return { changed, budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, trades, priceAt, raw, getM, naver };
 })();
