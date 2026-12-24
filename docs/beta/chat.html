@@ -276,7 +276,7 @@ function aCx(P, say, out) {
   lines.push(`<b>${E(r.n)}</b> ${a}㎡ 시세는 <span class="hl">${ek(p)}</span>, 전세 ${ek(je(r, a))} → 갭 <b>${ek(gp(r, a))}</b> (전세가율 ${jr(r, a) ?? "-"}%)`);
   if (z.중간순위) lines.push(`생활권 <b>${E(r.z)}</b>(${E(r.g)})은 서울 ${ZL.length}개 생활권 중 <b>${z.중간순위}위</b>${z.중간 ? `, 대표 단지 84㎡ 중간값 ${ek(z.중간)}` : ""}.`);
   if (gz && gz.갭중간 && a === "84") lines.push(`이 생활권 84㎡ 갭 중간값 ${ek(gz.갭중간)}보다 ${gp(r, a) <= gz.갭중간 ? "<b>작은</b>" : "<b>큰</b>"} 편이에요.`);
-  if (g && g.복기 && g.복기.갭) { const x = g.복기; lines.push(`22.11~23.03 하락기에 갭 ${ek(x.갭)}(매매 ${ek(x.매)}·전세 ${ek(x.전)})으로 들어갔다면, 지금 시세 기준 지분은 <b>${(x.갭 + p - x.매) > 0 ? ((x.갭 + p - x.매) / x.갭).toFixed(1) + "배" : "-"}</b>${x.최고 ? `(이후 최고가 ${ek(x.최고)})` : ""}.`); }
+  if (g && g.복기 && g.복기.갭) { const x = g.복기; lines.push(`22.08~23.12 하락기에 갭 ${ek(x.갭)}(매매 ${ek(x.매)}·전세 ${ek(x.전)})으로 들어갔다면, 지금 시세 기준 지분은 <b>${(x.갭 + p - x.매) > 0 ? ((x.갭 + p - x.매) / x.갭).toFixed(1) + "배" : "-"}</b>${x.최고 ? `(이후 최고가 ${ek(x.최고)})` : ""}.`); }
   const c = capIn(), cap = parseFloat(c.자본), inc = parseFloat(c.소득);
   let bud = "";
   if (cap && inc) { const m = maxBuy(cap, inc); if (m) bud = `내 예산(자본 ${cap}억) 최대 매수가 ${m.가격}억 → <b class="${m.가격 * 1e4 >= p ? "down" : "up"}">${m.가격 * 1e4 >= p ? "여유 " + ek(m.가격 * 1e4 - p) : "부족 " + ek(p - m.가격 * 1e4)}</b>`; }
@@ -376,7 +376,7 @@ function aBt(P, say, out) {
     .map(o => { const b = o.x.복기, p = pr(o.r, a); return Object.assign(o, { mul: (b.갭 + p - b.매) / b.갭, up: p - b.매 }); })
     .sort((x, y) => y.mul - x.mul);
   const top = []; const seen = new Set(); for (const o of rows) { const k = o.r.g + "|" + o.r.z; if (seen.has(k)) continue; seen.add(k); top.push(o); if (top.length >= 5) break; }
-  say(`22.11~23.03 하락기 저점에 <b>갭으로 들어갔다면</b>(그때 매매·전세 중간값, 각 3건 이상) 지금 시세 기준 <b>지분이 몇 배</b>가 됐는지 순위예요. ${a}㎡ 복기 가능 ${rows.length}곳.<br><small>지분 배수 = (진입 갭 + 시세 상승분) ÷ 진입 갭. 세금·이자·전세 재계약은 뺀 단순 계산.</small>` + tags(P, a));
+  say(`22.08~23.12 하락기 저점에 <b>갭으로 들어갔다면</b>(그때 매매·전세 중간값, 각 3건 이상) 지금 시세 기준 <b>지분이 몇 배</b>가 됐는지 순위예요. ${a}㎡ 복기 가능 ${rows.length}곳.<br><small>지분 배수 = (진입 갭 + 시세 상승분) ÷ 진입 갭. 세금·이자·전세 재계약은 뺀 단순 계산.</small>` + tags(P, a));
   if (!top.length) { say("복기할 수 있는 단지가 없어요.", otherA(P, a)); return; }
   out.push(`<div class="cards">${top.map((o, i) => card(o.r, a, i, `진입 갭 <b>${ek(o.x.복기.갭)}</b>(매 ${ek(o.x.복기.매)}·전 ${ek(o.x.복기.전)}) → 시세 +${ek(o.up)} · 지분 <b class="up">${o.mul.toFixed(1)}배</b>`)).join("")}</div>`);
   out.push(summary(top.map(o => o.r), a, `1위 지분 <b>${top[0].mul.toFixed(1)}배</b> · 5곳 평균 ${(top.reduce((s, o) => s + o.mul, 0) / top.length).toFixed(1)}배`));

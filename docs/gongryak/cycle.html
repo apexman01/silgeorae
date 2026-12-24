@@ -39,7 +39,7 @@
   <p class="sm" id="phT"></p>
 
   <h2 class="sec">단지 성적표</h2>
-  <label class="inp"><span id="icS"></span><span class="sr">단지 찾기</span><input id="q" type="search" placeholder="대표 단지 이름 (초성도 돼요)" autocomplete="off"></label>
+  <label class="inp"><span id="icS"></span><span class="sr">단지 찾기</span><input id="q" type="search" placeholder="서울 모든 아파트 이름 (초성도 돼요)" autocomplete="off"></label>
   <ul class="sug" id="sg"></ul>
   <div id="rep"></div>
 
@@ -55,8 +55,8 @@
   <div id="gl"><div class="skel"></div></div>
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
-<script src="g.js?v=10"></script>
-<script src="m.js?v=1"></script>
+<script src="g.js?v=11"></script>
+<script src="m.js?v=2"></script>
 <script>
 M.shell("cycle");
 const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_cycle", p1 = v => G.pct(v), up = v => v > 0 ? "up" : v < 0 ? "down" : "";
@@ -72,9 +72,9 @@ Promise.all([G.get("gu.json"), G.get("cx.json"), G.get("cycle.json")]).then(([g,
   M.seg("a", [["59", "59㎡"], ["84", "84㎡"]], S.a, v => { S.a = v; N = 20; sv(); phase(); list(); rep(); });
   M.seg("cx", [["break", "전고점 넘음"], ["lag", "전고점 아래"], ["all", "전체"]], S.cx, v => { S.cx = v; N = 20; sv(); list(); });
   M.seg("gs", [["rec", "회복률 순"], ["peak", "전고점 대비 순"]], S.gs, v => { S.gs = v; sv(); gus_(); });
-  M.search("q", "sg", ALL.map(o => ({ id: o.id, n: o.x.이름, q: o.x.검색명, s: `${o.z.구} ${o.z.이름}` })), id => { S.id = id; sv(); rep(); });
+  M.search("q", "sg", M.allList, id => { S.id = id; sv(); rep(); });
   $("more").onclick = () => { N += 20; list(); };
-  $("how").innerHTML = ["전고점 = 2021~22년 일반 매매 최고가. 전저점 = 그 뒤 일반 매매 최저가(2건 이상이면 가장 싼 1건은 급매로 보고 뺌).", "회복률 = (지금 − 전저점) ÷ (전고점 − 전저점). 100%를 넘으면 전고점을 넘은 거예요.", "분양권·입주권은 분양가 기준 가격이라 전고점·전저점을 정할 때 빼요. 판단할 수 없는 단지는 순위에서 빼요.", `구별 값은 구 전체 84㎡의 3개월 중간값이고 ${G.ym(g.확정월)} 기준이에요. 마지막 달(${G.ym(g.잠정월)})은 신고가 덜 들어와 잠정으로 봐요.`, "단지별은 생활권 대표 단지만 담았어요."].map(x => `<li>${x}</li>`).join("");
+  $("how").innerHTML = ["전고점 = 2021~22년 일반 매매 최고가. 전저점 = 그 뒤 일반 매매 최저가(2건 이상이면 가장 싼 1건은 급매로 보고 뺌).", "회복률 = (지금 − 전저점) ÷ (전고점 − 전저점). 100%를 넘으면 전고점을 넘은 거예요.", "분양권·입주권은 분양가 기준 가격이라 전고점·전저점을 정할 때 빼요. 판단할 수 없는 단지는 순위에서 빼요.", `구별 값은 구 전체 84㎡의 3개월 중간값이고 ${G.ym(g.확정월)} 기준이에요. 마지막 달(${G.ym(g.잠정월)})은 신고가 덜 들어와 잠정으로 봐요.`, `하락기 = 모든 단지를 ${G.ym(y.하락기[0])}~${G.ym(y.하락기[1])}로 똑같이 봐요. 하락기 거래는 이 기간의 모든 매매(모든 층, 분양권·입주권 포함)예요. 전저점은 이 기간이 아니라 전고점 뒤 전체에서 찾아요.`, "아래 단지별 순위는 생활권 대표 단지만 담았어요. 단지 성적표에서는 서울 모든 단지를 찾을 수 있어요."].map(x => `<li>${x}</li>`).join("");
   phase(); list(); rep(); gus_();
 }).catch(M.fail("cl"));
 const sv = () => G.store.set(K, S);
@@ -97,16 +97,31 @@ function list() {
   $("more").hidden = L.length <= N; $("more").textContent = `더 보기 (${L.length - N}곳 남음)`;
   const J = na(true).filter(inG); $("jb").innerHTML = J.length ? `<p class="lb0">정비사업 진행 중 ${J.length}곳<small>거래 대부분이 입주권이라 순위에서 뺐어요</small></p><div class="jt">${J.map(o => `<a href="${M.apt(o.id, S.a)}">${esc(o.x.이름)}</a>`).join("")}</div>` : "";
 }
+// 단지 성적표: 서울 모든 단지(all.json). 대표 단지는 순위까지, 나머지는 대표 단지 평균과 비교
 function rep() {
-  const o = ALL.find(q => q.id === S.id); if (!o) { $("rep").innerHTML = '<p class="sm">단지를 고르면 같은 생활권 평균과 비교해 드려요.</p>'; return; }
-  const A = o.x[S.a] ? S.a : o.x["84"] ? "84" : "59", a = o.x[A], r = zcy(o, A), hd = `<h3>${esc(o.x.이름)} <span class="mute" style="font:500 13px var(--sans)">${A}㎡ · ${esc(o.z.구)} ${esc(o.z.이름)}</span></h3>`;
-  if (!r || !r.me) { $("rep").innerHTML = `<section class="card">${hd}<p>전고점·전저점을 정할 수 없어 비교하지 않아요. ${esc(WN[(a && a.사이클 || {}).이유] || "비교할 거래가 부족해요")}.</p></section>`; return; }
-  const m = r.me, v = r.d.평균, n = r.d.단지.length, sr = k => { const L = Object.values(CY.생활권).flatMap(z => z[A] ? z[A].단지.map(y => y[k]) : []); return `서울 ${L.filter(q => q > m[k]).length + 1}위 / ${L.length}`; };
-  const tr = (t, d, k, f, ex) => { const df = Math.round((m[k] - v[k]) * 10) / 10; return `<tr><td><b>${t}</b><small>${d}</small></td><td><b>${f(m[k])}</b><small>${ex}</small></td><td>${f(v[k])}<small class="${up(df)}">${df ? `이 단지가 ${df > 0 ? "+" : "−"}${Math.abs(df)}${k === "거래" ? "건" : "%p"}` : "같음"}</small></td></tr>`; };
-  $("rep").innerHTML = `<section class="card">${hd}${M.db(m.고, m.저, m.지금, Math.min(m.저, m.지금) * .93, Math.max(m.고, m.지금) * 1.05)}<p class="mute" style="font-size:12.5px">저점 ${eok(m.저)} · 전고점 ${eok(m.고)} · 지금 ${eok(m.지금)}</p>
-    <table class="tb"><tr><th></th><th>이 단지</th><th>생활권 평균(${n}곳)</th></tr>
-    ${tr("하락 폭", "전고점 → 전저점", "낙폭", x => p1(x), `생활권 ${m.낙폭순위}위 · ${sr("낙폭")}`)}${tr("하락기 거래", `${G.ym(CY.하락기[0])}~${G.ym(CY.하락기[1])}`, "거래", x => Math.round(x * 10) / 10 + "건", `생활권 ${m.거래순위}위`)}${tr("저점 뒤 상승", "전저점 → 지금", "상승률", x => p1(x), `생활권 ${m.상승률순위}위 · ${sr("상승률")}`)}${tr("회복률", "100%면 전고점", "회복률", x => Math.round(x) + "%", "&nbsp;")}</table>
-    ${r.d.잘팔린.includes(m.id) ? '<p class="note" style="margin-top:8px">하락기에도 잘 팔린 단지로 생활권 상위 3곳에 들었어요.</p>' : ""}<div class="act"><a href="${M.apt(o.id, A)}">단지 공략</a>${M.saveBtn(o.id, A)}</div></section>`;
+  if (!S.id) { $("rep").innerHTML = '<p class="sm">단지를 고르면 같은 생활권 평균과 비교해 드려요. 거래가 없는 단지도 찾을 수 있어요.</p>'; return; }
+  $("rep").innerHTML = '<div class="skel"></div>'; const id = S.id;
+  M.all().then(d => { if (S.id !== id) return; const e = d.by[id]; if (e) card_(e, d); else { S.id = null; sv(); rep(); } }).catch(M.fail("rep"));
+}
+function card_(e, all) {
+  const A = e[S.a] ? S.a : e["84"] ? "84" : e["59"] ? "59" : "", a = A && e[A], z = C.생활권.find(q => q.구 === e.g && q.이름 === e.z), w = all.하락기, span = `${G.ym(w[0])}~${G.ym(w[1])}`;
+  const hd = `<h3>${esc(e.n)} <span class="mute" style="font:500 13px var(--sans)">${A ? A + "㎡ · " : ""}${esc(e.g)} ${esc(e.z)}</span></h3><p class="mute" style="font-size:12.5px;margin:-8px 0 8px">${[e.d, e.y && String(e.y).slice(0, 4) + "년", e.h && e.h.toLocaleString() + "세대"].filter(Boolean).map(esc).join(" · ")}</p>`;
+  const act = `<div class="act">${M.inZone(e) ? `<a href="${M.apt(e.id, A || "84")}">단지 공략</a>${M.saveBtn(e.id, A || "84")}` : ""}<a href="${G.naver(e.q || e.n)}" target="_blank" rel="noopener">네이버 매물</a>${e.z ? `<a href="${M.zone(e.g, e.z)}">생활권</a>` : ""}</div>`;
+  const out = h => { $("rep").innerHTML = `<section class="card">${hd}${h}${act}</section>`; $("rep").onclick = ev => { const b = ev.target.closest("[data-go]"); if (b) { S.id = b.dataset.go; sv(); rep(); } }; };
+  const row = (t, d, v) => `<tr><td><b>${t}</b><small>${d}</small></td><td><b>${v}</b></td></tr>`;
+  if (!e.t[0] && !e.t[4]) return out(M.same(e, all.by));
+  if (!a) return out(`<p>59㎡·84㎡ 거래가 없는 단지예요. 모든 평형을 합친 매매 건수예요.</p><table class="tb">${row("하락기 거래", span, e.t[1] + "건")}${row("최근 1년", "모든 매매", e.t[2] + "건")}${row("2021년 이후", "모든 매매", e.t[0] + "건")}</table>`);
+  if (!a.pk || !a.s) return out(`<p>전고점·전저점을 정할 수 없어 하락 폭은 비교하지 않아요. ${esc(a.w === "매매없음" ? "2021년 이후 이 평형 매매가 없어요" : a.pk ? "최근 1년 매매가 없어 지금 시세를 알 수 없어요" : WN[a.w] || "비교할 거래가 부족해요")}.</p>
+    <table class="tb">${row("하락기 거래", span, a.d + "건")}${row("최근 1년", "모든 매매", a.n + "건")}${row("지금 시세", "최근 3건 중간값", a.s ? eok(a.s) : "최근 1년 거래 없음")}${a.pk ? row("전고점 → 전저점", `${G.ym(a.pk[1])} → ${G.ym(a.lo[1])}`, `${eok(a.pk[0])} → ${eok(a.lo[0])}`) : ""}${row("전세", "신규 계약", a.j ? eok(a.j) : "최근 거래 없음")}</table>`);
+  const m = { 고: a.pk[0], 저: a.lo[0], 지금: a.s, 거래: a.d }; m.낙폭 = Math.round((m.저 / m.고 - 1) * 1000) / 10; m.상승률 = Math.round((m.지금 / m.저 - 1) * 1000) / 10; m.회복률 = Math.round((m.지금 - m.저) / (m.고 - m.저) * 100);
+  const zc = z && CY.생활권[z.id || z.구 + "|" + z.이름], d = zc && zc[A], v = d && d.평균, me = d && d.단지.find(y => y.이름 === e.n && e.r), n = d ? d.단지.length : 0;
+  const AL = all.단지.filter(x => x[A] && x[A].pk && x[A].s).map(x => x[A]), val = { 낙폭: x => x.lo[0] / x.pk[0], 상승률: x => x.s / x.lo[0] };
+  const sr = k => `서울 ${(AL.filter(q => val[k](q) > val[k](a) + 1e-9).length + 1).toLocaleString()}위 / ${AL.length.toLocaleString()}`, zr = k => me ? `생활권 ${me[k + "순위"]}위` : "";
+  const tr = (t, ds, k, f, ex) => { const df = v ? Math.round((m[k] - v[k]) * 10) / 10 : 0; return `<tr><td><b>${t}</b><small>${ds}</small></td><td><b>${f(m[k])}</b><small>${ex.filter(Boolean).join(" · ") || "&nbsp;"}</small></td>${v ? `<td>${f(v[k])}<small class="${up(df)}">${df ? `이 단지가 ${df > 0 ? "+" : "−"}${Math.abs(df)}${k === "거래" ? "건" : "%p"}` : "같음"}</small></td>` : ""}</tr>`; };
+  out(`${M.db(m.고, m.저, m.지금, Math.min(m.저, m.지금) * .93, Math.max(m.고, m.지금) * 1.05)}<p class="mute" style="font-size:12.5px">저점 ${eok(m.저)}(${G.ym(a.lo[1])}) · 전고점 ${eok(m.고)}(${G.ym(a.pk[1])}) · 지금 ${eok(m.지금)}</p>
+    <table class="tb"><tr><th></th><th>이 단지</th>${v ? `<th>생활권 대표<br>${n}곳 평균</th>` : ""}</tr>
+    ${tr("하락 폭", "전고점 → 전저점", "낙폭", x => p1(x), [zr("낙폭"), sr("낙폭")])}${tr("하락기 거래", span, "거래", x => Math.round(x * 10) / 10 + "건", [zr("거래")])}${tr("저점 뒤 상승", "전저점 → 지금", "상승률", x => p1(x), [zr("상승률"), sr("상승률")])}${tr("회복률", "100%면 전고점", "회복률", x => Math.round(x) + "%", [])}</table>
+    ${me && d.잘팔린.includes(me.id) ? '<p class="note" style="margin-top:8px">하락기에도 잘 팔린 단지로 생활권 상위 3곳에 들었어요.</p>' : ""}`);
 }
 function gus_() {
   const L = Object.entries(GU.구).filter(([, d]) => d.전고점 && d.현재).sort((a, b) => S.gs === "rec" ? (b[1].회복률 ?? -1) - (a[1].회복률 ?? -1) : b[1].고점대비 - a[1].고점대비);

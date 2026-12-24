@@ -44,7 +44,7 @@
   </div>
   <div id="list"><div class="skel"></div><div class="skel" style="width:70%"></div></div>
 </main>
-<script src="g.js?v=10"></script>
+<script src="g.js?v=11"></script>
 <script>
 G.shell("find");
 const { $, esc, eok, I } = G;
@@ -80,6 +80,13 @@ function row(x) {
     <span class="rt">${p ? `<b>${eok(p)}</b><small class="mute">전세 ${eok(x[A][1])}</small>` : `<b class="mute" style="font-size:14px">${A}㎡ 없음</b>`}${op && !p ? `<small class="mute">${o}㎡ ${eok(op)}</small>` : ""}</span></a></li>`;
 }
 
+// 생활권 밖·거래 없는 단지까지(all.json)는 검색할 때만 받음
+let ALL = null, ALP = null;
+const more = () => ALP || (ALP = G.get("all.json").then(d => { ALL = d.단지.filter(e => !AP.byId[e.id]); render(); }).catch(() => { ALP = null; }));
+function rowX(e) {
+  const A = e[ST.a] && e[ST.a].s ? ST.a : e["84"] && e["84"].s ? "84" : e["59"] && e["59"].s ? "59" : "";
+  return `<li><a class="row" href="${/^[xk]\|/.test(e.id) ? "cycle" : "apt"}.html?id=${encodeURIComponent(e.id)}&a=${A || ST.a}"><span class="bd"><b>${esc(e.n)}</b><small>${[e.g + " " + e.d, e.y && String(e.y).slice(0, 4) + "년", e.h && e.h.toLocaleString() + "세대"].filter(Boolean).map(esc).join(" · ")}</small></span><span class="rt">${A ? `<b>${eok(e[A].s)}</b><small class="mute">${A}㎡</small>` : `<b class="mute" style="font-size:14px">${e.t[0] ? "최근 거래 없음" : "거래 기록 없음"}</b>`}</span></a></li>`;
+}
 function render() {
   [...$("seg").children].forEach(b => b.classList.toggle("on", b.dataset.v === ST.a));
   const q = $("q").value.trim().replace(/\s+/g, "");
@@ -91,7 +98,10 @@ function render() {
     const L = AP.단지.filter(x => hit(x.n) || hit(x.q) || hit(x.d) || hit(x.z) || hit(x.g))
       .map(x => ({ x, s: (x.n.replace(/\s+/g, "").toLowerCase().startsWith(lo) ? 3 : hit(x.n) || hit(x.q) ? 2 : 1) * 1e6 + (x.h || 0) }))
       .sort((a, b) => b.s - a.s).slice(0, 40).map(o => o.x);
-    $("list").innerHTML = L.length ? `<p class="tabnote"><span>검색 결과 ${L.length}${L.length === 40 ? "+" : ""}곳</span></p><ul class="rows">${L.map(row).join("")}</ul>` : `<p class="empty"><b>찾는 단지가 없어요</b>이름 일부나 동 이름으로 다시 찾아보세요.</p>`;
+    if (!ALL) more();
+    const E = (ALL || []).filter(e => hit(e.n) || hit(e.q) || hit(e.d)).map(e => ({ e, s: (e.n.replace(/\s+/g, "").toLowerCase().startsWith(lo) ? 3 : hit(e.n) || hit(e.q) ? 2 : 1) * 1e6 + (e.h || e.t[0]) })).sort((a, b) => b.s - a.s).slice(0, 30).map(o => o.e);
+    const X = E.length ? `<p class="tabnote" style="margin-top:22px"><span>그 밖의 단지 ${E.length}${E.length === 30 ? "+" : ""}곳 · 생활권 밖이거나 거래가 적은 곳</span></p><ul class="rows">${E.map(rowX).join("")}</ul>` : "";
+    $("list").innerHTML = !ALL && !L.length ? '<div class="skel"></div>' : L.length || X ? (L.length ? `<p class="tabnote"><span>검색 결과 ${L.length}${L.length === 40 ? "+" : ""}곳</span></p><ul class="rows">${L.map(row).join("")}</ul>` : "") + X : `<p class="empty"><b>찾는 단지가 없어요</b>이름 일부나 동 이름으로 다시 찾아보세요.</p>`;
     return;
   }
   [...$("guChips").children].forEach(b => { const on = b.dataset.g === ST.g; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (on) b.scrollIntoView({ inline: "center", block: "nearest" }); });

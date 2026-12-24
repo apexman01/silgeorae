@@ -60,10 +60,20 @@ const M = (() => {
   const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", nz = t => String(t || "").replace(/\s+/g, "").toLowerCase();
   const cho = t => [...t].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join("");
   function search(inp, box, L, pick) {   // L=[{id, n 이름, q 검색명, s 덧붙일 글}]
-    const P = L.map(x => { const k = nz(x.n + (x.q || "")); return { x, k, c: cho(k) }; });
-    $(inp).oninput = () => { const t = nz($(inp).value), isC = /^[ㄱ-ㅎ]+$/.test(t); $(box).innerHTML = t ? P.filter(p => (isC ? p.c : p.k).includes(t)).slice(0, 8).map(p => `<li><button type="button" data-id="${esc(p.x.id)}">${esc(p.x.n)}<small>${esc(p.x.s)}</small></button></li>`).join("") || '<li><button type="button" disabled>찾는 단지가 없어요</button></li>' : ""; };
+    let P = null, F = typeof L === "function" ? L : null;   // L이 함수면 칸을 누를 때 자료를 받음
+    const prep = l => { P = l.map(x => { const k = nz(x.n + (x.q || "")); return { x, k, c: cho(k) }; }); };
+    if (!F) prep(L); else $(inp).onfocus = () => load();
+    const load = () => F && !P && F().then(l => { if (!P) { prep(l); if ($(inp).value) $(inp).oninput(); } }).catch(() => { $(box).innerHTML = '<li><button type="button" disabled>자료를 불러오지 못했어요</button></li>'; });
+    $(inp).oninput = () => { const t = nz($(inp).value); if (t && !P) { $(box).innerHTML = '<li><button type="button" disabled>찾는 중이에요…</button></li>'; return load(); } const isC = /^[ㄱ-ㅎ]+$/.test(t); $(box).innerHTML = t ? P.map(p => ({ x: p.x, i: (isC ? p.c : p.k).indexOf(t) })).filter(p => p.i >= 0).sort((a, b) => (a.i > 0) - (b.i > 0) || (b.x.w || 0) - (a.x.w || 0)).slice(0, F ? 12 : 8).map(p => `<li><button type="button" data-id="${esc(p.x.id)}">${esc(p.x.n)}<small>${esc(p.x.s)}</small></button></li>`).join("") || '<li><button type="button" disabled>찾는 단지가 없어요</button></li>' : ""; };
     $(box).onclick = e => { const b = e.target.closest("button[data-id]"); if (!b) return; $(inp).value = ""; $(box).innerHTML = ""; pick(b.dataset.id); };
   }
+  // 서울 모든 단지(all.json): 생활권 밖·작은 단지·거래 없는 단지까지
+  let AL = null;
+  const all = () => AL || (AL = G.get("all.json").then(d => { d.by = Object.fromEntries(d.단지.map(x => [x.id, x])); return d; }));
+  const allList = () => all().then(d => d.단지.map(x => ({ id: x.id, n: x.n, q: x.q, w: (x.r ? 1e5 : 0) + (x.h || x.t[0]), s: `${x.g} ${x.d || x.z}${x.y ? " · " + String(x.y).slice(0, 4) + "년" : ""}${x.t[0] || x.a ? "" : " · 매매 없음"}` })));
+  const inZone = x => !/^[xk]\|/.test(x.id);   // 단지 공략이 있는 단지
+  // 이름이 달라 연결하지 못한 단지: 같은 동·같은 시기 단지로 이어 줌
+  const same = (x, by) => x.a ? `<p>이 이름으로 연결된 실거래가 없어요. 실거래 자료에는 <b>다른 이름</b>으로 올라 있을 수 있어요. 가까운 이름이나 같은 동에서 비슷한 때 지은 단지예요.</p><div class="act">${x.a.map(id => by[id]).filter(Boolean).map(y => `<button type="button" data-go="${esc(y.id)}">${esc(y.n)}${y.y ? ` (${String(y.y).slice(0, 4)})` : ""}</button>`).join("")}</div>` : "<p>2021년 이후 이 단지의 매매·전세 실거래를 찾지 못했어요.</p>";
   const rules = () => fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null);
   // 내 가용 현금(만원): 3분 공략에 넣은 값
   const cash = R => { try { const c = CAP.cashOf(R, G.store.get("gongryak_cap", null) || {}); return c > 0 ? Math.round(c * 1e4) : null; } catch (e) { return null; } };
@@ -71,5 +81,5 @@ const M = (() => {
   const saveBtn = (id, a) => { const on = G.isSaved(id); return `<button type="button" data-sv="${esc(id)}" data-a="${a}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "★ 담았어요" : "☆ 내 공략에 담기"}</button>`; };
   document.addEventListener("click", e => { const b = e.target.closest("[data-sv]"); if (!b) return; const on = G.toggleSave(b.dataset.sv, b.dataset.a); G.toast(on ? "내 공략에 담았어요" : "내 공략에서 뺐어요"); document.querySelectorAll("[data-sv]").forEach(q => { if (q.dataset.sv === b.dataset.sv) q.outerHTML = saveBtn(q.dataset.sv, q.dataset.a); }); });
   const fail = id => e => { console.warn(e); $(id).innerHTML = '<p class="empty">자료를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; };
-  return { TOOLS, shell, seg, opt, db, LGD, ramp, ink, pal, lines, search, rules, cash, apt, zone, saveBtn, fail, idx };
+  return { all, allList, inZone, same, TOOLS, shell, seg, opt, db, LGD, ramp, ink, pal, lines, search, rules, cash, apt, zone, saveBtn, fail, idx };
 })();
