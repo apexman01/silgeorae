@@ -237,7 +237,7 @@ function showRep(x) {
     `<tr><td>하락기 거래<small>${X.ym(CY.하락기[0])}~${X.ym(CY.하락기[1])}</small></td><td><b>${m.거래}건</b>${cmp(m.거래, av.거래, "건", true)}<small>생활권 ${m.거래순위}위</small></td><td>${av.거래}건</td></tr>` +
     `<tr><td>저점 뒤 상승<small>전저점→지금</small></td><td><b class="up">${X.pct(m.상승률, 1)}</b>${cmp(m.상승률, av.상승률, "%p", true)}<small>생활권 ${m.상승률순위}위 · 서울 ${sR.r}/${sR.n}</small></td><td>${X.pct(av.상승률, 1)}</td></tr>` +
     `<tr><td>회복률<small>(지금−저)÷(고−저)</small></td><td><b>${m.회복률}%</b>${cmp(m.회복률, av.회복률, "%p", true)}</td><td>${Math.round(av.회복률)}%</td></tr></table>` +
-    `<div class="sub2" style="margin-top:6px">${r.Z.잘팔린.includes(m.id) ? "★ 생활권 '하락기에도 잘 팔린 단지' 상위 3에 들어감 · " : ""}하락기 = 서울 84㎡ 시세가 정점이던 ${X.ym(CY.하락기[0])}부터 바닥이던 ${X.ym(CY.하락기[1])}까지 (모든 단지 같은 구간)</div></div>`;
+    `<div class="sub2" style="margin-top:6px">${r.Z.잘팔린.includes(m.id) ? "★ 생활권 '하락기에도 잘 팔린 단지' 상위 3에 들어감 · " : ""}하락기 = ${X.ym(CY.하락기[0])}~${X.ym(CY.하락기[1])} (모든 단지 같은 구간, 모든 매매)</div></div>`;
   $("rep").innerHTML = h;
 }
 $("segGuSort").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.guSort = b.dataset.v; save(); renderGu(); };

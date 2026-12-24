@@ -88,7 +88,7 @@
 </main>
 <script src="../transit.js?v=1"></script>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=10"></script>
+<script src="g.js?v=11"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -123,6 +123,7 @@ Promise.all([G.apts(), G.detail(ID), fetch("data/rules.json", { cache: "no-cache
 const TR = window.TRANSIT || { zones: {}, dest: [], colors: {} };
 const mid = l => { const s = l.slice().sort((a, b) => a - b), h = s.length >> 1; return s.length ? (s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2) : null; };
 const ix = m => Math.floor(m / 100) * 12 + m % 100;
+const W2 = w => w.map(m => `${Math.floor(m / 100)}년 ${m % 100}월`).join("~");   // 하락기 기간
 const W = v => eok(Math.round(v * 1e3) * 10);   // 억 → 표시
 const jo = (w, a, b) => { const c = String(w).replace(/[^가-힣A-Za-z0-9]/g, "").slice(-1), k = c.charCodeAt(0); return (k >= 0xac00 && k <= 0xd7a3 ? (k - 0xac00) % 28 : /[013678LMNRlmnr]/.test(c)) ? a : b; };
 const WHY = { 신축: "2021년 이후 입주한 새 단지라 2021~22년과 비교할 매매가 거의 없어요.", 신축입주권: "전고점 때는 입주 전이라 비교할 매매가 거의 없어요.", 입주권: "정비사업이 진행 중이라 거래 대부분이 입주권이에요.", 거래부족: "2021~22년이나 그 뒤 거래가 적어 전고점·전저점을 정하기 어려워요.", "저≥고": "전고점 뒤 가장 싼 거래가 전고점보다 비싸서, 뚜렷한 하락기가 없었던 단지예요." };
@@ -203,8 +204,8 @@ function diag(시세, 전세, c) {
     if (dn != null) { const s = dn - av, w = P.length < 3 ? "" : s >= 3 ? "덜 떨어졌어요" : s <= -3 ? "더 떨어졌어요" : "비슷하게 떨어졌어요";
       o.dn = P.length >= 3 && s >= 3 ? 1 : P.length >= 3 && s <= -3 ? -1 : 0;
       D.push(["dn", "하락기 성적", `${dn.toFixed(0)}%`.replace("-", "−"), `<p class="say">전고점에서 <b class="down">${String(dn).replace("-", "−")}%</b>까지 떨어졌다가, 저점 뒤 <b class="up">+${c.상승률}%</b> 올랐어요.${w ? ` ${esc(zn)} 단지들의 중간값 ${av.toFixed(1).replace("-", "−")}%${jo("%", "과", "와")} 견주면 <b>${w}</b>.` : ""}</p>
-        <ul class="kv">${P.length > 1 ? `<li><span>덜 떨어진 순위<small>${esc(zn)} ${A}㎡ 단지 중</small></span><b>${r1}위 / ${P.length}</b></li>` : ""}<li><span>하락기 거래<small>2021년 11월~2022년 12월</small></span><b>${b}건</b></li>${P.length > 1 ? `<li><span>많이 팔린 순위<small>거래가 많을수록 하락장에도 찾는 사람이 있었어요</small></span><b>${r2}위 / ${P.length}</b></li>` : ""}</ul>`]); }
-    else D.push(["dn", "하락기 성적", "판단 어려움", `<p class="say">${WHY[why] || "비교할 거래가 부족해요."}</p>${b ? `<p class="cap">하락기(2021년 11월~2022년 12월) 거래는 ${b}건이에요.</p>` : ""}`]);
+        <ul class="kv">${P.length > 1 ? `<li><span>덜 떨어진 순위<small>${esc(zn)} ${A}㎡ 단지 중</small></span><b>${r1}위 / ${P.length}</b></li>` : ""}<li><span>하락기 거래<small>${W2(c.하락기.구간)}</small></span><b>${b}건</b></li>${P.length > 1 ? `<li><span>많이 팔린 순위<small>거래가 많을수록 하락장에도 찾는 사람이 있었어요</small></span><b>${r2}위 / ${P.length}</b></li>` : ""}</ul>`]); }
+    else D.push(["dn", "하락기 성적", "판단 어려움", `<p class="say">${WHY[why] || "비교할 거래가 부족해요."}</p>${b ? `<p class="cap">하락기(${W2(c.하락기.구간)}) 거래는 ${b}건이에요.</p>` : ""}`]);
   }
   // 7 내 돈으로 사면
   if (시세 && RULES) {

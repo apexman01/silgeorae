@@ -178,7 +178,7 @@ const G = (() => {
   // deals(구) → (단지들, 평형, 전세?) => 월 최고가. 전세는 신규 계약만
   const deals = g => Promise.all([pool(), raw(g)]).then(([M, R]) => (xs, A, jeon) => {
     const who = new Map(), nm = {}, by = {}, [lo, hi] = BAND[A];
-    xs.forEach(x => (M[x.id] || []).forEach(k => nm[k] = nm[k] || x.이름));
+    xs.forEach(x => (M[x.id] || (/^x\|/.test(x.id) ? [x.id.split("|").slice(3).join("|") + "|" + x.id.split("|")[2]] : [])).forEach(k => nm[k] = nm[k] || x.이름));
     R.complexes.forEach((c, i) => { const n = nm[c[0] + "|" + c[3]]; if (n) who.set(i, n); });
     const f = pre => r => { if (!who.has(r[0]) || r[1] < lo || r[1] >= hi) return; const b = by[r[2]] || (by[r[2]] = [r[2], 0, { n: 0 }]); b[2].n++; if (r[4] > b[1]) { b[1] = r[4]; b[2].who = who.get(r[0]); b[2].fl = r[5]; b[2].kind = pre ? (r[6] ? "입주권" : "분양권") : ""; } };
     if (jeon) R.jeonse.forEach(q => q[6] || f(0)(q)); else { R.sale.forEach(f(0)); (R.presale || []).forEach(f(1)); }

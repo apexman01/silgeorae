@@ -39,6 +39,9 @@
   <p class="lead">매매가에서 전세를 뺀 돈이 갭이에요. 갭이 얼마인지, 하락기에 샀다면 지금 얼마가 됐을지 단지별로 봐요.</p>
   <div class="sg" id="m"></div>
   <div class="note" id="rule" hidden></div>
+  <label class="inp" style="margin-top:10px"><span id="icS"></span><span class="sr">단지 찾기</span><input id="q" type="search" placeholder="서울 모든 아파트 이름 (초성도 돼요)" autocomplete="off"></label>
+  <ul class="sug" id="sg"></ul>
+  <div id="pick"></div>
   <div class="fl"><div class="sg half" id="a"></div><select class="sl" id="st" aria-label="정렬"></select></div>
   <div class="fl"><select class="sl" id="gu" aria-label="구"></select><select class="sl" id="zn" aria-label="생활권"></select></div>
   <p class="lb0">갭 크기</p><div class="qk" id="b"></div>
@@ -49,8 +52,8 @@
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=10"></script>
-<script src="m.js?v=1"></script>
+<script src="g.js?v=11"></script>
+<script src="m.js?v=2"></script>
 <script>
 M.shell("gap");
 const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_gap";
@@ -65,7 +68,7 @@ Promise.all([G.get("gap.json"), M.rules()]).then(([g, R]) => {
   $("rule").innerHTML = t && t.서울아파트 === false ? `<b>지금 서울 아파트는 전세를 끼고 사기 어려워요.</b> ${esc(t.이유)} (${esc(R.기준일)} 기준). 갭 비교는 참고용으로 보세요.` : "갭 투자는 전세가 떨어지면 보증금을 돌려줄 돈이 필요해요. 참고용으로만 보세요.";
   $("how").innerHTML = [
     "<b>오늘의 갭</b> = 시세(4층 이상 최근 3건 중간값) − 전세(신규 계약 4층 이상 최근 6개월 중간값, 3건이 안 되면 12개월).",
-    `<b>하락기에 샀다면</b> = ${G.ym(f)}~${G.ym(to)} 같은 평형 일반 매매 중간값에 사고, 같은 때 신규 전세 중간값으로 세입자를 받았다고 가정해요. 매매·전세가 3건씩 없으면 계산하지 않아요.`,
+    `<b>하락기에 샀다면</b> = ${G.ym(f)}~${G.ym(to)} 같은 평형 일반 매매(모든 층) 중간값에 사고, 같은 때 신규 전세(모든 층) 중간값으로 세입자를 받았다고 가정해요. 매매·전세가 3건씩 안 되면 순위에서 빼고, 단지를 찾으면 참고로만 보여 드려요. 분양권·입주권은 분양가 기준이라 여기서는 빼요.`,
     "<b>지분</b> = 진입 갭 + (지금 시세 − 그때 매매가). 지분 배수 = 지분 ÷ 진입 갭. 세금·중개보수·이자·전세 재계약 차액은 넣지 않았어요.",
     "<b>갈 수 있는 생활권</b> = 그 지분으로 대표 단지 84㎡의 지금 갭(중간값)을 치를 수 있는 곳 중 순위가 더 높은 곳.",
     "서울 생활권 안 80세대 이상 단지, 국토부 실거래가(해제·직거래 제외)."].map(x => `<li>${x}</li>`).join("");
@@ -80,11 +83,24 @@ Promise.all([G.get("gap.json"), M.rules()]).then(([g, R]) => {
   $("more").onclick = () => { N += 20; draw(); };
   zs(); ctl();
 }).catch(M.fail("list"));
+$("icS").innerHTML = G.I.search;
+let PID = null, AP = null;
+M.search("q", "sg", M.allList, id => { PID = id; M.all().then(d => { AP = d; if (D) pick(); }); });
+// 찾은 단지: 거래가 모자라거나 없어도 있는 만큼 보여 줌
+function pick() {
+  const e = PID && AP && AP.by[PID]; if (!e) { $("pick").innerHTML = ""; return; }
+  const A = e[S.a] ? S.a : e["84"] ? "84" : e["59"] ? "59" : null, a = A && e[A], x0 = '<div class="act" style="justify-content:center;margin:0 0 8px"><button type="button" id="pkX">찾은 단지 닫기</button></div>';
+  if (a) {
+    const [n, j, v, w, top, tm] = a.b;
+    $("pick").innerHTML = card({ id: e.id, 구: e.g, 생활권: e.z, 동: e.d, 이름: e.n, 검색명: e.q || e.n, A, 세대수: e.h, 준공: e.y && String(e.y).slice(0, 4), 시세: a.s, 전세: a.j, 복기: { 매n: n, 전n: j, ...(v ? { 매: v, 전: w, 갭: v - w, 최고: top, 최고월: tm } : {}), 사유: a.x ? "전세가 매매가 이상" : undefined } }) + (A !== S.a ? `<p class="sm" style="margin-top:0">${S.a}㎡ 거래가 없어 ${A}㎡로 보여 드려요.</p>` : "") + x0;
+  } else $("pick").innerHTML = `<section class="card gx"><div class="h"><div><a>${esc(e.n)}</a><small>${esc(e.g)} ${esc(e.d)}${e.y ? " · " + String(e.y).slice(0, 4) + "년" : ""}${e.h ? " · " + e.h.toLocaleString() + "세대" : ""}</small></div></div>${e.t[0] || e.t[4] ? `<p class="x">59㎡·84㎡ 거래가 없는 단지라 갭을 계산하지 않았어요. 모든 평형 매매는 2021년 이후 ${e.t[0]}건, 최근 1년 ${e.t[2]}건이에요.</p>` : M.same(e, AP.by)}<div class="act"><a href="${G.naver(e.n)}" target="_blank" rel="noopener">네이버 매물</a></div></section>${x0}`;
+  $("pick").onclick = ev => { const g = ev.target.closest("[data-go]"); if (g) { PID = g.dataset.go; pick(); } else if (ev.target.id === "pkX") { PID = null; pick(); } };
+}
 function zs() { $("zn").disabled = !S.gu; const L = D.생활권.filter(z => z.구 === S.gu).sort((a, b) => (a.순위 || 999) - (b.순위 || 999)); if (!L.some(z => z.이름 === S.zn)) S.zn = ""; $("zn").innerHTML = M.opt([["", S.gu ? "생활권 전체" : "구를 먼저 고르세요"], ...L.map(z => [z.이름, z.이름])], S.zn); }
 function ctl() { $("st").innerHTML = M.opt(SORT[S.m], S.st[S.m]); $("lkW").hidden = S.m !== "bt"; $("lk").checked = S.lk; go(); }
-function go() { N = 20; G.store.set(K, S); [...$("b").children].forEach(b => b.classList.toggle("on", b.dataset.v === S.b)); draw(); }
+function go() { N = 20; G.store.set(K, S); [...$("b").children].forEach(b => b.classList.toggle("on", b.dataset.v === S.b)); draw(); pick(); }
 const gap = r => r.시세 && r.전세 ? r.시세 - r.전세 : null, rk = r => (Z[r.구 + "|" + r.생활권] || {}).순위 || 999;
-const bt = r => { const b = r.복기; if (!b || !b.갭 || !r.시세) return null; const g = r.시세 - b.매; return { b, g, eq: b.갭 + g, mult: (b.갭 + g) / b.갭 }; };
+const bt = r => { const b = r.복기; if (!b || !b.갭 || !r.시세) return null; const g = r.시세 - b.매; return { b, g, eq: b.갭 + g, mult: (b.갭 + g) / b.갭, few: b.매n < 3 || b.전n < 3 }; };
 const okB = g => S.b === "all" || (g != null && (S.b === "10" ? g >= 1e5 : g <= +S.b * 1e4));
 function rows() {
   const L = D.단지.filter(r => r.A === S.a && (!S.gu || r.구 === S.gu) && (!S.zn || r.생활권 === S.zn)), st = S.st[S.m];
@@ -101,20 +117,20 @@ function card(r) {
   const z = Z[r.구 + "|" + r.생활권] || {}, v = bt(r), yr = m => G.ym(m).slice(0, 2);
   let big, body, more = "";
   if (S.m === "today") {
-    const g = gap(r); big = `<small>갭</small><b>${eok(g)}</b>`;
-    body = `<div class="bar2">${bar("지금", r.전세, g, r.시세, r.시세)}</div><p class="x">전세 <b>${eok(r.전세)}</b>(전세가율 ${Math.round(r.전세 / r.시세 * 100)}%) + 내 돈 <b>${eok(g)}</b>${CASH ? `<br>내 현금 ${eok(CASH)}${g <= CASH ? `이면 <b>${eok(CASH - g)}</b> 남아요` : `보다 <b>${eok(g - CASH)}</b> 더 필요해요`} (취득세·중개보수 별도)` : ""}</p>`;
-    if (v) more = `<p class="x">${G.ym(D.복기구간[0])}~${G.ym(D.복기구간[1])} 저점 때 갭은 <b>${eok(v.b.갭)}</b>이었어요. 그때 샀다면 지금 지분은 <b>${eok(v.eq)}</b>(×${v.mult.toFixed(1)})이에요.</p>`;
+    const g = gap(r); big = g > 0 ? `<small>갭</small><b>${eok(g)}</b>` : `<small>갭</small><b class="mute" style="font-size:15px">계산 안 함</b>`;
+    body = !(g > 0) ? `<p class="x">${g == null ? `${r.시세 ? `시세 <b>${eok(r.시세)}</b>` : "최근 1년 매매가 없어 시세를 알 수 없어요"} · ${r.전세 ? `전세 <b>${eok(r.전세)}</b>` : "최근 1년 신규 전세가 없어요"}` : `전세 <b>${eok(r.전세)}</b>가 시세 <b>${eok(r.시세)}</b>보다 싸지 않아요. 거래가 적어 그렇게 보일 수 있어요`}</p>` : `<div class="bar2">${bar("지금", r.전세, g, r.시세, r.시세)}</div><p class="x">전세 <b>${eok(r.전세)}</b>(전세가율 ${Math.round(r.전세 / r.시세 * 100)}%) + 내 돈 <b>${eok(g)}</b>${CASH ? `<br>내 현금 ${eok(CASH)}${g <= CASH ? `이면 <b>${eok(CASH - g)}</b> 남아요` : `보다 <b>${eok(g - CASH)}</b> 더 필요해요`} (취득세·중개보수 별도)` : ""}</p>`;
+    if (v) more = `<p class="x">${G.ym(D.복기구간[0])}~${G.ym(D.복기구간[1])} 하락기 갭은 <b>${eok(v.b.갭)}</b>이었어요. 그때 샀다면 지금 지분은 <b>${eok(v.eq)}</b>(×${v.mult.toFixed(1)})이에요.${v.few ? ` 다만 그때 매매 ${v.b.매n}건, 전세 ${v.b.전n}건뿐이라 참고만 하세요.` : ""}</p>`;
   } else if (!v) {
-    const b = r.복기 || {}; big = "<small>계산 안 함</small><b class=\"mute\" style=\"font-size:15px\">거래 부족</b>";
-    body = `<p class="x">그 시기 일반 매매 ${b.매n || 0}건, 신규 전세 ${b.전n || 0}건${b.사유 ? " · " + esc(b.사유) : ""}</p>`;
+    const b = r.복기 || {}; big = "<small>계산 안 함</small><b class=\"mute\" style=\"font-size:15px\">" + (b.매 && !r.시세 ? "시세 없음" : "거래 부족") + "</b>";
+    body = `<p class="x">그 시기 일반 매매 ${b.매n || 0}건, 신규 전세 ${b.전n || 0}건${b.사유 ? " · " + esc(b.사유) : ""}${b.갭 && !r.시세 ? `<br>그때 갭은 <b>${eok(b.갭)}</b>이었지만, 최근 1년 매매가 없어 지금과 비교하지 않았어요.` : ""}</p>`;
   } else {
     const mx = Math.max(r.시세, v.b.매); big = `<small>지분 배수</small><b class="${v.g >= 0 ? "up" : "down"}">×${v.mult.toFixed(1)}</b>`;
-    body = `<div class="bar2">${bar(yr(D.복기구간[0]) + "~" + yr(D.복기구간[1]) + "년", v.b.전, v.b.갭, mx, v.b.매)}${bar("지금", v.b.전, v.eq, mx, r.시세)}</div><p class="x">내 돈 <b>${eok(v.b.갭)}</b>이 지금 <b>${v.eq < 0 ? "−" : ""}${eok(Math.abs(v.eq))}</b>. 집값은 <b class="${v.g >= 0 ? "up" : "down"}">${v.g >= 0 ? "+" : "−"}${eok(Math.abs(v.g))}</b>${v.b.최고 ? ` · 그 뒤 최고가 ${eok(v.b.최고)}(${G.ym(Math.floor(v.b.최고월 / 100))})` : ""}</p>`;
+    body = `<div class="bar2">${bar(yr(D.복기구간[0]) + "~" + yr(D.복기구간[1]) + "년", v.b.전, v.b.갭, mx, v.b.매)}${bar("지금", v.b.전, v.eq, mx, r.시세)}</div><p class="x">내 돈 <b>${eok(v.b.갭)}</b>이 지금 <b>${v.eq < 0 ? "−" : ""}${eok(Math.abs(v.eq))}</b>. 집값은 <b class="${v.g >= 0 ? "up" : "down"}">${v.g >= 0 ? "+" : "−"}${eok(Math.abs(v.g))}</b>${v.b.최고 ? ` · 그 뒤 최고가 ${eok(v.b.최고)}(${G.ym(Math.floor(v.b.최고월 / 100))})` : ""}${v.few ? `<br>그때 매매 ${v.b.매n}건, 전세 ${v.b.전n}건뿐이라 참고만 하세요.` : ""}</p>`;
     const up = z.순위 ? D.생활권.filter(q => q.순위 && q.갭중간 && q.순위 < z.순위).sort((a, b) => a.순위 - b.순위) : [], can = up.filter(q => q.갭중간 <= v.eq), nr = up[up.length - 1];
     more = `<div class="jp">${can.length ? `이 지분이면 서울 ${z.순위}위 생활권에서 <b>${can[0].순위}위 ${esc(can[0].이름)}</b>까지 넘볼 수 있어요.<ul>${can.slice(0, 3).map(q => `<li><span>${q.순위}위 ${esc(q.구)} ${esc(q.이름)}</span><span>갭 ${eok(q.갭중간)}</span></li>`).join("")}</ul>` : nr ? `바로 위 <b>${nr.순위}위 ${esc(nr.이름)}</b>까지 <b>${eok(nr.갭중간 - v.eq)}</b> 더 필요해요.` : "더 순위가 높은 생활권이 없어요."}</div>`;
   }
-  return `<section class="card gx"><div class="h"><div><a href="${M.apt(r.id, r.A)}">${esc(r.이름)}</a><small>${esc(r.구)} ${esc(r.생활권)}${z.순위 ? ` · 서울 ${z.순위}위 생활권` : ""}<br>${[r.준공 && r.준공 + "년", r.세대수 && r.세대수.toLocaleString() + "세대"].filter(Boolean).join(" · ")}</small></div><div class="v">${big}</div></div>${body}
-    <details><summary>자세히 ▾</summary>${more}<div class="act"><a href="${M.apt(r.id, r.A)}">단지 공략</a>${M.saveBtn(r.id, r.A)}<a href="${G.naver(r.검색명 || r.이름)}" target="_blank" rel="noopener">네이버 매물</a><a href="${M.zone(r.구, r.생활권)}">생활권</a></div></details></section>`;
+  return `<section class="card gx"><div class="h"><div><a${/^[xk]\|/.test(r.id) ? "" : ` href="${M.apt(r.id, r.A)}"`}>${esc(r.이름)}</a><small>${esc(r.구)} ${esc(r.생활권 || r.동)}${z.순위 ? ` · 서울 ${z.순위}위 생활권` : ""}<br>${[r.준공 && r.준공 + "년", r.세대수 && r.세대수.toLocaleString() + "세대"].filter(Boolean).join(" · ")}</small></div><div class="v">${big}</div></div>${body}
+    <details><summary>자세히 ▾</summary>${more}<div class="act">${/^[xk]\|/.test(r.id) ? "" : `<a href="${M.apt(r.id, r.A)}">단지 공략</a>${M.saveBtn(r.id, r.A)}`}<a href="${G.naver(r.검색명 || r.이름)}" target="_blank" rel="noopener">네이버 매물</a>${r.생활권 ? `<a href="${M.zone(r.구, r.생활권)}">생활권</a>` : ""}</div></details></section>`;
 }
 function draw() {
   const { q, lack } = rows(), L = S.lk && S.m === "bt" ? q.concat(lack) : q;
