@@ -1,8 +1,14 @@
 /* 아파트PT — 시장 공략 화면들(매전갭·상승하락·동별 순위·같은 돈·서울 지도·생활권 비교·정비사업) 공통 모양 */
-.tl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -18px 0;padding:0 18px 2px}
-.tl::-webkit-scrollbar{display:none}
-.tl a{flex:none;display:grid;place-items:center;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:13px;font-weight:600}
-.tl a.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mq{margin:12px 0 0}
+.mq .ask{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 14px;border:1px solid;border-radius:12px;font-size:14px}
+.mq .ask svg{flex:none;width:19px;height:19px;opacity:.9}.mq .ask b{flex:1;min-width:0;font:700 16px/1.3 var(--serif);letter-spacing:-.4px}
+.mq .ask span{flex:none;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;opacity:.85}
+.mq .g{background:var(--gc);border-color:var(--gl);color:var(--gt)}.mq .b{background:var(--bc);border-color:var(--bl);color:var(--bt)}
+.mq .n{background:#232d38;border-color:#40546a;color:#cddcec}[data-theme=light] .mq .n{background:#e3ebf4;border-color:#b5c8de;color:#23415f}
+.mq .z{background:#30293a;border-color:#574a69;color:#ddd0ea}[data-theme=light] .mq .z{background:#ece6f3;border-color:#cbbddc;color:#493763}
+.mw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;padding:4px;border:1px solid var(--line);border-radius:13px;background:var(--card2)}
+.mw a{display:grid;place-items:center;min-height:42px;border-radius:10px;color:var(--sub);font-size:15px;font-weight:700}
+.mw a.on{background:var(--acc);color:var(--acc-ink)}
 .fl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
 .sl{flex:1 1 40%;min-width:0;height:44px;padding:0 30px 0 13px;border:1px solid var(--line);border-radius:12px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f948c' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center/17px;-webkit-appearance:none;appearance:none;color:var(--ink);font-weight:600;font-size:14.5px;text-overflow:ellipsis}
 .sl:disabled{opacity:.5}
