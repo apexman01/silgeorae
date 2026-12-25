@@ -215,7 +215,7 @@ dl.dict dd{margin:2px 0 0;color:var(--txt)}
 .skel{height:14px;border-radius:6px;background:var(--card2);margin:8px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* 지도 위 팝업 안(iframe)에서 열린 공략 카드 */
+/* 지도 위 팝업 안(iframe)에서 열린 단지 화면 */
 body.embed{padding-bottom:28px}
 body.embed .toast{bottom:24px}
 
@@ -227,7 +227,7 @@ body.embed .toast{bottom:24px}
 
 [hidden]{display:none!important}
 
-/* 교통(생활권·단지 공략) */
+/* 교통(생활권·단지 화면) */
 .tr .st{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;color:var(--ink);font-weight:700;font-size:14px}
 .ln{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;color:#fff;font-size:11.5px;font-weight:700}
 .plan{padding:3px 8px;border-radius:8px;border:1px dashed var(--sub);color:var(--sub);font-size:11.5px;font-weight:600}
@@ -257,7 +257,7 @@ body.embed .toast{bottom:24px}
 .vault{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-align:left}
 .vault span{flex:1;min-width:0}.vault b{display:block;color:var(--ink);font-size:15px}.vault small{display:block;margin-top:2px;color:var(--sub);font-size:12.5px;line-height:1.5}
 .vault em{flex:none;font-style:normal;color:var(--acc);font-size:13.5px;font-weight:700}
-/* 핵심만 / 자세히 (1분 공략, 단지 화면) */
+/* 핵심만 / 자세히 (1분 PT, 단지 화면) */
 .vw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
 .vw button{min-height:56px;padding:8px 6px;border:0;border-radius:11px;background:none;color:var(--sub);text-align:center}
 .vw button b{display:block;color:var(--txt);font-size:15.5px;font-weight:700;line-height:1.3}

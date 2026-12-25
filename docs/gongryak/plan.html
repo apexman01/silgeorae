@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181b1a">
-<title>1분 공략 — 아파트PT</title>
+<title>1분 PT — 아파트PT</title>
 <meta name="description" content="내 돈으로 갈 수 있는 서울 생활권을 1분 안에 찾아보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="아파트PT">
-<meta property="og:title" content="1분 공략 — 아파트PT">
+<meta property="og:title" content="1분 PT — 아파트PT">
 <meta property="og:description" content="내 돈으로 갈 수 있는 서울 생활권을 1분 안에 찾아보세요.">
-<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=3">
+<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=4">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="img/icon-180.png?v=2">
@@ -165,7 +165,7 @@
 </head>
 <body>
 <main class="wrap">
-  <div class="pr"><h1>1분 공략</h1><div id="prB" aria-hidden="true"></div><span id="prN"></span></div>
+  <div class="pr"><h1>1분 PT</h1><div id="prB" aria-hidden="true"></div><span id="prN"></span></div>
   <div class="tr" id="tr" aria-label="지금까지 고른 내용. 누르면 고칠 수 있어요"></div>
 
   <form id="f" autocomplete="off" novalidate>
@@ -264,7 +264,7 @@
   <footer class="foot" id="foot">대출: LTV·스트레스 DSR·수도권 주담대 한도, 30년 원리금균등 가정<br>세금: 1주택 취득세·지방교육세, 중개보수(부가세 포함) 반영 · 참고용, 최종 확인은 은행·세무사</footer>
 </main>
 <script src="cap.js?v=2"></script>
-<script src="g.js?v=15"></script>
+<script src="g.js?v=16"></script>
 <script>
 G.shell("home", { back: "index.html" });
 const { $, esc, eok, I } = G;
@@ -583,7 +583,7 @@ async function img() {
   g.fillStyle = C.bg; g.fillRect(0, 0, 1080, 1350);
   const t = (s, x, y, font, col, al) => { g.font = font; g.fillStyle = col; g.textAlign = al || "left"; g.fillText(s, x, y); };
   const rr = (x, y, w, h, r, fill, stroke) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); } };
-  t("아파트PT · 1분 공략", Lx, 110, `700 30px ${SF}`, C.acc);
+  t("아파트PT · 1분 PT", Lx, 110, `700 30px ${SF}`, C.acc);
   t(IN.갈 ? "갈아타기 진단" : IN.첫 ? "생애 첫 집 진단" : "내집마련 진단", 1080 - Lx, 110, `500 26px ${F}`, C.sub, "right");
   t(IMG === "s" ? "내가 갈 수 있는 서울" : "우리 집 자금 계획", Lx, 196, `700 54px ${SF}`, C.ink);
   rr(Lx, 236, Wd, 210, 28, C.gc);
@@ -612,10 +612,10 @@ async function img() {
   t("aptpt.kr", Lx, 1306, `500 22px ${F}`, C.sub);
   $("imgP").src = c.toDataURL("image/png");
 }
-$("imgSave").onclick = () => { const a = document.createElement("a"); a.href = $("cv").toDataURL("image/png"); a.download = `1분공략_${IMG === "s" ? "요약" : "상세"}.png`; document.body.appendChild(a); a.click(); a.remove(); G.toast("이미지를 저장했어요"); };
+$("imgSave").onclick = () => { const a = document.createElement("a"); a.href = $("cv").toDataURL("image/png"); a.download = `1분PT_${IMG === "s" ? "요약" : "상세"}.png`; document.body.appendChild(a); a.click(); a.remove(); G.toast("이미지를 저장했어요"); };
 $("imgShare").onclick = () => $("cv").toBlob(async bl => {
-  const file = new File([bl], "1분공략.png", { type: "image/png" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "1분 공략 결과" }); } catch (e) {} }
+  const file = new File([bl], "1분PT.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "1분 PT 결과" }); } catch (e) {} }
   else G.toast("이 브라우저는 공유를 지원하지 않아요. 이미지 저장을 눌러 주세요");
 });
 </script>

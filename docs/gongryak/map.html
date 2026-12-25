@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="아파트PT">
 <meta property="og:title" content="서울 지도 — 아파트PT">
 <meta property="og:description" content="서울 아파트 시세를 지도에서 봐요.">
-<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=3">
+<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=4">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="img/icon-180.png?v=2">
@@ -73,7 +73,7 @@
   .pin.sel b{outline:3px solid #e7c27a;outline-offset:1px}
   .dot{width:11px;height:11px;border-radius:50%;background:#3e5c4a;border:2px solid #fff;transform:translate(-50%,-50%)}
   .dot.b1{background:#2f6b4c}.dot.b2{background:#c9ad7c}.dot.dim{opacity:.4}
-  /* 공략 카드 팝업: 왼쪽에서 오른쪽으로 밀려 나옴. 오른쪽에 지도가 조금 보이게 남겨 눌러서 닫기 */
+  /* 단지 화면 팝업: 왼쪽에서 오른쪽으로 밀려 나옴. 오른쪽에 지도가 조금 보이게 남겨 눌러서 닫기 */
   .scrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .3s}
   .scrim.show{opacity:1;pointer-events:auto}
   .pane{position:fixed;top:0;bottom:0;left:0;z-index:60;width:min(calc(100vw - 48px),430px);display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);border-radius:0 20px 20px 0;box-shadow:8px 0 28px rgba(0,0,0,.35);overflow:hidden;transform:translateX(-104%);transition:transform .34s cubic-bezier(.2,.8,.2,1);padding-top:env(safe-area-inset-top);visibility:hidden}
@@ -127,7 +127,7 @@
   <span class="grip" aria-hidden="true"></span>
 </aside>
 <script src="cap.js?v=2"></script>
-<script src="g.js?v=15"></script>
+<script src="g.js?v=16"></script>
 <script>
 G.shell("map", /[?&](bud|id|g)=/.test(location.search) ? { back: "index.html" } : {});
 const { $, esc, eok, I } = G;
@@ -135,7 +135,7 @@ const Q = G.qs(), SK = "gongryak_map";
 const S = Object.assign({ mode: "gu", met: "price", a: "84", c: [37.545, 126.99], z: 12, f: {} }, G.store.get(SK, {}));
 S.mode = Q.mode === "gu" ? "gu" : "apt";   // 지도 탭은 늘 단지 지도부터 (구 지도는 ?mode=gu)
 if (Q.a === "59" || Q.a === "84") S.a = Q.a;
-if (Q.bud) S.f = { bud: true };   // 1분 공략에서 온 경우: 예산 필터를 켠 채 살 수 있는 단지가 많은 곳부터 (평소 지도 설정은 안 바꿈)
+if (Q.bud) S.f = { bud: true };   // 1분 PT에서 온 경우: 예산 필터를 켠 채 살 수 있는 단지가 많은 곳부터 (평소 지도 설정은 안 바꿈)
 const save = () => Q.bud || G.store.set(SK, S);
 const isLight = () => document.documentElement.dataset.theme === "light";
 
@@ -324,7 +324,7 @@ function draw() {
 }
 // iframe 주소 바꾸기: replace로 바꿔 뒤로 가기 기록이 쌓이지 않게(뒤로 = 팝업 닫기)
 function frame(u) { const f = $("pF"); try { f.contentWindow.location.replace(u === "about:blank" ? u : new URL(u, location.href).href); } catch (e) { f.src = u; } }
-// ── 단지를 누르면 공략 카드(apt.html?embed=1)를 왼쪽에서 밀어 넣음 ──
+// ── 단지를 누르면 단지 화면(apt.html?embed=1)를 왼쪽에서 밀어 넣음 ──
 let OPEN = false;
 function sheet(r) {
   SELID = r.id; draw();

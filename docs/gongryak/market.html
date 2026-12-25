@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181b1a">
-<title>시장 공략 — 아파트PT</title>
+<title>시장 보기 — 아파트PT</title>
 <meta name="description" content="지금 오르는 곳, 비싼 동네, 내 돈으로 갈 수 있는 곳을 질문으로 골라 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="아파트PT">
-<meta property="og:title" content="시장 공략 — 아파트PT">
+<meta property="og:title" content="시장 보기 — 아파트PT">
 <meta property="og:description" content="지금 오르는 곳, 비싼 동네, 내 돈으로 갈 수 있는 곳을 질문으로 골라 보세요.">
-<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=3">
+<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=4">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="img/icon-180.png?v=2">
@@ -29,12 +29,12 @@
 <body>
 <main class="wrap">
   <h1 class="pg">무엇이 궁금하세요?</h1>
-  <p class="lead">시장 공략 · 하나를 고르면 바로 보여 드려요.</p>
+  <p class="lead">시장 보기 · 하나를 고르면 바로 보여 드려요.</p>
   <div class="doors" id="mk"></div>
   <footer class="foot">자료 국토교통부 실거래가 · 참고용이며 투자 권유가 아니에요.</footer>
 </main>
-<script src="g.js?v=15"></script>
-<script src="m.js?v=5"></script>
+<script src="g.js?v=16"></script>
+<script src="m.js?v=6"></script>
 <script>
 G.shell("home", { back: "index.html" });
 G.$("mk").innerHTML = M.ASK.map(a => `<a class="door ${a.c}${a.w ? " wide" : ""}" href="${a.t[0][0]}.html"><div class="ic"><span>${G.I[a.i]}</span><small>${a.hint}</small><span>${G.I.arrow}</span></div><b>${a.w ? a.q : a.q.replace(/ (?=\S+$)/, "<br>")}</b><span>${a.s || a.t.map(t => t[1]).join("<br>")}</span></a>`).join("");
