@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=11">
+<link rel="stylesheet" href="g.css?v=12">
 <link rel="stylesheet" href="m.css?v=2">
 <style>
   .doors{margin-top:16px}.door b{margin:3px 0 10px;font-size:22px;line-height:1.3}
@@ -33,8 +33,8 @@
   <div class="doors" id="mk"></div>
   <footer class="foot">자료 국토교통부 실거래가 · 참고용이며 투자 권유가 아니에요.</footer>
 </main>
-<script src="g.js?v=16"></script>
-<script src="m.js?v=7"></script>
+<script src="g.js?v=17"></script>
+<script src="m.js?v=8"></script>
 <script>
 G.shell("home", { back: "index.html" });
 G.$("mk").innerHTML = M.ASK.map(a => `<a class="door ${a.c}${a.w ? " wide" : ""}" href="${a.t[0][0]}.html"><div class="ic"><span>${G.I[a.i]}</span><small>${a.hint}</small><span>${G.I.arrow}</span></div><b>${a.w ? a.q : a.q.replace(/ (?=\S+$)/, "<br>")}</b><span>${a.s || a.t.map(t => t[1]).join("<br>")}</span></a>`).join("");

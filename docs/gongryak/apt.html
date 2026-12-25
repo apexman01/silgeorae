@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=11">
+<link rel="stylesheet" href="g.css?v=12">
 <style>
   .crumb{margin:14px 0 0;color:var(--acc);font-size:13px;font-weight:700}
   h1.pg{margin-top:4px}
@@ -95,7 +95,7 @@
 </main>
 <script src="../transit.js?v=1"></script>
 <script src="cap.js?v=2"></script>
-<script src="g.js?v=16"></script>
+<script src="g.js?v=17"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -216,13 +216,13 @@ function diag(시세, 전세, c) {
   }
   // 7 내 돈으로 사면
   if (시세 && RULES) {
-    const IN = G.store.get("gongryak_cap", null) || {}, P = Math.round(시세 / 1e3) / 10, n = v => +v > 0 ? +v : null, cash = CAP.cashOf(RULES, IN), ready = cash > 0 && n(IN.소득), rate = n(IN.금리) ? IN.금리 / 100 : RULES.DSR.기본금리_가정, first = !!IN.첫 && !IN.갈;
+    const IN = G.cap() || {}, off = G.capOff(), P = Math.round(시세 / 1e3) / 10, n = v => +v > 0 ? +v : null, cash = CAP.cashOf(RULES, IN), ready = cash > 0 && n(IN.소득), rate = n(IN.금리) ? IN.금리 / 100 : RULES.DSR.기본금리_가정, first = !!IN.첫 && !IN.갈;
     const q = CAP.calc(RULES, { 자본: ready ? cash : 1, 연소득: ready ? IN.소득 / 1e4 : null, 기타연상환: (n(IN.기타) || 0) / 1e4, 월상환: ready && n(IN.월) ? IN.월 / 1e4 : null, 금리: rate, 생애최초: ready && first }).at(P), mon = Math.round(q.대출 * 1e4 / CAP.annuity(rate, RULES.DSR.만기년)), left = Math.round((cash - q.필요현금) * 1e4) / 1e4;
     const kind = IN.갈 ? "갈아타기" : first ? "생애 첫 집" : "일반 구입";
     o.chip.buy = ready ? (left >= 0 ? `현금 ${W(left) === "-" ? "딱 맞아요" : W(left) + " 여유"}` : `현금 ${W(-left)} 부족`) : `현금 ${W(q.필요현금)} 필요`;
-    D.push(["buy", "내 돈으로 사면", o.chip.buy, `<p class="say">${ready ? `내 현금 <b>${W(cash)}</b>, 연소득 <b>${(+IN.소득).toLocaleString()}만원</b>(${kind})이면 현금이 <b class="${left >= 0 ? "down" : "up"}">${left >= 0 ? W(left).replace("-", "0") + " 남아요" : W(-left) + " 부족해요"}</b>.` : `소득이 충분해 대출을 한도까지 받는다고 봤을 때예요. 내 현금과 소득을 넣으면 내 상황으로 다시 계산해 드려요.`}</p>
+    D.push(["buy", "내 돈으로 사면", o.chip.buy, `<p class="say">${ready ? `내 현금 <b>${W(cash)}</b>, 연소득 <b>${(+IN.소득).toLocaleString()}만원</b>(${kind})이면 현금이 <b class="${left >= 0 ? "down" : "up"}">${left >= 0 ? W(left).replace("-", "0") + " 남아요" : W(-left) + " 부족해요"}</b>.` : `소득이 충분해 대출을 한도까지 받는다고 봤을 때예요. ${off ? "지금은 내 예산을 반영하지 않게 꺼 두었어요." : "내 현금과 소득을 넣으면 내 상황으로 다시 계산해 드려요."}`}</p>
       <ul class="kv"><li><span>집값</span><b>${W(P)}</b></li><li><span>받을 수 있는 대출</span><b>${q.대출 ? "−" + W(q.대출) : "없음"}</b></li><li><span>취득세</span><b>+${W(q.취득세)}</b></li><li><span>중개보수<small>부가세 포함 상한</small></span><b>+${W(q.중개보수)}</b></li><li class="sum"><span>필요한 현금</span><b>${W(q.필요현금)}</b></li><li><span>매달 갚는 돈<small>금리 ${+(rate * 100).toFixed(2)}% · ${RULES.DSR.만기년}년 원리금균등</small></span><b>${mon ? "약 " + mon.toLocaleString() + "만원" : "없음"}</b></li></ul>
-      ${전세 ? `<p class="cap">참고: 매매가와 전세가의 차이는 ${eok(시세 - 전세)}이에요.</p>` : ""}<div class="two"><a class="btn${ready ? " ghost" : ""}" href="plan.html">${ready ? "1분 PT에서 자세히 보기" : "1분 PT에서 내 돈 넣기"}</a></div><p class="cap">수리비·이사비는 뺐고, 실제 대출은 은행 심사에 따라 달라요.</p>`]);
+      ${전세 ? `<p class="cap">참고: 매매가와 전세가의 차이는 ${eok(시세 - 전세)}이에요.</p>` : ""}<div class="two"><a class="btn${ready ? " ghost" : ""}" href="plan.html">${ready ? "1분 PT에서 자세히 보기" : off ? "1분 PT에서 반영 켜기" : "1분 PT에서 내 돈 넣기"}</a></div><p class="cap">수리비·이사비는 뺐고, 실제 대출은 은행 심사에 따라 달라요.</p>`]);
   }
   return o;
 }

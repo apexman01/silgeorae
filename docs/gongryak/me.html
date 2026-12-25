@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=11">
+<link rel="stylesheet" href="g.css?v=12">
 <style>
   .li .del{flex:none;width:36px;height:36px;border:0;background:none;color:var(--sub);border-radius:8px;display:grid;place-items:center;font-size:20px;line-height:1}
   .li{position:relative;padding-bottom:14px;border-bottom:1px solid var(--line)}
@@ -54,20 +54,26 @@
   <footer class="foot"><a href="terms.html">이용 안내·개인정보</a></footer>
 </main>
 <script src="cap.js?v=2"></script>
-<script src="g.js?v=16"></script>
+<script src="g.js?v=17"></script>
 <script>
 G.shell("me");
 const { $, esc, eok, I } = G;
 let AP, R0 = null, IN0 = null, MAXB = null;
 Promise.all([G.apts(), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
   AP = a; R0 = R;
-  const IN = G.store.get("gongryak_cap", null);
-  IN0 = IN; MAXB = G.budget(R);
-  $("bud").innerHTML = MAXB
-    ? `<a class="big" href="plan.html" style="display:block"><small>내 예산 · ${IN.갈 ? "갈아타기 · " : ""}현금 ${Math.round(CAP.cashOf(R, IN) * 100) / 100}억 · 소득 ${(+IN.소득).toLocaleString()}만</small><b>${eok(MAXB)}</b><span>까지 살 수 있어요. 바꾸려면 눌러서 1분 PT로 →</span></a>`
-    : `<a class="big brown" href="plan.html" style="display:block"><small>아직 예산이 없어요</small><b>1분 PT</b><span>예산을 넣으면 담은 단지마다 남는 돈·부족한 돈이 나와요 →</span></a>`;
-  render();
+  money(); render();
 });
+function money() {
+  const R = R0, IN = G.store.get("gongryak_cap", null), all = G.budget(R, true);
+  IN0 = IN; MAXB = G.budget(R);
+  $("bud").innerHTML = all
+    ? `<a class="big" href="plan.html" style="display:block"><small>내 예산 · ${IN.갈 ? "갈아타기 · " : ""}현금 ${Math.round(CAP.cashOf(R, IN) * 100) / 100}억 · 소득 ${(+IN.소득).toLocaleString()}만</small><b>${eok(all)}</b><span>까지 살 수 있어요. 바꾸려면 눌러서 1분 PT로 →</span></a>${G.capSw()}<button class="cclr" type="button">예산 지우기</button>`
+    : `<a class="big brown" href="plan.html" style="display:block"><small>아직 예산이 없어요</small><b>1분 PT</b><span>예산을 넣으면 담은 단지마다 남는 돈·부족한 돈이 나와요 →</span></a>`;
+}
+$("bud").onclick = e => {
+  if (e.target.closest(".csw")) G.capSet(G.capOff()); else if (!e.target.closest(".cclr") || !G.capClear()) return;
+  money(); render();
+};
 
 function render() {
   const S = G.saved().map(s => ({ s, x: AP.byId[s.id] })).filter(o => o.x);
