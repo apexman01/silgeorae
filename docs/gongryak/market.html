@@ -22,6 +22,8 @@
 <style>
   .doors{margin-top:16px}.door b{margin:3px 0 10px;font-size:22px;line-height:1.3}
   .door{display:flex;flex-direction:column;min-height:186px}.door span{margin-top:auto}.door .ic span{margin:0}
+  .doors{margin-top:12px}.door{min-height:150px;padding:11px 14px}.door b{margin:0 0 7px;font-size:21px}.door .ic{justify-content:flex-start;gap:8px;margin-bottom:9px}.door .ic small{flex:1}
+  .door.wide{grid-column:1/-1;min-height:0;padding:10px 14px}.door.wide .ic{margin-bottom:2px}.door.wide b{margin:0 0 1px}
 </style>
 </head>
 <body>
@@ -32,10 +34,10 @@
   <footer class="foot">자료 국토교통부 실거래가 · 참고용이며 투자 권유가 아니에요.</footer>
 </main>
 <script src="g.js?v=14"></script>
-<script src="m.js?v=4"></script>
+<script src="m.js?v=5"></script>
 <script>
 G.shell("home", { back: "index.html" });
-G.$("mk").innerHTML = M.ASK.map(a => `<a class="door ${a.c}" href="${a.t[0][0]}.html"><div class="ic"><span>${G.I[a.i]}</span><span>${G.I.arrow}</span></div><small>${a.hint}</small><b>${a.q.replace(/ (?=\S+$)/, "<br>")}</b><span>${a.t.map(t => t[1]).join("<br>")}</span></a>`).join("");
+G.$("mk").innerHTML = M.ASK.map(a => `<a class="door ${a.c}${a.w ? " wide" : ""}" href="${a.t[0][0]}.html"><div class="ic"><span>${G.I[a.i]}</span><small>${a.hint}</small><span>${G.I.arrow}</span></div><b>${a.w ? a.q : a.q.replace(/ (?=\S+$)/, "<br>")}</b><span>${a.s || a.t.map(t => t[1]).join("<br>")}</span></a>`).join("");
 </script>
 </body>
 </html>

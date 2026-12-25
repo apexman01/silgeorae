@@ -6,6 +6,6 @@ set -e
 cd "$(dirname "$0")/.."
 [ -d docs/beta/data ] || { echo "docs/beta 없음: 건너뜀"; exit 0; }
 for d in x master summary history; do rm -rf "docs/beta/data/$d"; cp -r "docs/gongryak/data/$d" "docs/beta/data/$d"; done
-rm -f docs/beta/data/x/all.json   # 아파트PT 단지 검색용(예전 사이트는 안 씀)
+rm -f docs/beta/data/x/all.json docs/beta/data/x/trade.json   # 아파트PT 단지 검색용(예전 사이트는 안 씀)
 cp docs/gongryak/data/jb.js docs/gongryak/data/rules.json docs/beta/data/
 echo "아파트 데이터로 복사 완료"

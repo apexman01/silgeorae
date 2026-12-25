@@ -12,6 +12,7 @@
  *  - cx_pool.json : 생활권 후보 전체 중 대표가 아닌 단지(zone_pool.json) — cx.json과 같은 지표, 내집마련 검색용
  *  - apt.json  : 아파트 지도·챗봇용 단지 목록 + 법정동 안 대략 위치(data/geo/seoul_dong_2015_simple.geojson)
  *  - gap.json  : 매전갭 화면용 — 오늘의 갭 + 하락기(22.08~23.12) 갭 복기 + 생활권별 갭 중간값
+ *  - trade.json: 거래 잘되는 아파트용 — 단지별 59·84㎡ 달마다 매매 건수
  *  - all.json  : 상승·하락·매전갭의 단지 검색용 — 서울 모든 단지(생활권 밖·작은 단지·거래 없는 K-apt 단지 포함)
  *       시세 = 4층 이상 매매(분양권·입주권 포함) 최근 12개월 중 최근 3건 중간값 (4층 이상이 없으면 전체 층)
  *       전고점 = 2021~2022년 일반 매매 최고가, 전저점 = 전고점 이후 일반 매매 최저가(2건 이상이면 가장 낮은 1건은 급매로 보고 제외)
@@ -232,7 +233,24 @@ function allRow(base, it, sale, jeon) {
     if (a && a.전고점) { o.pk = a.전고점.slice(0, 2); o.lo = a.전저점.slice(0, 2); } else o.w = a ? a.사이클.이유 : "매매없음";
     if (b.사유) o.x = 1;
   });
-  ALLROWS.push(r);
+  ALLROWS.push(r); tradeRow(r, sale);
+}
+/* 거래 잘되는 아파트(trade.html)용 trade.json: 59·84㎡ 달마다 일반 매매 건수(모든 층, 해제·직거래·분양권·입주권 제외) */
+const TRADES = new Map(), MIX = Object.fromEntries(months.map((m, i) => [m, i]));
+// 한 단지가 동 번호로 나뉘어 올라온 경우(옥수파크힐스101동~116동·117동~125동)는 같은 구·동·준공이면 합침
+const stem = n => n.replace(/\s*\(?\d+동\s*[~,∼].*$/, "") || n;
+const CNTED = new Set();   // 한 실거래 단지가 이름만 다른 두 줄(노원센트럴푸르지오·노원 센트럴푸르지오)에 들어 있으면 먼저 나온 줄(대표 단지)에서만 셈
+function tradeRow(r, sale) {
+  sale = sale.filter(x => !x[6] && !CNTED.has(r.g + x[0]));   // x[6] = 분양권·입주권
+  new Set(sale.map(x => x[0])).forEach(i => CNTED.add(r.g + i));
+  const c = { "59": [], "84": [] };
+  sale.forEach(x => { const A = Object.keys(AREAS_CX).find(a => x[1] >= AREAS_CX[a][0] && x[1] < AREAS_CX[a][1]), i = MIX[x[2]]; if (A && i != null) c[A][i] = (c[A][i] || 0) + 1; });
+  if (!c["59"].length && !c["84"].length) return;
+  const n = stem(r.n), k = [r.g, r.d, n, String(r.y || "").slice(0, 4)].join("|"), o = TRADES.get(k), tot = sale.length;
+  if (!o) return void TRADES.set(k, { id: r.id, n, g: r.g, d: r.d, h: r.h || null, s: [(r["59"] || {}).s || null, (r["84"] || {}).s || null], c, tot });
+  ["59", "84"].forEach((A, j) => { c[A].forEach((v, i) => { o.c[A][i] = (o.c[A][i] || 0) + v; }); if (!o.s[j]) o.s[j] = (r[A] || {}).s || null; });
+  if (tot > o.tot) { o.id = r.id; o.tot = tot; }
+  o.h = Math.max(o.h || 0, r.h || 0) || null;
 }
 function restRows(gu, D, byIdx, jbIdx) {   // 생활권 단지에 안 들어간 나머지
   const used = COVER[gu] || new Set(), kl = (KLIST[gu] || []).filter(k => !NOT_APT.test(k.name) && !/\d동$/.test(k.name.trim())), stems = NAMES.makeStems(gu, KLIST[gu]);
@@ -467,5 +485,13 @@ fs.writeFileSync(path.join(OUT, "cx_pool.json"), JSON.stringify({ ...meta, 월: 
 fs.writeFileSync(path.join(OUT, "all.json"), JSON.stringify({ ...meta, 월: undefined, 하락기: DOWN,
   설명: "상승·하락·매전갭 단지 검색용 서울 모든 단지. id=생활권 단지는 구|생활권|이름, 그 밖은 x|구|동|이름, 거래 없는 K-apt 단지는 k|코드. n=이름 q=검색명 g=구 z=생활권 d=법정동 y=준공 h=세대수 r=대표. t=[2021년 이후 매매, 하락기 매매, 최근 1년 매매, 최근 30일 매매, 2021년 이후 신규 전세](모든 평형). 59/84: s=시세 j=전세 n=1년 매매 m=30일 매매 d=하락기 매매 pk=전고점 lo=전저점 w=전고점 판단 불가 이유 b=[하락기 일반매매 건수, 신규전세 건수, 매매 중간값, 전세 중간값, 그 뒤 최고, 최고일] x=전세가 매매가 이상. a=이름이 달라 실거래와 연결하지 못한 K-apt 단지의 후보(같은 동이거나 이름이 비슷한 준공 ±1년).",
   단지: ALLROWS.map(({ kc, ...r }) => r) }));
+{
+  // 6년 동안 전체 세대의 60% 넘게 팔렸으면 세대수가 다른 차수와 잘못 이어진 것(상계중앙하이츠 142세대)이라 세대수를 비움
+  TRADES.forEach(t => { const n = [...t.c["59"], ...t.c["84"]].reduce((a, b) => a + (b || 0), 0); if (t.h && n > t.h * .6) { t.h = null; } });
+  const enc = a => Array.from(a, v => String.fromCharCode(48 + Math.min(v || 0, 78))).join("");   // 달마다 한 글자: 문자코드 − 48 = 건수
+  fs.writeFileSync(path.join(OUT, "trade.json"), JSON.stringify({ ...meta, 월: [months[0], months[months.length - 1]], 하락기: DOWN,
+    설명: "거래 잘되는 아파트(trade.html)용. 단지=[id, 이름, 구, 법정동, 세대수, 시세59, 시세84, 월별59, 월별84]. 월별은 첫 달부터 한 달에 한 글자(문자코드−48=건수), 끝의 거래 없는 달은 생략. 59=전용 50~70㎡, 84=70~95㎡. 해제·직거래·분양권·입주권 제외.",
+    단지: [...TRADES.values()].map(t => [t.id, t.n, t.g, t.d, t.h, t.s[0], t.s[1], enc(t.c["59"]), enc(t.c["84"])]) }));
+}
 fs.writeFileSync(path.join(OUT, "cx_zones.json"), JSON.stringify({ ...meta, 월: undefined, 설명: "cx.json 중 생활권 목록만(홈 화면용 경량판).", 생활권: ZONES }));
 console.log(`→ ${path.relative(ROOT, OUT)} (기준월 ${lastYm}) 생활권 ${ZONES.length}곳`);
