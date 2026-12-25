@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181b1a">
+<title>거래 잘되는 아파트 — 아파트PT</title>
+<meta name="description" content="하락기에도 잘 팔린 서울 아파트를 59㎡·84㎡ 거래량 순으로 보여 드려요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="아파트PT">
+<meta property="og:title" content="거래 잘되는 아파트 — 아파트PT">
+<meta property="og:description" content="하락기에도 잘 팔린 서울 아파트를 59㎡·84㎡ 거래량 순으로 보여 드려요.">
+<meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="img/icon-180.png?v=2">
+<script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="g.css?v=11">
+<link rel="stylesheet" href="m.css?v=2">
+<style>
+  .cu{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--sub)}.cu[hidden]{display:none}.cu .sl{flex:1}
+  .row .no{width:30px;font-size:17px}.row.t3 .no{color:var(--warn)}
+  .row .rt b{font-size:18px}
+  .tot{margin:18px 0 0;color:var(--txt);font-size:14px;line-height:1.6}.tot b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="pg">거래 잘되는 아파트</h1>
+  <p class="lead">거래가 많은 아파트는 팔고 싶을 때 팔기도 좋아요.</p>
+  <div class="fl"><select class="sl" id="gu" aria-label="구"></select><select class="sl" id="dong" aria-label="동"></select></div>
+  <div class="fl"><div class="sg" id="a" aria-label="평형"></div></div>
+  <div class="fl"><div class="sg" id="p" aria-label="기간"></div></div>
+  <div class="cu" id="cu" hidden><select class="sl" id="f" aria-label="시작 달"></select>~<select class="sl" id="t" aria-label="끝 달"></select></div>
+  <div class="fl"><select class="sl" id="so" aria-label="순서"></select><select class="sl" id="mx" aria-label="지금 시세"></select></div>
+  <p class="tot" id="tot" aria-live="polite"></p>
+  <ol class="rows" id="list"><li class="skel"></li></ol>
+  <button type="button" class="btn ghost mr" id="mr" hidden></button>
+  <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
+</main>
+<script src="g.js?v=14"></script>
+<script src="m.js?v=5"></script>
+<script>
+M.shell("trade");
+const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_trade", STEP = 30, MINH = 100;
+const S = Object.assign({ gu: "", d: "", a: "both", p: "down", f: null, t: null, so: "n", mx: "" }, G.store.get(K, {}));
+if (Q.gu != null) { S.gu = Q.gu; S.d = ""; S.mx = ""; } if (["both", "59", "84"].includes(Q.a)) S.a = Q.a; if (["down", "y1"].includes(Q.p)) S.p = Q.p;
+let D, MS = [], N = STEP;
+const sv = () => G.store.set(K, S), re = () => { N = STEP; sv(); draw(); };
+const cnt = (s, i, j) => { let n = 0; for (let k = i; k <= j && k < s.length; k++) n += s.charCodeAt(k) - 48; return n; };
+G.get("trade.json").then(d => {
+  D = d; for (let m = d.월[0]; m <= d.월[1]; m = m % 100 === 12 ? m + 89 : m + 1) MS.push(m);
+  if (!MS.includes(S.f)) S.f = d.하락기[0]; if (!MS.includes(S.t)) S.t = d.하락기[1];
+  const gus = [...new Set(d.단지.map(x => x[2]))].sort((a, b) => a.localeCompare(b, "ko")); if (S.gu && !gus.includes(S.gu)) S.gu = "";
+  $("gu").innerHTML = M.opt([["", "서울 전체"], ...gus.map(g => [g, g])], S.gu); $("gu").onchange = e => { S.gu = e.target.value; S.d = ""; dongs(); re(); }; dongs();
+  $("dong").onchange = e => { S.d = e.target.value; re(); };
+  M.seg("a", [["both", "59·84㎡ 같이"], ["59", "59㎡만"], ["84", "84㎡만"]], S.a, v => { S.a = v; re(); });
+  M.seg("p", [["down", `하락기<br>${G.ym(d.하락기[0])}~${G.ym(d.하락기[1])}`], ["y1", "최근<br>1년"], ["my", "기간<br>직접 고르기"]], S.p, v => { S.p = v; re(); });
+  const mo = MS.map(m => [m, `${Math.floor(m / 100)}년 ${m % 100}월`]);
+  ["f", "t"].forEach(k => { $(k).innerHTML = M.opt(mo, S[k]); $(k).onchange = e => { S[k] = +e.target.value; if (S.f > S.t) { const o = k === "f" ? "t" : "f"; S[o] = S[k]; $(o).value = S[k]; } re(); }; });
+  $("so").innerHTML = M.opt([["n", "거래 많은 순"], ["r", "세대수 대비 많은 순"]], S.so); $("so").onchange = e => { S.so = e.target.value; re(); };
+  $("mx").innerHTML = M.opt([["", "가격 제한 없음"], ...[5, 7, 9, 12, 15, 20, 30].map(v => [v, `지금 ${v}억 이하`])], S.mx); $("mx").onchange = e => { S.mx = e.target.value; re(); };
+  $("mr").onclick = () => { N += STEP; draw(); };
+  $("how").innerHTML = [
+    "국토교통부 매매 실거래를 계약한 달 기준으로 셌어요. <b>취소된 거래와 직거래, 분양권·입주권은 뺐어요.</b> 이것까지 세는 다른 앱보다 건수가 조금 적을 수 있어요.",
+    "<b>59㎡</b>는 전용 50~70㎡, <b>84㎡</b>는 70~95㎡ 거래예요. 더 작거나 큰 평형은 세지 않아요.",
+    `<b>세대수 대비</b>는 100세대마다 몇 건 팔렸는지예요. 세대수는 모든 평형을 합친 수이고, ${MINH}세대보다 작거나 세대수를 모르는 단지는 뺐어요.`,
+    "<b>지금 가격</b>은 최근 1년 거래로 계산한 시세예요. 시세를 못 내는 평형은 가격을 고르면 빠져요.",
+    `${G.ym(d.월[1])}은 아직 신고 중이라 건수가 더 늘 수 있어요.`].map(x => `<li>${x}</li>`).join("");
+  draw();
+}).catch(M.fail("list"));
+function dongs() {
+  const L = S.gu ? [...new Set(D.단지.filter(x => x[2] === S.gu).map(x => x[3]))].sort((a, b) => a.localeCompare(b, "ko")) : [];
+  if (!L.includes(S.d)) S.d = "";
+  $("dong").innerHTML = M.opt([["", S.gu ? "동 전체" : "구를 먼저 골라요"], ...L.map(d => [d, d])], S.d); $("dong").disabled = !S.gu;
+}
+function span() { return S.p === "down" ? D.하락기 : S.p === "y1" ? [MS[MS.length - 12], MS[MS.length - 1]] : [S.f, S.t]; }
+function draw() {
+  const [f, t] = span(), i = MS.indexOf(f), j = MS.indexOf(t), mx = S.mx ? S.mx * 1e4 : null; $("cu").hidden = S.p !== "my";
+  const use = (x, k) => S.a !== (k ? "59" : "84") && (!mx || x[5 + k] && x[5 + k] <= mx);
+  let L = D.단지.filter(x => (!S.gu || x[2] === S.gu) && (!S.d || x[3] === S.d)).map(x => { const a = use(x, 0) ? cnt(x[7], i, j) : 0, b = use(x, 1) ? cnt(x[8], i, j) : 0; return { x, a, b, n: a + b, r: x[4] ? (a + b) / x[4] * 100 : 0 }; }).filter(o => o.n && (S.so === "n" || o.x[4] >= MINH));
+  const key = S.so === "r" ? "r" : "n"; L.sort((p, q) => q[key] - p[key] || q.n - p.n || (q.x[4] || 0) - (p.x[4] || 0) || (p.x[1] < q.x[1] ? -1 : 1));
+  let rk = 0; L.forEach((o, k) => { if (!k || o[key] !== L[k - 1][key]) rk = k + 1; o.k = rk; });
+  const A = S.a === "both" ? "59·84㎡" : S.a + "㎡", W = S.d || S.gu || "서울";
+  $("tot").innerHTML = L.length ? `<b>${esc(W)}</b> · ${A} · ${G.ym(f)}~${G.ym(t)}<br>단지 ${L.length.toLocaleString()}곳에서 모두 <b>${L.reduce((s, o) => s + o.n, 0).toLocaleString()}건</b> 팔렸어요.` : "";
+  $("list").innerHTML = L.slice(0, N).map(o => { const x = o.x, pa = S.a !== "both" ? S.a : o.a > o.b ? "59" : "84";
+    const sub = S.so === "r" ? `모두 ${o.n}건` : S.a === "both" ? `59㎡ ${o.a} · 84㎡ ${o.b}` : "";
+    return `<li><a class="row${o.k <= 3 ? " t3" : ""}" href="${/^[xk]\|/.test(x[0]) ? "cycle.html?id=" + encodeURIComponent(x[0]) : M.apt(x[0], pa)}"><span class="no">${o.k}</span><span class="bd"><b>${esc(x[1])}</b><small>${S.gu ? "" : esc(x[2]) + " "}${esc(x[3])}${x[4] ? " · " + x[4].toLocaleString() + "세대" : ""}</small></span><span class="rt"><b>${S.so === "r" ? o.r.toFixed(1) + "건" : o.n.toLocaleString() + "건"}</b>${S.so === "r" ? `<small>100세대당 · ${sub}</small>` : sub ? `<small>${sub}</small>` : ""}</span></a></li>`; }).join("") || '<li class="empty">이 조건에 팔린 단지가 없어요.<br>기간이나 가격을 넓혀 보세요.</li>';
+  $("mr").hidden = L.length <= N; $("mr").textContent = `더 보기 (${Math.min(N, L.length)} / ${L.length.toLocaleString()})`;
+}
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ const M = (() => {
     { q: "어느 동네가 비싼가?", hint: "순위로", c: "b", i: "building", t: [["zones", "생활권 비교"], ["dong", "동별 순위"]] },
     { q: "내 돈이면 어디까지?", hint: "금액으로", c: "n", i: "wallet", t: [["level", "같은 돈 사다리"], ["gap", "매전갭"]] },
     { q: "새 아파트가 될 곳은?", hint: "재개발·재건축", c: "z", i: "zone", t: [["redev", "정비사업"]] },
+    { q: "거래 잘되는 아파트는?", hint: "거래량으로", c: "g", i: "star", w: 1, s: "하락기에도 잘 팔린 단지 순위", t: [["trade", "거래량 순위"]] },
   ];
   function shell(k) {
     G.shell("home", { back: "market.html" });

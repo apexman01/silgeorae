@@ -56,11 +56,11 @@
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
 <script src="g.js?v=14"></script>
-<script src="m.js?v=4"></script>
+<script src="m.js?v=5"></script>
 <script>
 M.shell("cycle");
 const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_cycle", p1 = v => G.pct(v), up = v => v > 0 ? "up" : v < 0 ? "down" : "";
-const S = Object.assign({ a: "84", cx: "break", gu: "", gs: "rec", id: null }, G.store.get(K, {})); if (Q.gu) S.gu = Q.gu; if (Q.id) S.id = Q.id;
+const S = Object.assign({ a: "84", cx: "break", gu: "", gs: "rec", id: null }, G.store.get(K, {})); if (Q.gu) S.gu = Q.gu; if (Q.id) S.id = Q.id; let SCR = 0;   // 다른 화면에서 단지를 골라 들어오면 그 단지 성적표로 내려 줌(한 번만)
 $("icS").innerHTML = G.I.search;
 const WN = { 신축: "신축·분양권만 거래", 신축입주권: "신축(입주권 시절 거래)", 입주권: "정비사업 진행 중", 거래부족: "거래 2건 미만", "저≥고": "저점이 전고점보다 높음" };
 let GU, C, CY, ALL = [], N = 20;
@@ -101,7 +101,7 @@ function list() {
 function rep() {
   if (!S.id) { $("rep").innerHTML = '<p class="sm">단지를 고르면 같은 생활권 평균과 비교해 드려요. 거래가 없는 단지도 찾을 수 있어요.</p>'; return; }
   $("rep").innerHTML = '<div class="skel"></div>'; const id = S.id;
-  M.all().then(d => { if (S.id !== id) return; const e = d.by[id]; if (e) card_(e, d); else { S.id = null; sv(); rep(); } }).catch(M.fail("rep"));
+  M.all().then(d => { if (S.id !== id) return; const e = d.by[id]; if (e) { card_(e, d); if (Q.id === id && !SCR) { SCR = 1; setTimeout(() => scrollTo(0, $("rep").getBoundingClientRect().top + scrollY - 70), 60); } } else { S.id = null; sv(); rep(); } }).catch(M.fail("rep"));
 }
 function card_(e, all) {
   const A = e[S.a] ? S.a : e["84"] ? "84" : e["59"] ? "59" : "", a = A && e[A], z = C.생활권.find(q => q.구 === e.g && q.이름 === e.z), w = all.하락기, span = `${G.ym(w[0])}~${G.ym(w[1])}`;
