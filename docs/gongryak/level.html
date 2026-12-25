@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=11">
+<link rel="stylesheet" href="g.css?v=12">
 <link rel="stylesheet" href="m.css?v=2">
 <style>
   .ptop li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--gl)}.ptop li:last-child{border:0;padding-bottom:0}
@@ -55,8 +55,8 @@
     <li><b>생활권 순위</b> = 대표 단지 84㎡ 시세의 중간값 순, 또는 대장 단지 가격 순.</li><li><b>내 호가</b>는 직접 적은 값이고 이 기기에만 저장돼요.</li></ul></div></details>
 </main>
 <script src="cap.js?v=2"></script>
-<script src="g.js?v=16"></script>
-<script src="m.js?v=7"></script>
+<script src="g.js?v=17"></script>
+<script src="m.js?v=8"></script>
 <script>
 M.shell("level");
 const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_level", HK = "gongryak_hoga";
@@ -67,7 +67,7 @@ $("icS").innerHTML = G.I.search;
 const cx = () => S.m === "cx", gap = () => S.m === "gap" || cx() && S.cv === "gap", A = () => cx() ? S.ca : S.a, rk = z => z[S.rk + "순위"] || null, r9 = z => rk(z) || 999, mn = d => Math.floor(d / 100) * 12 + d % 100;
 Promise.all([G.get("cx.json"), M.rules()]).then(([c, R]) => {
   C = c; const b = G.budget(R); BG = b ? Math.floor(b / 1e3) / 10 : null;
-  if (BG && S.bp !== BG) { S.bp = BG; if (!(+Q.p > 0)) { S.ps = BG; if (!Q.id) S.m = "sale"; } } if (S.ps == null) S.ps = 10;   // 1분 PT의 예산이 바뀌면 새 예산으로 시작
+  if (BG && S.bp !== BG) { S.bp = BG; if (!(+Q.p > 0)) { S.ps = BG; if (!Q.id) S.m = "sale"; } } if (!BG && S.bp) { if (S.ps === S.bp && !(+Q.p > 0)) S.ps = 10; delete S.bp; } if (S.ps == null) S.ps = 10;   // 1분 PT의 예산이 바뀌면 새 예산으로 시작
   c.생활권.forEach(z => ((c.단지[z.구] || {})[z.이름] || []).forEach(x => ["59", "84"].forEach(a => { if (x[a] && x[a].시세 && x[a].시세근거) IT.push({ z, x, a, d: x[a], id: `${z.구}|${z.이름}|${x.이름}`, k: `${z.구}|${z.이름}|${x.이름}|${a}` }); })));
   const seen = new Set(), U = IT.filter(o => !seen.has(o.id) && seen.add(o.id));
   M.search("q", "sg", U.map(o => ({ id: o.id, n: o.x.이름, q: o.x.검색명, s: `${o.z.구} ${o.z.이름}` })), id => { S.id = id; if (!IT.some(o => o.k === id + "|" + S.ca)) S.ca = IT.find(o => o.id === id).a; ctl(); });

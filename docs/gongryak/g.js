@@ -199,10 +199,22 @@ const G = (() => {
   const naver = name => "https://m.land.naver.com/search/result/" + encodeURIComponent(name);
 
   // 내 예산(만원): 1분 PT에 넣은 값(gongryak_cap) 전체 — 기타 대출·월 상환·금리·갈아타기까지 — 로 계산. 입력이 모자라면 null
-  function budget(R) { const IN = store.get("gongryak_cap", null); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
+  // 끔=true면 금액은 남겨 두고 1분 PT 밖에서는 없는 것처럼 봄. all=true는 1분 PT에서 바로 넘어온 화면처럼 꺼져 있어도 쓸 때
+  const CAPK = "gongryak_cap", capRaw = () => store.get(CAPK, null) || {}, capHas = () => { const c = capRaw(); return !!(+c.소득 > 0 && (c.갈 ? +c.매도 > 0 : +c.자본 > 0)); };
+  const capOff = () => !!capRaw().끔 && capHas(), cap = all => { const c = store.get(CAPK, null); return c && c.끔 && !all ? null : c; };
+  function capSet(on) { const c = capRaw(); if (on) delete c.끔; else c.끔 = true; store.set(CAPK, c); capSig = sig(); toast(on ? "내 예산을 다른 화면에도 반영해요" : "다른 화면에는 반영하지 않아요"); }
+  function capClear() {   // 보기 방식·평형만 남기고 금액은 모두 지움
+    if (!confirm("넣은 현금·소득·대출 금액을 모두 지울까요?\n다른 화면에 나오던 내 예산도 함께 사라져요.")) return false;
+    const c = capRaw(), n = {}; ["A", "보기"].forEach(k => { if (c[k]) n[k] = c[k]; }); store.set(CAPK, n); capSig = sig(); toast("내 예산을 지웠어요"); return true;
+  }
+  const capSw = () => `<button class="csw" type="button" role="switch" aria-checked="${!capOff()}"><span><b>다른 화면에도 반영</b><small>${capOff() ? "꺼짐 · 금액은 남아 있고 이 결과만 볼 수 있어요" : "켜짐 · 지도·단지 비교·담은 단지 등에 나와요"}</small></span><i></i></button>`;
+  // 뒤로 가기로 돌아온 화면에 옛 예산이 남아 있으면 새로 그림
+  const sig = () => JSON.stringify(store.get(CAPK, null)); let capSig = sig();
+  addEventListener("pageshow", e => { if (e.persisted && capSig !== sig()) location.reload(); });
+  function budget(R, all) { const IN = cap(all); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
   // 로그인·계정 저장(sync.js)
   addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("firebase-config.js?v=1", () => ad("sync.js?v=3")); });
   // 구 시세 1년 변화: 신고가 끝난 달(현재월)의 값과 열두 달 전 값 (마지막 달은 신고 중이라 안 씀)
   const yoy = (g, s) => { const i = g.월.indexOf(s.현재월), p = i >= 12 ? s.매매[i - 12] : null; return { p, v: p && s.현재 ? (s.현재 / p - 1) * 100 : null }; };
-  return { changed, budget, yoy, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, trades, priceAt, raw, getM, naver };
+  return { changed, budget, cap, capOff, capSet, capClear, capSw, yoy, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, trades, priceAt, raw, getM, naver };
 })();

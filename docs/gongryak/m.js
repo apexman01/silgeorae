@@ -75,7 +75,7 @@ const M = (() => {
   const same = (x, by) => x.a ? `<p>이 이름으로 연결된 실거래가 없어요. 실거래 자료에는 <b>다른 이름</b>으로 올라 있을 수 있어요. 가까운 이름이나 같은 동에서 비슷한 때 지은 단지예요.</p><div class="act">${x.a.map(id => by[id]).filter(Boolean).map(y => `<button type="button" data-go="${esc(y.id)}">${esc(y.n)}${y.y ? ` (${String(y.y).slice(0, 4)})` : ""}</button>`).join("")}</div>` : "<p>2021년 이후 이 단지의 매매·전세 실거래를 찾지 못했어요.</p>";
   const rules = () => fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null);
   // 내 가용 현금(만원): 1분 PT에 넣은 값
-  const cash = R => { try { const c = CAP.cashOf(R, G.store.get("gongryak_cap", null) || {}); return c > 0 ? Math.round(c * 1e4) : null; } catch (e) { return null; } };
+  const cash = R => { try { const c = CAP.cashOf(R, G.cap() || {}); return c > 0 ? Math.round(c * 1e4) : null; } catch (e) { return null; } };
   const apt = (id, a) => `apt.html?id=${encodeURIComponent(id)}${a ? "&a=" + a : ""}`, zone = (g, z) => `zone.html?g=${encodeURIComponent(g)}&z=${encodeURIComponent(z)}`;
   const saveBtn = (id, a) => { const on = G.isSaved(id); return `<button type="button" data-sv="${esc(id)}" data-a="${a}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "★ 담았어요" : "☆ 이 단지 담기"}</button>`; };
   document.addEventListener("click", e => { const b = e.target.closest("[data-sv]"); if (!b) return; const on = G.toggleSave(b.dataset.sv, b.dataset.a); G.toast(on ? "담은 단지에 넣었어요" : "담은 단지에서 뺐어요"); document.querySelectorAll("[data-sv]").forEach(q => { if (q.dataset.sv === b.dataset.sv) q.outerHTML = saveBtn(q.dataset.sv, q.dataset.a); }); });

@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=11">
+<link rel="stylesheet" href="g.css?v=12">
 <link rel="stylesheet" href="m.css?v=2">
 <style>
   .dc{padding:0;overflow:hidden;border-left:4px solid var(--c);scroll-margin-top:66px}
@@ -40,8 +40,8 @@
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
 <script src="cap.js?v=2"></script>
-<script src="g.js?v=16"></script>
-<script src="m.js?v=7"></script>
+<script src="g.js?v=17"></script>
+<script src="m.js?v=8"></script>
 <script>
 M.shell("dong");
 const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_dong", BAND = { 20: [50, 70], 30: [70, 95], 40: [95, 999] };
@@ -55,8 +55,9 @@ Promise.all([G.getM("zone_pool.json"), G.get("gu.json"), G.apts(), M.rules()]).t
   $("gu").innerHTML = M.opt(gus.map(x => [x, x]), S.gu); $("gu").onchange = e => { S.gu = e.target.value; load(); };
   M.seg("a", [["20", "20평대<br>50~70㎡"], ["30", "30평대<br>70~95㎡"], ["40", "40평대+<br>95㎡ 이상"]], S.a, v => { S.a = v; OP = {}; sv(); draw(); });
   M.seg("so", [["rank", "비싼 순"], ["zone", "생활권별"]], S.so, v => { S.so = v; sv(); draw(); });
+  const bv = BUD ? Math.floor(BUD / 1e3) / 10 : ""; if (S.mb && S.mb !== bv) { if (S.mx === S.mb) S.mx = bv; S.mb = bv; }   // 예산이 바뀌거나 꺼지면 예산 거르기도 같이
   fil(); [["mx", v => v ? +v : ""], ["hh", Number], ["jr", Number]].forEach(([k, f]) => $(k).onchange = e => { S[k] = f(e.target.value); OP = {}; sv(); draw(); });
-  if (BUD) { $("mine").hidden = false; $("mine").textContent = `내 예산 ${eok(BUD)} 이하만`; $("mine").onclick = () => { const v = Math.floor(BUD / 1e3) / 10; S.mx = S.mx === v ? "" : v; fil(); sv(); draw(); }; }
+  if (BUD) { $("mine").hidden = false; $("mine").textContent = `내 예산 ${eok(BUD)} 이하만`; $("mine").onclick = () => { const v = Math.floor(BUD / 1e3) / 10; S.mx = S.mx === v ? "" : v; S.mb = v; fil(); sv(); draw(); }; }
   $("how").innerHTML = [`<b>최고가</b> = 최근 12개월(${G.ym(from)}~${G.ym(last)}) 일반 매매 중 가장 비싼 거래. 분양권·입주권·해제·직거래는 뺐어요.`, "<b>전세</b> = 같은 평형대 신규 전세 최근 3건의 중간값.", "<b>전세가율</b> = 전세 ÷ 최고가. 시세 기준으로 계산하는 단지 화면과는 값이 달라요.", "생활권 안 80세대 이상 단지만 담았어요."].map(x => `<li>${x}</li>`).join("");
   $("list").onclick = e => { const b = e.target.closest("button[data-d]"); if (!b) return; OP[b.dataset.d] = !OP[b.dataset.d]; draw(); };
   $("jp").onclick = e => { const b = e.target.closest("button"); if (b) document.getElementById("d-" + b.dataset.d).scrollIntoView({ behavior: "smooth" }); };

@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=11">
+<link rel="stylesheet" href="g.css?v=12">
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=sg6ebsfsa3"></script>
 <style>
   .mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0}
@@ -127,7 +127,7 @@
   <span class="grip" aria-hidden="true"></span>
 </aside>
 <script src="cap.js?v=2"></script>
-<script src="g.js?v=16"></script>
+<script src="g.js?v=17"></script>
 <script>
 G.shell("map", /[?&](bud|id|g)=/.test(location.search) ? { back: "index.html" } : {});
 const { $, esc, eok, I } = G;
@@ -239,7 +239,7 @@ function stop() { if (PLAY) { clearInterval(PLAY); PLAY = null; paint(); } }
 // ══════════ 단지 지도 (네이버 지도) ══════════
 const NV = window.naver && naver.maps;
 window.navermap_authFailure = () => { $("hint").textContent = "네이버 지도 인증 실패 · aptpt.kr에서 열어 주세요"; };
-let MAP = null, LAYER = null, D = null, BUD = null, SELID = null, GOTO = null, PINHIT = 0;
+let MAP = null, LAYER = null, D = null, BUD0 = null, BUD = null, SELID = null, GOTO = null, PINHIT = 0;
 const LL = (la, lo) => new naver.maps.LatLng(la, lo);
 function Layer() { this.el = document.createElement("div"); this.items = []; }
 if (NV) {
@@ -271,8 +271,8 @@ function aptInit() {
   naver.maps.Event.addListener(MAP, "click", () => { if (Date.now() - PINHIT > 400) closeSheet(); });
   Promise.all([G.apts(), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
     D = a.단지.filter(x => x.la);
-    BUD = G.budget(R);
-    $("fBud").textContent = BUD ? `내 예산 ${eok(BUD)}` : "내 예산";
+    BUD = G.budget(R, Q.bud); BUD0 = G.budget(R, true);
+    budT();
     if (Q.id) { const r = a.byId[Q.id]; if (r && r.la) { MAP.setZoom(15, false); MAP.setCenter(LL(r.la, r.lo)); SELID = r.id; } }
     else if (GOTO) goGu(GOTO);
     else if (Q.bud && BUD) goBud();
@@ -280,6 +280,7 @@ function aptInit() {
   });
 }
 function goGu(g) { const L = D.filter(x => x.g === g); GOTO = null; if (!L.length) return; MAP.setZoom(14, false); MAP.setCenter(LL(L.reduce((s, x) => s + x.la, 0) / L.length, L.reduce((s, x) => s + x.lo, 0) / L.length)); }
+const budT = () => $("fBud").textContent = BUD ? `내 예산 ${eok(BUD)}` : "내 예산";
 function goBud() {   // 예산 안 단지가 가장 많이 모인 곳(반경 약 2km)
   const L = D.filter(r => price(r) && price(r) <= BUD); let best = null, n = 0;
   L.forEach(p => { const k = L.reduce((s, q) => s + (Math.abs(q.la - p.la) < .018 && Math.abs(q.lo - p.lo) < .023), 0); if (k > n) { n = k; best = p; } });
@@ -297,13 +298,13 @@ function pass(r) {
 document.querySelector(".fl").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.v) { S.a = b.dataset.v; }
-  else if (b.dataset.f) { if (b.dataset.f === "bud" && !BUD) { location.href = "plan.html"; return; } S.f[b.dataset.f] = !S.f[b.dataset.f]; }
+  else if (b.dataset.f) { if (b.dataset.f === "bud" && !BUD) { if (!BUD0) { location.href = "plan.html"; return; } G.capSet(true); BUD = BUD0; budT(); S.f.bud = false; } S.f[b.dataset.f] = !S.f[b.dataset.f]; }
   save(); draw();
 };
 function draw() {
   if (!MAP || !D || !LAYER.getProjection()) return;
   [...$("aA").children].forEach(b => b.classList.toggle("on", b.dataset.v === S.a));
-  document.querySelectorAll(".fl .ch").forEach(b => b.classList.toggle("on", !!S.f[b.dataset.f]));
+  document.querySelectorAll(".fl .ch").forEach(b => b.classList.toggle("on", !!S.f[b.dataset.f] && (b.dataset.f !== "bud" || !!BUD)));
   const b = MAP.getBounds(), sw = b.getSW(), ne = b.getNE(), z = MAP.getZoom();
   const inV = r => r.la >= sw.lat() && r.la <= ne.lat() && r.lo >= sw.lng() && r.lo <= ne.lng();
   const L = D.filter(r => inV(r) && pass(r)).sort((a, b) => (b.id === SELID) - (a.id === SELID) || (b.r || 0) - (a.r || 0) || (b.h || 0) - (a.h || 0));

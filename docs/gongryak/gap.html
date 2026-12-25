@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=11">
+<link rel="stylesheet" href="g.css?v=12">
 <link rel="stylesheet" href="m.css?v=2">
 <style>
   .gx{padding:15px 16px;margin:10px 0}
@@ -52,8 +52,8 @@
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
 <script src="cap.js?v=2"></script>
-<script src="g.js?v=16"></script>
-<script src="m.js?v=7"></script>
+<script src="g.js?v=17"></script>
+<script src="m.js?v=8"></script>
 <script>
 M.shell("gap");
 const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_gap";
@@ -134,7 +134,7 @@ function card(r) {
 }
 function draw() {
   const { q, lack } = rows(), L = S.lk && S.m === "bt" ? q.concat(lack) : q;
-  $("sum").innerHTML = S.m === "today" ? `${S.a}㎡ 단지 <b>${q.length.toLocaleString()}곳</b>${S.st.today === "mine" ? (CASH ? ` · 내 현금 ${eok(CASH)} 이하, 생활권 순위 높은 순` : ` · <a href="plan.html">1분 PT에 내 돈을 넣으면</a> 되는 곳만 골라 드려요`) : ""}` : `${G.ym(D.복기구간[0])}~${G.ym(D.복기구간[1])}에 샀다고 가정 · <b>${q.length.toLocaleString()}곳</b>${lack.length ? ` · 거래 부족 ${lack.length.toLocaleString()}곳` : ""}`;
+  $("sum").innerHTML = S.m === "today" ? `${S.a}㎡ 단지 <b>${q.length.toLocaleString()}곳</b>${S.st.today === "mine" ? (CASH ? ` · 내 현금 ${eok(CASH)} 이하, 생활권 순위 높은 순` : G.capOff() ? " · 내 예산 반영을 꺼 두었어요" : ` · <a href="plan.html">1분 PT에 내 돈을 넣으면</a> 되는 곳만 골라 드려요`) : ""}` : `${G.ym(D.복기구간[0])}~${G.ym(D.복기구간[1])}에 샀다고 가정 · <b>${q.length.toLocaleString()}곳</b>${lack.length ? ` · 거래 부족 ${lack.length.toLocaleString()}곳` : ""}`;
   $("list").innerHTML = L.slice(0, N).map(card).join("") || '<p class="empty">조건에 맞는 단지가 없어요. 갭 크기나 지역을 넓혀 보세요.</p>';
   $("more").hidden = L.length <= N; $("more").textContent = `더 보기 (${(L.length - N).toLocaleString()}곳 남음)`;
 }

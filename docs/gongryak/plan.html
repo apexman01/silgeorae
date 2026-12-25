@@ -17,7 +17,7 @@
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("gongryak_theme"))}catch(e){}})()||"dark"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="g.css?v=11">
+<link rel="stylesheet" href="g.css?v=12">
 <style>
   /* 한 화면에 질문 하나 */
   .pr{display:flex;align-items:center;gap:10px;margin:12px 0 0;color:var(--sub);font:600 13px/1 var(--num)}
@@ -46,7 +46,7 @@
   @media(prefers-reduced-motion:no-preference){.q:not([hidden]){animation:qi .22s ease-out}@keyframes qi{from{opacity:0;transform:translateX(14px)}}}
   #out.nil #big~*,#out.nil .vw{display:none!important}
   .kdesc{margin:10px 0 0;color:var(--sub);font-size:12.5px;line-height:1.55}
-  .kdesc:has(.bf:empty){margin:0}
+  body.brief .kdesc:has(.bf:empty){margin:0}
   .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .two .field{margin-bottom:10px}
   .two .inp input{font-size:16px}
@@ -76,11 +76,7 @@
   .why b{color:var(--ink)}
   .warn{border-color:var(--bl);background:var(--bc);color:var(--bt)}.warn b{color:var(--bt)}
   .good{border-color:var(--gl);background:var(--gc);color:var(--gt)}.good b{color:var(--gt)}
-  .nav{position:sticky;top:54px;z-index:15;margin:18px -18px 0;padding:8px 18px;background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
-  .nav .chips{margin:0;padding:0;flex:1}
-  .nav .chips button{min-height:32px;padding:0 11px;font-size:13px}
-  .nav .seg button{min-width:52px;min-height:30px;font-size:12.5px}
-  section.sx{scroll-margin-top:120px}#s-res{scroll-margin-top:66px}
+  section.sx{scroll-margin-top:66px}#s-res{scroll-margin-top:66px}
   /* 쉽게 풀어보기 */
   .fs{margin:12px 0;padding:16px 16px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
   .fs .sh{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--ink);font-weight:700;font-size:15.5px}
@@ -111,13 +107,12 @@
   .ans{padding:14px;border-radius:12px;background:var(--gc);border:1px solid var(--gl);color:var(--gt);font-size:14.5px;line-height:1.75}
   .ans b{color:var(--gt);font-family:var(--num)}
   /* 보기 방식: 결과 바로 위 큰 전환 버튼 */
-  .nav .tob{flex:none;min-height:32px;padding:0 11px;border:1px solid var(--acc);border-radius:999px;background:none;color:var(--acc);font-size:12.5px;font-weight:700}
   .mb{display:flex;align-items:center;gap:12px;width:100%;margin:20px 0 0;padding:15px 16px;border:1px solid var(--acc);border-radius:var(--r);background:var(--gc);color:var(--gt);text-align:left}
   .mb span{flex:1;min-width:0;font-size:12.5px;line-height:1.5}.mb b{display:block;color:var(--gt);font-size:15.5px}
   .mb::after{content:"";flex:none;width:9px;height:9px;margin-right:3px;border:solid var(--gt);border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translateY(-3px)}
   a.t3{color:inherit}
   /* 핵심만: 결과 숫자·꼭 알 주의·생활권 3곳·저장만 */
-  body.brief .ex,body.brief .nav,body.brief .rate,body.brief #s-flow,body.brief #s-goal,body.brief #s-apt,body.brief #calcB,body.brief .dt{display:none}
+  body.brief .ex,body.brief .rate,body.brief #s-flow,body.brief #s-goal,body.brief #s-apt,body.brief #calcB,body.brief .dt{display:none}
   body:not(.brief) .bf{display:none}
   body.brief .seghd{margin-top:26px}body.brief .links{margin-top:10px}
   /* 생애최초 표 */
@@ -198,6 +193,7 @@
     <div id="s-res" style="height:14px"></div>
     <div class="vw" id="view" role="group" aria-label="결과 보기 방식"><button type="button" data-v="b"><b>핵심만</b><small>가격·생활권만 빠르게</small></button><button type="button" data-v="d"><b>자세히</b><small>이유와 단지까지 전부</small></button></div>
     <div class="big" id="big"></div>
+    <div id="capSw"></div>
     <div class="rate"><span>금리 바꿔 보기</span><div class="chips" id="rateC"></div></div>
     <div id="notes"></div>
     <details class="more" id="more" style="margin:12px 0 0"><summary>조건 더 넣기 <em id="moreE"></em></summary><form class="in" id="f2" autocomplete="off" novalidate>
@@ -206,11 +202,6 @@
       <label class="field"><span>대출 금리 가정</span><div class="inp"><input id="rt" inputmode="decimal" placeholder="기본 4"><em>%</em></div></label>
       <button class="btn solid" type="submit" style="margin-bottom:12px">다시 계산하기</button>
     </form></details>
-
-    <div class="nav" id="nav">
-      <div class="chips" id="navC"></div>
-      <button class="tob" type="button" id="toB">핵심만</button>
-    </div>
 
     <section class="sx" id="s-flow">
       <h2 class="sec">쉽게 풀어보기 <span class="more" style="color:var(--sub);font-weight:400">내 돈이 어디에 쓰이는지</span></h2>
@@ -264,7 +255,7 @@
   <footer class="foot" id="foot">대출: LTV·스트레스 DSR·수도권 주담대 한도, 30년 원리금균등 가정<br>세금: 1주택 취득세·지방교육세, 중개보수(부가세 포함) 반영 · 참고용, 최종 확인은 은행·세무사</footer>
 </main>
 <script src="cap.js?v=2"></script>
-<script src="g.js?v=16"></script>
+<script src="g.js?v=17"></script>
 <script>
 G.shell("home", { back: "index.html" });
 const { $, esc, eok, I } = G;
@@ -317,13 +308,13 @@ function kindUI() {
 function trail() {
   const L = steps(), at = CUR.s === "out" ? L.length : L.indexOf(CUR.s);
   const T = { kind: { 일반: "일반 구입", 첫: "생애 첫 집", 갈: "갈아타기" }[kindOf()], swap: `매도 ${IN.매도}억${IN.잔대 > 0 ? ` · 대출 ${IN.잔대}억` : ""}`, cash: IN.자본 > 0 ? `현금 ${IN.자본}억` : "현금 없음", inc: `소득 ${manS(IN.소득 || 0)}` };
-  $("tr").innerHTML = L.slice(0, at).map(k => `<button type="button" data-s="${k}" aria-label="${esc(T[k])} 고치기">${esc(T[k])}${PEN}</button>`).join("") + (CUR.s === "out" ? '<button class="re" type="button" id="rst">처음부터</button>' : "");
+  $("tr").innerHTML = L.slice(0, at).map(k => `<button type="button" data-s="${k}" aria-label="${esc(T[k])} 고치기">${esc(T[k])}${PEN}</button>`).join("") + (CUR.s === "out" ? '<button class="re" type="button" id="rst">예산 지우기</button>' : "");
   $("prB").innerHTML = CUR.s === "out" ? "" : L.map((_, i) => `<i class="${i <= at ? "on" : ""}"></i>`).join("");
   $("prN").textContent = CUR.s === "out" ? "" : `${at + 1} / ${L.length}`;
 }
 $("tr").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.id === "rst") { if (!confirm("입력한 현금·소득·대출 값을 모두 지우고 처음부터 할까요?")) return; IN = IN.보기 ? { A: AREA, 보기: IN.보기 } : { A: AREA }; save(); fill(); RES = null; $("more").open = false; return go({ s: "kind" }); }
+  if (b.id === "rst") { if (!G.capClear()) return; IN = G.store.get(CK, null) || {}; fill(); RES = null; $("more").open = false; return go({ s: "kind" }); }
   const s = b.dataset.s; go({ s, q: done() ? [] : steps().slice(steps().indexOf(s) + 1) });
 };
 // 화면 바꾸기. 휴대폰 뒤로 가기는 바로 앞 질문으로
@@ -333,7 +324,7 @@ function go(st, how) {
   document.querySelectorAll(".q").forEach(q => q.hidden = q.dataset.s !== st.s);
   $("nx").hidden = $("priv").hidden = st.s === "kind"; $("nx").style.display = st.s === "kind" ? "none" : "";
   $("nxB").textContent = st.q && st.q.length ? "다음" : "결과 보기"; fill(); trail();
-  if (out) { if (R) run(false); if (how !== "first") scrollTo(0, 0); return; }
+  if (out) { capUI(); if (R) run(false); if (how !== "first") scrollTo(0, 0); return; }
   if (how === "first") return; scrollTo(0, 0);
   const f = { swap: "sell", cash: "cash", inc: "inc" }[st.s];   // 휴대폰은 자판이 버튼을 가리지 않게 제목에만 초점
   (f && matchMedia("(pointer:fine)").matches ? $(f) : document.querySelector(`.q[data-s="${st.s}"] h2`)).focus({ preventScroll: true });
@@ -399,7 +390,7 @@ function run(scroll) {
   $("big").innerHTML = `<small>살 수 있는 최대 가격</small><b>${eok(MAX)}</b><span>대출을 막은 건 <b>${esc(by)}</b>이에요.</span>
     <div class="kv"><div><small>은행 대출</small><b>${W(b.대출)}</b></div><div><small>내 돈 (세금 포함)</small><b>${W(b.필요현금)}</b></div><div><small>남는 돈</small><b>${W(RES.left)}</b></div></div>
     <div class="mon"><small>매달 갚을 돈<br>금리 ${pctS(rate)} · ${D.만기년}년 원리금균등</small><b>약 ${Math.round(monthly).toLocaleString()}<em>만원</em></b></div>`;
-  rateChips(); notes(); flow(); goal(); zones(); apts(); calc(); img(); nav();
+  rateChips(); notes(); flow(); goal(); zones(); apts(); calc(); img();
   links();
   if (scroll) $("s-res").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -554,21 +545,17 @@ function calc() {
     <p class="mute">규칙 기준일 ${esc(R.기준일)} · 참고용이며 최종 확인은 은행·세무사에서 하세요. 입력값은 이 기기에만 저장돼요.</p>`;
 }
 
-/* 목차 칩 + 보기 방식 */
-function nav() {
-  const S = [["s-res", "결과"], ["s-flow", "풀어보기"], ["s-goal", "가고 싶은 집"], ["s-zone", "생활권"], ["s-apt", "단지"], ["s-img", "이미지"], ["s-calc", "계산 내역"]];
-  $("navC").innerHTML = S.map(([id, t]) => `<button type="button" data-id="${id}">${t}</button>`).join("");
-  $("navC").onclick = e => { const b = e.target.closest("button"); if (b) $(b.dataset.id).scrollIntoView({ behavior: "smooth", block: "start" }); };
-}
+/* 보기 방식 */
 // 처음엔 핵심만. 직접 고른 방식(IN.보기)은 기억 — 예전 값 IN.v는 고르지 않아도 '자세히'로 저장돼 있어 쓰지 않음
 function view(v) {
   document.body.classList.toggle("brief", v !== "d"); [...$("view").children].forEach(b => { const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   if (v !== "d" && IMG !== "s") { IMG = "s"; img(); }   // 핵심만에서는 소득·자본이 안 나오는 요약 이미지만
 }
 const setView = (v, to) => { IN.보기 = v; delete IN.v; save(); view(v); if (to) $(to).scrollIntoView({ block: "start" }); };
+function capUI() { $("capSw").innerHTML = G.capSw(); }   // 다른 화면에 반영: 끄면 IN.끔
+$("capSw").onclick = e => { if (!e.target.closest("button")) return; G.capSet(G.capOff()); IN = G.store.get(CK, null) || IN; capUI(); };
 $("view").onclick = e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); };
 $("toD").onclick = () => setView("d", "s-flow");
-$("toB").onclick = () => setView("b", "s-res");
 view(IN.보기 || "b");
 
 /* 결과 이미지 (1080×1350) */
