@@ -201,5 +201,7 @@ const G = (() => {
   function budget(R) { const IN = store.get("gongryak_cap", null); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
   // 로그인·계정 저장(sync.js)
   addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("firebase-config.js?v=1", () => ad("sync.js?v=3")); });
-  return { changed, budget, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, trades, priceAt, raw, getM, naver };
+  // 구 시세 1년 변화: 신고가 끝난 달(현재월)의 값과 열두 달 전 값 (마지막 달은 신고 중이라 안 씀)
+  const yoy = (g, s) => { const i = g.월.indexOf(s.현재월), p = i >= 12 ? s.매매[i - 12] : null; return { p, v: p && s.현재 ? (s.현재 / p - 1) * 100 : null }; };
+  return { changed, budget, yoy, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, trades, priceAt, raw, getM, naver };
 })();

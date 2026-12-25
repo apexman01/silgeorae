@@ -53,16 +53,16 @@
   <ul class="rows" id="list"><li><div class="skel"></div></li></ul>
   <footer class="foot"><a href="terms.html">이용 안내·개인정보</a></footer>
 </main>
-<script src="cap.js?v=1"></script>
-<script src="g.js?v=14"></script>
+<script src="cap.js?v=2"></script>
+<script src="g.js?v=15"></script>
 <script>
 G.shell("me");
 const { $, esc, eok, I } = G;
-let AP, MAXB = null;
+let AP, R0 = null, IN0 = null, MAXB = null;
 Promise.all([G.apts(), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null)]).then(([a, R]) => {
-  AP = a;
+  AP = a; R0 = R;
   const IN = G.store.get("gongryak_cap", null);
-  MAXB = G.budget(R);
+  IN0 = IN; MAXB = G.budget(R);
   $("bud").innerHTML = MAXB
     ? `<a class="big" href="plan.html" style="display:block"><small>내 예산 · ${IN.갈 ? "갈아타기 · " : ""}현금 ${Math.round(CAP.cashOf(R, IN) * 100) / 100}억 · 소득 ${(+IN.소득).toLocaleString()}만</small><b>${eok(MAXB)}</b><span>까지 살 수 있어요. 바꾸려면 눌러서 1분 공략으로 →</span></a>`
     : `<a class="big brown" href="plan.html" style="display:block"><small>아직 예산이 없어요</small><b>1분 공략</b><span>예산을 넣으면 담은 단지마다 남는 돈·부족한 돈이 나와요 →</span></a>`;
@@ -81,10 +81,10 @@ function render() {
   }
   $("list").innerHTML = S.map(({ s, x }) => {
     const A = x[s.area] && x[s.area][0] ? s.area : G.defA(x), p = x[A] && x[A][0];
-    const diff = MAXB && p ? MAXB - p : null;
+    const diff = MAXB && p ? CAP.room(R0, IN0, p) : null;   // 사고 남는 현금
     return `<li class="li"><a class="row" href="apt.html?id=${encodeURIComponent(x.id)}&a=${A}">
       <span class="bd"><b>${esc(x.n)}</b><small>${esc(x.g)} · ${esc(x.z)} · ${A}㎡</small></span>
-      <span class="rt"><b>${eok(p)}</b>${diff != null ? `<small class="${diff >= 0 ? "down" : "up"}">${diff >= 0 ? eok(diff) + " 여유" : eok(-diff) + " 부족"}</small>` : `<small class="mute">전세 ${eok(x[A] && x[A][1])}</small>`}</span></a>
+      <span class="rt"><b>${eok(p)}</b>${diff != null ? `<small class="${diff >= 0 ? "down" : "up"}">현금 ${diff >= 0 ? (diff ? eok(diff) + " 여유" : "딱 맞음") : eok(-diff) + " 부족"}</small>` : `<small class="mute">전세 ${eok(x[A] && x[A][1])}</small>`}</span></a>
       <div class="sn" data-k="${esc(key(s, A))}"></div>
       <button class="del" type="button" data-id="${esc(x.id)}" aria-label="${esc(x.n)} 빼기">×</button></li>`;
   }).join("");

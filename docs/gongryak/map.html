@@ -126,15 +126,17 @@
   <iframe id="pF" title="단지 화면"></iframe>
   <span class="grip" aria-hidden="true"></span>
 </aside>
-<script src="cap.js?v=1"></script>
-<script src="g.js?v=14"></script>
+<script src="cap.js?v=2"></script>
+<script src="g.js?v=15"></script>
 <script>
-G.shell("map");
+G.shell("map", /[?&](bud|id|g)=/.test(location.search) ? { back: "index.html" } : {});
 const { $, esc, eok, I } = G;
 const Q = G.qs(), SK = "gongryak_map";
 const S = Object.assign({ mode: "gu", met: "price", a: "84", c: [37.545, 126.99], z: 12, f: {} }, G.store.get(SK, {}));
 S.mode = Q.mode === "gu" ? "gu" : "apt";   // 지도 탭은 늘 단지 지도부터 (구 지도는 ?mode=gu)
-const save = () => G.store.set(SK, S);
+if (Q.a === "59" || Q.a === "84") S.a = Q.a;
+if (Q.bud) S.f = { bud: true };   // 1분 공략에서 온 경우: 예산 필터를 켠 채 살 수 있는 단지가 많은 곳부터 (평소 지도 설정은 안 바꿈)
+const save = () => Q.bud || G.store.set(SK, S);
 const isLight = () => document.documentElement.dataset.theme === "light";
 
 // ── 모드 ──
@@ -175,8 +177,8 @@ const short = v => v == null ? "" : S.met === "price" ? (Math.round(v / 1000) / 
 
 Promise.all([G.get("gu.json"), G.get("map.json")]).then(([g, m]) => {
   GU = g; MAPS = m;
-  T = g.월.length - 1;
-  $("tm").max = T; $("tm").value = T;
+  T = g.월.indexOf(g.확정월); if (T < 0) T = g.월.length - 1;   // 신고가 끝난 달부터 보여 줌. 마지막 달은 막대를 끝까지 밀면 보임
+  $("tm").max = g.월.length - 1; $("tm").value = T;
   $("met").innerHTML = METS.map(([k, l]) => `<button type="button" role="tab" data-k="${k}">${l}</button>`).join("");
   $("met").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.met = b.dataset.k; save(); paint(); };
   $("gA").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.a = b.dataset.v; save(); paint(); };
@@ -215,7 +217,7 @@ function paint() {
   $("lgLo").textContent = div ? fmt(-M) : fmt(lo); $("lgHi").textContent = div ? fmt(M) : fmt(hi);
   const ymS = String(GU.월[T]); $("gym").textContent = `${ymS.slice(2, 4)}.${ymS.slice(4)}`; $("tmL").textContent = `${ymS.slice(2, 4)}.${ymS.slice(4)}`; $("tm").value = T;
   const L = names.map(n => ({ n, v: val(n, T), s: ser(n) })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
-  $("rkT").textContent = `${METS.find(m => m[0] === S.met)[1]} 순위 · ${S.a}㎡`;
+  $("rkT").textContent = `${METS.find(m => m[0] === S.met)[1]} 순위 · ${S.a}㎡ · ${G.ym(GU.월[T])}${GU.월[T] > GU.확정월 ? "(신고 중)" : ""}`;
   $("rk").innerHTML = L.map((x, i) => `<li><a class="row${x.n === SEL ? " on" : ""}" href="#" data-g="${x.n}"><span class="no">${i + 1}</span><span class="bd"><b>${x.n}</b><small>시세 ${eok(x.s.매[T])}${x.s.전[T] ? " · 전세 " + eok(x.s.전[T]) : ""}</small></span><span class="rt"><b class="${div ? (x.v >= 0 ? "up" : "down") : ""}">${fmt(x.v)}</b></span></a></li>`).join("");
   if (SEL) selCard();
 }
@@ -273,10 +275,16 @@ function aptInit() {
     $("fBud").textContent = BUD ? `내 예산 ${eok(BUD)}` : "내 예산";
     if (Q.id) { const r = a.byId[Q.id]; if (r && r.la) { MAP.setZoom(15, false); MAP.setCenter(LL(r.la, r.lo)); SELID = r.id; } }
     else if (GOTO) goGu(GOTO);
+    else if (Q.bud && BUD) goBud();
     draw();
   });
 }
 function goGu(g) { const L = D.filter(x => x.g === g); GOTO = null; if (!L.length) return; MAP.setZoom(14, false); MAP.setCenter(LL(L.reduce((s, x) => s + x.la, 0) / L.length, L.reduce((s, x) => s + x.lo, 0) / L.length)); }
+function goBud() {   // 예산 안 단지가 가장 많이 모인 곳(반경 약 2km)
+  const L = D.filter(r => price(r) && price(r) <= BUD); let best = null, n = 0;
+  L.forEach(p => { const k = L.reduce((s, q) => s + (Math.abs(q.la - p.la) < .018 && Math.abs(q.lo - p.lo) < .023), 0); if (k > n) { n = k; best = p; } });
+  if (best) { MAP.setZoom(13, false); MAP.setCenter(LL(best.la, best.lo)); }
+}
 const price = r => (r[S.a] || [])[0] || null;
 const tier = r => { const p = price(r); if (!BUD || !p) return ""; return p <= BUD ? "b1" : p <= BUD + 1e4 ? "b2" : "dim"; };
 function pass(r) {
@@ -312,7 +320,7 @@ function draw() {
     LAYER.add(r.la, r.lo, `<div class="pin ${t}${sel}"><b>${pr}억${z >= 15 ? `<small>${esc(r.n)}</small>` : ""}</b><i></i></div>`, "", sel ? 50 : t === "b1" ? 20 : 10, () => sheet(r));
   });
   LAYER.draw();
-  $("hint").textContent = `${S.a}㎡ · 이 화면 ${L.length}곳${BUD ? " · 초록=예산 안, 갈색=1억 더" : ""}`;
+  $("hint").textContent = `${S.a}㎡ · 이 화면 ${L.length}곳${BUD ? " · 초록=예산 안, 갈색=예산보다 1억 이내 비쌈" : ""}`;
 }
 // iframe 주소 바꾸기: replace로 바꿔 뒤로 가기 기록이 쌓이지 않게(뒤로 = 팝업 닫기)
 function frame(u) { const f = $("pF"); try { f.contentWindow.location.replace(u === "about:blank" ? u : new URL(u, location.href).href); } catch (e) { f.src = u; } }

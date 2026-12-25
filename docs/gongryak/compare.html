@@ -123,8 +123,8 @@
 </main>
 <script src="../transit.js?v=1"></script>
 <script src="data/jb.js?v=1"></script>
-<script src="cap.js?v=1"></script>
-<script src="g.js?v=14"></script>
+<script src="cap.js?v=2"></script>
+<script src="g.js?v=15"></script>
 <script src="shot.js?v=1"></script>
 <script>
 G.shell("home", { back: "index.html" });
@@ -137,12 +137,12 @@ S.off = []; let WIDE = false;
 if (P.has("c")) S.ids = P.getAll("c");
 if (P.get("a") === "59" || P.get("a") === "84") S.a = P.get("a");
 const TR = window.TRANSIT || { zones: {}, dest: [], colors: {} }, JB = window.JB || { rows: {}, stages: [] };
-let AP, CX, PX, GU, JZ, TP, BUD = null, D = {}, ZT = {};
+let AP, CX, PX, GU, JZ, TP, BUD = null, RM = null, D = {}, ZT = {};
 const COL = () => document.documentElement.dataset.theme === "light" ? ["#2f6b4c", "#a8691a", "#2f69b3", "#c4473b", "#7a5aa8"] : ["#9cccb1", "#e6c98f", "#82b3e6", "#ec8b7f", "#c3a6e6"];
 const js = u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 
 Promise.all([G.apts(), G.get("cx.json"), G.get("cx_pool.json"), G.get("gu.json"), js("data/master/jb_zones.json").catch(() => ({ 구역: [] })), js("data/rules.json").catch(() => null), js("data/tops.json")]).then(([a, c, p, g, jz, R, tp]) => {
-  TP = tp; AP = a; CX = c; PX = p; GU = g; JZ = jz.구역 || []; BUD = G.budget(R);
+  TP = tp; AP = a; CX = c; PX = p; GU = g; JZ = jz.구역 || []; BUD = G.budget(R); RM = p => CAP.room(R, G.store.get("gongryak_cap", null), p);
   [p, c].forEach(src => Object.entries(src.단지).forEach(([gu, zs]) => Object.entries(zs).forEach(([z, l]) => l.forEach(x => D[`${gu}|${z}|${x.이름}`] = x))));
   return need(S.ids.concat(P.get("add") || []));
 }).then(() => {
@@ -343,7 +343,7 @@ function overview() {
     ["입주", c(o => o.x.y ? o.x.y + "년" : "-"), c(o => +o.x.y || null)],
     ["세대수", c(o => o.x.h ? o.x.h.toLocaleString() : "-"), c(o => o.x.h || null)],
   ];
-  if (BUD) rows.push([`내 예산<br>${eok(BUD)}`, c(o => o.p ? (BUD >= o.p ? `<span class="down">${eok(BUD - o.p) || "딱 맞음"}</span><small>여유</small>` : `<span class="up">${eok(o.p - BUD)}</span><small>부족</small>`) : "-")]);
+  if (BUD) rows.push([`내 예산<br>${eok(BUD)}`, c(o => { const v = o.p ? RM(o.p) : null; return v == null ? "-" : v >= 0 ? `<span class="down">${v ? eok(v) : "딱 맞음"}</span><small>${v ? "현금 여유" : ""}</small>` : `<span class="up">${eok(-v)}</span><small>현금 부족</small>`; })]);
   return (L.length > 3 ? SW : "") + table(L.map(o => `<a href="${aHref(o)}">${no(o)}<span class="n">${esc(o.n)}</span></a>`), rows, "단지별 비교표") + `<p class="hr">초록 글씨는 고른 단지 중 가장 높은 값이에요. <span class="noshot">단지 이름을 누르면 공략 카드가 열려요.</span>${BUD ? "" : ' <span class="noshot"><a href="plan.html" style="color:var(--acc);font-weight:700">1분 공략</a>에 내 돈을 넣으면 여유·부족한 돈도 같이 나와요.</span>'}</p>`;
 }
 function leadSub(z) {
