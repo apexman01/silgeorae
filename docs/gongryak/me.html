@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181b1a">
 <title>내 공략 — 아파트PT</title>
-<meta name="description" content="담아 둔 단지를 지금 시세로 다시 봐요.">
+<meta name="description" content="담아 둔 단지가 담은 뒤 어떻게 달라졌는지 봐요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="아파트PT">
 <meta property="og:title" content="내 공략 — 아파트PT">
-<meta property="og:description" content="담아 둔 단지를 지금 시세로 다시 봐요.">
+<meta property="og:description" content="담아 둔 단지가 담은 뒤 어떻게 달라졌는지 봐요.">
 <meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
@@ -20,24 +20,41 @@
 <link rel="stylesheet" href="g.css?v=11">
 <style>
   .li .del{flex:none;width:36px;height:36px;border:0;background:none;color:var(--sub);border-radius:8px;display:grid;place-items:center;font-size:20px;line-height:1}
-  .li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+  .li{position:relative;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .li .del{position:absolute;right:-4px;top:16px}
+  /* 담은 뒤 달라진 것 */
+  .sum{margin:0 0 12px;padding:15px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+  .sum small{color:var(--acc);font-size:13px;font-weight:700}
+  .sum p{margin:3px 0 0;color:var(--ink);font:600 18px/1.55 var(--serif);letter-spacing:-.4px;word-break:keep-all}
+  .up{color:var(--up)}.down{color:var(--down)}
+  .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:var(--card2);color:var(--txt);font-size:14px;text-align:left}
+  .ch b{margin-left:3px;font:700 15.5px/1 var(--num)}.ch em{flex:none;color:var(--acc);font-size:13.5px;font-style:normal;font-weight:700}
+  .ch.no{background:none;color:var(--sub);font-size:13.5px}
+  .op{margin-top:8px;padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
+  .fr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-bottom:10px;color:var(--sub);font-size:12.5px;text-align:center}
+  .fr b{display:block;color:var(--ink);font:700 18px/1.45 var(--num);letter-spacing:-.4px}
+  .op ul{margin:10px 0 0;padding:0;list-style:none}
+  .op li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+  .op li b{color:var(--ink);font:700 15px/1.3 var(--num)}
+  .op p{margin:8px 0 0;color:var(--sub);font-size:12px;line-height:1.6}.op p i{color:var(--warn);font-style:normal}
   .li:last-child{border-bottom:0}
-  .li .row{flex:1;border:0}
+  .li .row{padding:14px 40px 9px 0;border:0}
 </style>
 </head>
 <body>
 <main class="wrap">
   <h1 class="pg">내 공략</h1>
-  <p class="lead">담아 둔 단지를 지금 시세로 다시 봐요.</p>
+  <p class="lead">담아 둔 단지가 담은 뒤 어떻게 달라졌는지 봐요.</p>
   <button class="vault" type="button" id="vault" hidden></button>
   <div id="bud"></div>
   <h2 class="sec">담은 단지<span class="more" id="cnt"></span></h2>
+  <div class="sum" id="sum" aria-live="polite" hidden></div>
   <a class="btn" id="cmp" hidden></a>
   <ul class="rows" id="list"><li><div class="skel"></div></li></ul>
   <footer class="foot"><a href="terms.html">이용 안내·개인정보</a></footer>
 </main>
 <script src="cap.js?v=1"></script>
-<script src="g.js?v=13"></script>
+<script src="g.js?v=14"></script>
 <script>
 G.shell("me");
 const { $, esc, eok, I } = G;
@@ -68,8 +85,48 @@ function render() {
     return `<li class="li"><a class="row" href="apt.html?id=${encodeURIComponent(x.id)}&a=${A}">
       <span class="bd"><b>${esc(x.n)}</b><small>${esc(x.g)} · ${esc(x.z)} · ${A}㎡</small></span>
       <span class="rt"><b>${eok(p)}</b>${diff != null ? `<small class="${diff >= 0 ? "down" : "up"}">${diff >= 0 ? eok(diff) + " 여유" : eok(-diff) + " 부족"}</small>` : `<small class="mute">전세 ${eok(x[A] && x[A][1])}</small>`}</span></a>
+      <div class="sn" data-k="${esc(key(s, A))}"></div>
       <button class="del" type="button" data-id="${esc(x.id)}" aria-label="${esc(x.n)} 빼기">×</button></li>`;
   }).join("");
+  since(S.map(({ s, x }) => ({ s, x, A: x[s.area] && x[s.area][0] ? s.area : G.defA(x) })));
+}
+
+/* ---------- 담은 뒤 달라진 것 ---------- */
+const DIFF = {}, OPEN = new Set();   // 계산해 둔 결과 · 펼친 단지
+const day = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const key = (s, A) => [s.id, A, day(s.on || s.at || Date.now())].join("|");
+const won = v => v % 1e4 ? `${v >= 1e4 ? Math.floor(v / 1e4) + "억 " : ""}${(v % 1e4).toLocaleString()}만` : v / 1e4 + "억";   // 뺄셈이 맞아 보이게 반올림 없이
+async function calc({ s, x, A }) {
+  const d = await G.detail(s.id), D = day(s.on || s.at || Date.now()), rows = d ? (await G.trades(x.g))(d.c.id, A) : [], now = x[A][0], was = G.priceAt(rows, D);
+  // 되짚은 '지금' 시세가 사이트 시세와 다르면(자료가 모자란 단지) 틀린 숫자를 보이지 않음
+  const ok = was && G.priceAt(rows, AP.기준월 * 100 + 31) === now;
+  return { D, was, now, ok, news: rows.filter(r => r[0] > D).reverse(), pts: ((d && d.c[A] && d.c[A].월별) || []).slice(-18) };
+}
+let TURN = 0;
+async function since(L) {
+  const t = ++TURN; $("sum").hidden = true;
+  L.forEach(o => { o.k = key(o.s, o.A); draw(o); });
+  const by = {}; L.filter(o => !DIFF[o.k]).forEach(o => (by[o.x.g] = by[o.x.g] || []).push(o));
+  const q = Object.values(by), work = async () => { while (q.length && t === TURN) for (const o of q.shift()) { const r = await calc(o).catch(() => null); if (r) DIFF[o.k] = r; if (t === TURN) draw(o, !r); } };
+  await Promise.all([work(), work()]);   // 구 자료는 한 번에 둘씩만
+  if (t !== TURN) return;
+  const R = L.map(o => DIFF[o.k]).filter(Boolean); if (!R.length) return;
+  const N = R.reduce((n, r) => n + r.news.length, 0), c = R.filter(r => r.ok && r.news.length), u = c.filter(r => r.now > r.was).length, w = c.filter(r => r.now < r.was).length;
+  const a = [u && `<b class="up">${u}곳 올랐`, w && `<b class="down">${w}곳 내렸`].filter(Boolean);
+  $("sum").innerHTML = `<small>담은 뒤 달라진 것</small><p>${N ? `${a.length ? `${L.length}곳 중 ${a.join("고</b> ")}어요.</b><br>` : ""}새 거래는 모두 ${N}건이에요.` : "아직 새 거래가 없어요. 새 거래가 나오면 여기에 보여 드릴게요."}</p>`;
+  $("sum").hidden = false;
+}
+function draw(o, bad) {
+  const e = [...document.querySelectorAll("#list .sn")].find(q => q.dataset.k === o.k), r = DIFF[o.k]; if (!e) return;
+  const no = t => e.innerHTML = `<div class="ch no">${t}</div>`;
+  if (!r) return no(bad ? "거래 자료를 불러오지 못했어요" : "담은 뒤 거래 확인 중…");
+  if (!r.news.length) return no("담은 뒤 새 거래가 아직 없어요");
+  const v = r.now - r.was, op = OPEN.has(o.k);
+  e.innerHTML = `<button class="ch" type="button" aria-expanded="${op}"><span>${!r.ok ? "비교할 거래가 부족해요" : v ? `담은 뒤<b class="${v > 0 ? "up" : "down"}">${v > 0 ? "+" : "−"}${won(Math.abs(v))}</b>` : "담을 때와 같은 시세"}</span><em>새 거래 ${r.news.length}건 ${op ? "접기" : "보기 ›"}</em></button>` + (op ? `<div class="op">
+    ${r.ok ? `<div class="fr"><span>담은 날 ${G.ymd(r.D)}<b>${won(r.was)}</b></span><span>→</span><span>지금<b>${won(r.now)}</b></span></div><div class="chart">${G.chart(r.pts, { h: 140, ref: [{ y: r.was, t: "", c: "var(--warn)" }], name: "월 중간값" })}</div><p><i>┄</i> 점선은 담은 날 시세, 선은 월별 실거래 중간값</p>` : ""}
+    <ul>${r.news.slice(0, 10).map(q => `<li><span>${G.ymd(q[0])} · ${q[2]}층${q[3] ? " · " + q[3] : ""}</span><b>${won(q[1])}</b></li>`).join("")}</ul>${r.news.length > 10 ? `<p>최근 10건만 보여 드려요.</p>` : ""}
+    <p>시세는 4층 이상 최근 거래 3건의 중간값이라, 거래가 적으면 층에 따라 크게 움직일 수 있어요. 거래 신고는 계약 뒤 30일까지여서 최근 거래는 늦게 보일 수 있어요.</p></div>` : "");
+  e.querySelector("button").onclick = () => { op ? OPEN.delete(o.k) : OPEN.add(o.k); draw(o); e.querySelector("button").focus({ preventScroll: true }); };
 }
 // 보관함 상태(로그인 여부)
 function vault() {
