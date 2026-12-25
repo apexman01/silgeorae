@@ -1,4 +1,4 @@
-/* 아파트PT — 시장 공략 화면들(매전갭·상승하락·동별 순위·같은 돈·서울 지도·생활권 비교·정비사업) 공통 모양 */
+/* 아파트PT — 시장 보기 화면들(매전갭·상승하락·동별 순위·같은 돈·서울 지도·생활권 비교·정비사업) 공통 모양 */
 .mq{margin:12px 0 0}
 .mq .ask{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 14px;border:1px solid;border-radius:12px;font-size:14px}
 .mq .ask svg{flex:none;width:19px;height:19px;opacity:.9}.mq .ask b{flex:1;min-width:0;font:700 16px/1.3 var(--serif);letter-spacing:-.4px}

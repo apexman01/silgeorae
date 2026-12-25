@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""새 사이트(docs/gongryak/)의 이름을 한 번에 바꾸는 도구. 메뉴 이름(1분·단지·비교 공략), 주소, 저장값은 건드리지 않는다.
+"""새 사이트(docs/gongryak/)의 이름을 한 번에 바꾸는 도구. 메뉴 이름(1분 PT·단지 비교 등), 주소, 저장값은 건드리지 않는다.
 
   python3 scripts/site_name.py              지금 이름 보기
   python3 scripts/site_name.py 아파트PT

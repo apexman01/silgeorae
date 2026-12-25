@@ -21,6 +21,7 @@ const G = (() => {
   const I = {
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>',
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 5.5C5.5 4.3 8.5 4.3 12 6v13c-3.5-1.7-6.5-1.7-8.5-.5zM20.5 5.5C18.5 4.3 15.5 4.3 12 6v13c3.5-1.7 6.5-1.7 8.5-.5z"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
@@ -65,7 +66,7 @@ const G = (() => {
     const bar = document.createElement("nav");
     bar.className = "bar";
     bar.setAttribute("aria-label", "주요 메뉴");
-    const T = [["home", "index.html", I.book, "공략"], ["map", "map.html", I.map, "지도"], ["zone", "zone.html", I.zone, "생활권"], ["me", "me.html", I.star, "내 공략"]];
+    const T = [["home", "index.html", I.home, "홈"], ["map", "map.html", I.map, "지도"], ["zone", "zone.html", I.zone, "생활권"], ["me", "me.html", I.star, "담은 단지"]];
     bar.innerHTML = `<div class="wrap">${T.map(([k, h, ic, l]) => `<a href="${h}" class="${k === tab ? "on" : ""}"${k === tab ? ' aria-current="page"' : ""}>${ic}<span>${l}</span></a>`).join("")}</div>`;
     document.body.append(bar);
     const tt = document.createElement("div"); tt.className = "toast"; tt.id = "toast"; tt.setAttribute("role", "status"); document.body.append(tt);
@@ -94,7 +95,7 @@ const G = (() => {
   const has = (x, A) => !!(x && x[A] && x[A][0]);   // apt.json 행에 그 평형 시세가 있나
   const defA = x => has(x, "84") ? "84" : "59";
 
-  // 내 공략(담은 단지)·최근 본 단지
+  // 담은 단지(담은 단지)·최근 본 단지
   const SK = "gongryak_v1";
   const S = () => Object.assign({ saved: [], recent: [] }, store.get(SK, {}));
   const saved = () => S().saved;
@@ -197,7 +198,7 @@ const G = (() => {
   }
   const naver = name => "https://m.land.naver.com/search/result/" + encodeURIComponent(name);
 
-  // 내 예산(만원): 1분 공략에 넣은 값(gongryak_cap) 전체 — 기타 대출·월 상환·금리·갈아타기까지 — 로 계산. 입력이 모자라면 null
+  // 내 예산(만원): 1분 PT에 넣은 값(gongryak_cap) 전체 — 기타 대출·월 상환·금리·갈아타기까지 — 로 계산. 입력이 모자라면 null
   function budget(R) { const IN = store.get("gongryak_cap", null); if (!R || !IN || typeof CAP === "undefined") return null; try { const p = CAP.budget(R, IN); return p ? Math.round(p * 1e4) : null; } catch (e) { return null; } }
   // 로그인·계정 저장(sync.js)
   addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("firebase-config.js?v=1", () => ad("sync.js?v=3")); });
