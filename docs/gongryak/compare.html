@@ -39,11 +39,17 @@
   .sug .none{padding:14px 0;color:var(--sub);font-size:13.5px}
   .qh{margin:16px 0 0!important;color:var(--sub);font-size:12.5px;font-weight:500}
   .qh+.chips{margin-top:6px}
-  /* 목차 */
-  .nav{position:sticky;top:54px;z-index:15;margin:22px -18px 0;padding:8px 18px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
-  .nav .chips{flex:1;min-width:0;margin:0;padding:0}
-  .nav .chips button{min-height:34px;padding:0 11px;font-size:13px}
-  .nav .seg button{min-width:50px;font-size:12.5px}
+  /* 표 제목 줄 */
+  .dl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}.dl h2{margin:0}.dl .seg button{min-width:56px}
+  .only{display:none}.shot .only{display:block}
+  .tb2{display:flex;gap:8px;margin-top:12px}.tb2 .btn{flex:1;margin:0}.tb2 .sv{float:none;flex:none;min-height:48px;margin:0;padding:0 14px;border-radius:12px}
+  /* 접어 두는 칸 */
+  .fd{margin-top:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);scroll-margin-top:66px}
+  .fd summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 18px;cursor:pointer}.fd summary::-webkit-details-marker{display:none}
+  .fd summary span{flex:1;min-width:0;color:var(--ink);font-size:15px;font-weight:700;line-height:1.4}.fd summary small{display:block;margin-top:1px;color:var(--sub);font-size:12.5px;font-weight:400}
+  .fd summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 3px 0 0;border:solid var(--sub);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}.fd[open] summary::after{margin-top:5px;transform:rotate(-135deg)}
+  .fd>.card{margin:0;padding-top:4px;border:0;background:none;box-shadow:none}
+  .fd>.card>h3:first-child{margin:0;font-size:0;line-height:0}.fd>#s-flow>h3:first-child,.fd>#s-zone>h3:first-child{display:flow-root;margin-bottom:4px}.fd .sv{margin-top:0}.fd .cap{margin-top:0!important}
   section.sx{scroll-margin-top:112px}
   .cap{margin:-6px 0 12px!important;color:var(--sub);font-size:12.5px;line-height:1.55}
   .hr{margin:12px 0 0!important;padding-top:10px;border-top:1px solid var(--line);color:var(--sub);font-size:12px;line-height:1.55}
@@ -62,8 +68,11 @@
   .tw td .st{display:block;white-space:normal;font-size:12.5px;word-break:keep-all}
   .tw td.hi{color:var(--acc);font-weight:700}
   .tw td .up,.tw td .down{font-weight:700}
+  /* 4~5곳: 칸을 줄여 한 화면에 다 넣음 */
+  .tw.fit col.l{width:58px}.tw.fit col.v{width:auto}.tw.fit th,.tw.fit td{padding-left:1px;padding-right:1px;letter-spacing:-.5px}
+  .tw.fit td{font-size:13px}.tw.fit td small{font-size:10.5px}.tw.fit td .st{font-size:11px;line-height:15px}
+  .tw.fit thead th span.n{margin-left:3px;margin-right:3px;font-size:10.5px}.tw.fit th[scope=row],.tw.fit thead th:first-child{padding-left:12px;font-size:12px;line-height:16px;word-break:keep-all}
   .vh{margin:24px 0 10px;color:var(--ink);font-size:14.5px;font-weight:700}.vh span{font-weight:500;font-size:12.5px}
-  .swipe{display:block;margin:0 0 10px;color:var(--sub);font-size:12px;text-align:right}
   /* 막대 */
   .bs{list-style:none;margin:0;padding:0}
   .bs li+li{margin-top:16px}
@@ -263,10 +272,10 @@ function bars(L, val, fmt, sub, o = {}) {
   const vs = ok.map(val), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), w = hi - lo || 1;
   return `<ul class="bs">${ok.map(q => { const v = val(q); return `<li style="--c:${q.col}"><div class="h">${q.nos || no(q)}<span class="nm">${esc(o.name ? o.name(q) : q.n)}</span><b class="${o.sign ? cls(v) : ""}">${fmt(v)}</b></div><div class="tk"><i style="left:${((Math.min(v, 0) - lo) / w * 100).toFixed(1)}%;width:${Math.max(1, Math.abs(v) / w * 100).toFixed(1)}%"></i></div><div class="s">${sub(q)}</div></li>`; }).join("")}${nil.map(q => `<li style="--c:${q.col}"><div class="h">${q.nos || no(q)}<span class="nm">${esc(o.name ? o.name(q) : q.n)}</span><b class="mute">-</b></div><div class="na">${esc((o.nil && o.nil(q)) || q.why || "자료가 없어요")}</div></li>`).join("")}</ul>`;
 }
-const SW = '<span class="swipe">표를 옆으로 밀면 더 보여요 →</span>';
 // 표: cols=[{h}], rows=[이름, [칸 HTML], 강조할 값 배열(숫자|null), "max"|"min"]
 function table(cols, rows, cap) {
-  return `<div class="tw" tabindex="0" role="region" aria-label="${esc(cap)}"><table style="width:${84 + cols.length * 77}px"><colgroup><col class="l">${cols.map(() => '<col class="v">').join("")}</colgroup><thead><tr><th><span class="sr">항목</span></th>${cols.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${rows.map(([t, cells, v, w]) => {
+  const fit = cols.length > 3;
+  return `<div class="tw${fit ? " fit" : ""}" tabindex="0" role="region" aria-label="${esc(cap)}"><table style="width:${fit ? `100%;min-width:${58 + cols.length * 51}` : 84 + cols.length * 77}px"><colgroup><col class="l">${cols.map(() => '<col class="v">').join("")}</colgroup><thead><tr><th><span class="sr">항목</span></th>${cols.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${rows.map(([t, cells, v, w]) => {
     const n = (v || []).filter(q => q != null), best = n.length > 1 && Math.min(...n) !== Math.max(...n) ? (w === "min" ? Math.min(...n) : Math.max(...n)) : null;
     return `<tr><th scope="row">${t}</th>${cells.map((c, i) => `<td class="${best != null && v[i] === best ? "hi" : ""}">${c ?? "-"}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div>`;
 }
@@ -284,7 +293,7 @@ function zones(L) {
 }
 
 /* ---------- 화면 ---------- */
-let L = [], Z = [];
+let L = [], Z = [], MORE = false; const OPEN = new Set();   // 펼친 칸(평형을 바꿔도 그대로)
 function draw() {
   save(); picker();
   if (S.ids.length < 2) {
@@ -293,58 +302,61 @@ function draw() {
     return;
   }
   L = build(); Z = zones(L);
-  const A = S.a, NAV = [["s-all", "한눈에"], ["s-price", "가격"], ["s-top", "생활권 상단"], ["s-lead", "대장"], ["s-peak", "전고점"], ["s-flow", "흐름"], ["s-zone", "생활권"], ["s-jeon", "전세·거래"]];
+  const A = S.a, card = (id, h, name, body) => `<section class="card sx" id="${id}"><h3>${h}${SHOT.btn(name)}</h3>${body}</section>`, gi = TR.dest.findIndex(d => /강남/.test(d[0]));
+  const fold = (k, t, sub, body) => `<details class="fd" id="f-${k}" data-k="${k}"${OPEN.has(k) ? " open" : ""}><summary><span>${t}<small>${sub}</small></span></summary>${body}</details>`;
   $("out").innerHTML = `
-  <div class="nav"><div class="chips" id="navC">${NAV.map(([id, t]) => `<button type="button" data-id="${id}">${t}</button>`).join("")}</div>
-    <div class="seg" id="seg" role="group" aria-label="평형"><button type="button" data-v="59" class="${A === "59" ? "on" : ""}" aria-pressed="${A === "59"}">59㎡</button><button type="button" data-v="84" class="${A === "84" ? "on" : ""}" aria-pressed="${A === "84"}">84㎡</button></div></div>
-  <section class="card sx" id="s-all"><h3>한눈에 비교${SHOT.btn("비교_한눈에")}</h3>${sumPts()}${overview()}</section>
-  <section class="card sx" id="s-price"><h3>아파트 가격${SHOT.btn("비교_가격")}</h3><p class="cap">${A}㎡ 시세 · 4층 이상 최근 3건의 중간값</p>${bars(L, o => o.p, eok, o => `서울 <b>${o.rp.toLocaleString()}위</b>/${o.rpN.toLocaleString()}${o.x.z === "생활권 없음" ? "" : ` · ${esc(o.x.z)} 안에서 <b>${o.rz}위</b>/${o.rzN}`}`)}</section>
-  <section class="card sx" id="s-top"></section>
-  <section class="card sx" id="s-lead"><h3>대장 비교${SHOT.btn("비교_대장")}</h3><p class="cap">생활권 대표 단지 중 ${A}㎡ 시세가 가장 높은 곳이 대장이에요.</p>${bars(Z, z => z.lead ? z.lead.v : null, eok, leadSub, { name: z => z.lead ? z.lead.n : z.z, nil: z => z.z === "생활권 없음" ? "정해진 생활권이 없는 단지예요" : `${A}㎡ 시세가 있는 대표 단지가 없어요` })}</section>
-  <section class="card sx" id="s-peak"><h3>전고점 비교${SHOT.btn("비교_전고점")}</h3><p class="cap">2021~22년 최고가와 지금 시세의 차이예요. 전고점을 많이 넘은 순서로 놓았어요.</p>${bars(L, o => o.up, v => pc(v, 1), o => `전고점 <b>${eok(o.pk)}</b> (${G.ym(String(o.pkD).slice(0, 6))}) → 지금 <b>${eok(o.p)}</b><br>상승률 서울 <b>${o.rup.toLocaleString()}위</b> · 전고점 가격 서울 <b>${o.rpk.toLocaleString()}위</b> /${o.rkN.toLocaleString()}${o.c.낙폭 != null ? `<br>전고점 뒤 <b>${pc(o.c.낙폭, 1)}</b>까지 내렸다가, 저점 뒤 <b>${pc(o.c.상승률, 1)}</b>` : ""}`, { sign: true })}<p class="hr">서울 순위는 전고점을 잴 수 있는 ${A}㎡ ${L[0].rkN.toLocaleString()}개 단지끼리 매겼어요.</p></section>
-  <section class="card sx" id="s-flow"></section>
-  <section class="card sx" id="s-zone"><h3>생활권 비교${SHOT.btn("비교_생활권")}</h3>${zoneTable()}</section>
-  <section class="card sx" id="s-jeon"><h3>전세와 거래량${SHOT.btn("비교_전세와거래량")}</h3><p class="cap">전세가율이 높을수록 매매가와 전세가의 차이가 작아요.</p>${bars(L, o => o.jr, v => Math.round(v) + "%", o => `전세 <b>${eok(o.j)}</b> · 매매와 차이 <b>${eok(o.gap)}</b>`, { nil: o => o.p ? "최근 전세 거래가 없어요" : o.why })}${volume()}</section>
+  <div class="dl"><h2 class="sec">한눈에 비교</h2><div class="seg" id="seg" role="group" aria-label="평형"><button type="button" data-v="59" class="${A === "59" ? "on" : ""}" aria-pressed="${A === "59"}">59㎡</button><button type="button" data-v="84" class="${A === "84" ? "on" : ""}" aria-pressed="${A === "84"}">84㎡</button></div></div>
+  <section class="card sx" id="s-all" style="margin-top:0"></section>
+  <h2 class="sec" style="margin-top:24px">더 자세히</h2>
+  ${fold("flow", "가격 흐름", "월별 가격 그래프", '<section class="card sx" id="s-flow"></section>')}
+  ${fold("top", "동네 가격", "생활권 상단 " + span(Z.map(z => z.top ? z.top.v : null), eok), '<section class="card sx" id="s-top"></section>')}
+  ${fold("lead", "대장 단지와 차이", "대장의 " + span(L.map(o => o.lead), v => Math.round(v) + "%"), card("s-lead", "대장 비교", "비교_대장", `<p class="cap">생활권 대표 단지 중 ${A}㎡ 시세가 가장 높은 곳이 대장이에요.</p>${bars(Z, z => z.lead ? z.lead.v : null, eok, leadSub, { name: z => z.lead ? z.lead.n : z.z, nil: z => z.z === "생활권 없음" ? "정해진 생활권이 없는 단지예요" : `${A}㎡ 시세가 있는 대표 단지가 없어요` })}`))}
+  ${fold("peak", "전고점", "전고점보다 " + span(L.map(o => o.up), v => pc(v, 1)), card("s-peak", "전고점 비교", "비교_전고점", `<p class="cap">2021~22년 최고가와 지금 시세의 차이예요. 전고점을 많이 넘은 순서로 놓았어요.</p>${bars(L, o => o.up, v => pc(v, 1), o => `전고점 <b>${eok(o.pk)}</b> (${G.ym(String(o.pkD).slice(0, 6))}) → 지금 <b>${eok(o.p)}</b><br>상승률 서울 <b>${o.rup.toLocaleString()}위</b> · 전고점 가격 서울 <b>${o.rpk.toLocaleString()}위</b> /${o.rkN.toLocaleString()}${o.c.낙폭 != null ? `<br>전고점 뒤 <b>${pc(o.c.낙폭, 1)}</b>까지 내렸다가, 저점 뒤 <b>${pc(o.c.상승률, 1)}</b>` : ""}`, { sign: true })}<p class="hr">서울 순위는 전고점을 잴 수 있는 ${A}㎡ ${L[0].rkN.toLocaleString()}개 단지끼리 매겼어요.</p>`))}
+  ${fold("zone", "교통과 정비사업", "강남역까지 " + span(Z.map(z => { const t = TR.zones[z.key]; return t && t.t[gi] != null ? t.t[gi] : null; }), v => v + "분"), card("s-zone", "생활권 비교", "비교_생활권", zoneTable()))}
+  ${fold("jeon", "전세와 거래량", "전세가율 " + span(L.map(o => o.jr), v => Math.round(v) + "%"), card("s-jeon", "전세와 거래량", "비교_전세와거래량", `<p class="cap">전세가율이 높을수록 매매가와 전세가의 차이가 작아요.</p>${bars(L, o => o.jr, v => Math.round(v) + "%", o => `전세 <b>${eok(o.j)}</b> · 매매와 차이 <b>${eok(o.gap)}</b>`, { nil: o => o.p ? "최근 전세 거래가 없어요" : o.why })}${volume()}`))}
   <div class="btns"><button class="btn solid" type="button" id="share">비교 링크 보내기</button><button class="btn ghost" type="button" id="svAll">모두 담기</button></div>`;
+  allCard();
   topCard(); flowCard();
   $("out").onclick = e => { const b = e.target.closest("[data-shot]"); if (b) SHOT.card(b, `<b>아파트PT</b> aptpt.kr · ${S.a}㎡ · 자료 국토교통부 실거래가(${esc(String(CX.자료갱신).slice(2).replace(/-/g, "."))} 갱신) · 참고용`); };
-  $("navC").onclick = e => { const b = e.target.closest("button"); if (b) $(b.dataset.id).scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("out").querySelectorAll(".fd").forEach(d => d.ontoggle = () => d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k));
   $("seg").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.v === S.a) return; S.a = b.dataset.v; S.off = []; const y = scrollY; draw(); scrollTo(0, y); };
   $("share").onclick = async () => { const d = { title: "아파트PT 단지 비교", text: S.ids.map(id => AP.byId[id].n).join(" · "), url: location.href }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); G.toast("링크를 복사했어요"); } } catch (e) { if (e.name !== "AbortError") G.toast("주소창의 링크를 복사해 주세요"); } };
   $("svAll").onclick = () => { let n = 0; const l = S.ids.filter(id => !isX(id)); if (!l.length) return G.toast("생활권 자료가 있는 단지만 담을 수 있어요"); l.forEach(id => { if (!G.isSaved(id)) { G.toggleSave(id, G.has(AP.byId[id], S.a) ? S.a : G.defA(AP.byId[id])); n++; } }); G.toast(n ? `${n}곳을 담았어요` : "이미 모두 담겨 있어요"); };
 }
-function sumPts() {
-  const by = (f, l = L) => l.filter(o => f(o) != null).sort((a, b) => f(b) - f(a)), h = [];
-  const p = by(o => o.p), u = by(o => o.up), t = by(z => z.top ? z.top.v : null, Z);
-  if (p.length > 1) { const a = p[0], b = p[p.length - 1]; h.push(a.p === b.p ? `시세는 모두 <b>${eok(a.p)}</b>로 같아요.` : `가장 비싼 곳은 <b>${esc(a.n)}</b> ${eok(a.p)}, 가장 낮은 곳은 <b>${esc(b.n)}</b> ${eok(b.p)}이에요. 차이는 <b>${eok(a.p - b.p)}</b>.`); }
-  if (t.length > 1) h.push(`생활권 상단은 <b>${esc(t[0].z)}</b> ${eok(t[0].top.v)}(서울 ${t[0].rTop}위)로 가장 높아요.`);
-  if (u.length > 1) { const q = o => `<b>${esc(o.n)}</b> <b class="${cls(o.up)}">${pc(o.up, 1)}</b>`; h.push(`전고점 대비로 가장 높은 곳은 ${q(u[0])}, 가장 낮은 곳은 <span style="white-space:nowrap">${q(u[u.length - 1])}예요.</span>`); }
-  return h.length ? `<ol class="pts" style="margin:0 0 18px">${h.map(q => `<li>${q}</li>`).join("")}</ol>` : "";
+// 접힌 칸에 보이는 핵심 숫자: 3곳까지는 차례대로, 더 많으면 가장 낮은 값~높은 값
+function span(v, f) {
+  const n = v.filter(q => q != null); if (!n.length) return "자료 없음"; if (v.length <= 3) return v.map(q => q == null ? "-" : f(q)).join(" · ");
+  const a = f(Math.min(...n)), b = f(Math.max(...n)); return a === b ? a : `${a} ~ ${b}`;
 }
 // 매매 거래량: 최근 한 달·1년·하락기(22.08~23.12)
 function volume() {
   const w = CX.하락기, up = String(CX.자료갱신).replace(/-/g, ""), c = k => L.map(o => o.x.nolink ? null : k(o.c)), row = (t, v) => [t, v.map(q => q == null ? "-" : q + "건"), v];
-  return `<h4 class="vh">매매 거래량 <span class="mute">${S.a}㎡</span></h4>${L.length > 3 ? SW : ""}` + table(L.map(o => `${no(o)}<span class="n">${esc(o.n)}</span>`), [
+  return `<h4 class="vh">매매 거래량 <span class="mute">${S.a}㎡</span></h4>` + table(L.map(o => `${no(o)}<span class="n">${esc(o.n)}</span>`), [
     row("최근 1달", c(q => q.건수1 ?? 0)), row("최근 1년", c(q => q.건수12 ?? 0)), row(`하락기<br>${G.ym(w[0])}~${G.ym(w[1])}`, c(q => q.하락기 ? q.하락기.거래 : 0))], "매매 거래량") +
     `<p class="hr">최근 1달 = ${+up.slice(4, 6)}월 ${+up.slice(6)}일까지 30일. 계약 뒤 30일 안에 신고하면 돼서 나중에 더 늘 수 있어요. 분양권·입주권 거래도 들어 있어요.</p>`;
 }
+function allCard() { $("s-all").innerHTML = `<h3 class="only">한눈에 비교 <span class="mute">${S.a}㎡</span></h3>${overview()}`; $("moreR").onclick = () => { MORE = !MORE; allCard(); }; }
 function overview() {
   const c = f => L.map(f), z = o => o.z || {};
   const rows = [
     ["시세", c(o => sm(eok(o.p), o.rp && `서울 ${o.rp.toLocaleString()}위`)), c(o => o.p)],
     ["생활권 상단", c(o => z(o).top ? sm(eok(z(o).top.v), `서울 ${z(o).rTop}위`) : "-"), c(o => z(o).top ? z(o).top.v : null)],
+    ["전고점 대비", c(o => o.up == null ? "-" : sm(`<span class="${cls(o.up)}">${pc(o.up, 1)}</span>`, `서울 ${o.rup.toLocaleString()}위`)), c(o => o.up)],
+    ["전세가율", c(o => o.jr == null ? "-" : sm(Math.round(o.jr) + "%", eok(o.j))), c(o => o.jr)],
+    ["1년 거래", c(o => o.x.nolink ? "-" : (o.c.건수12 ?? 0) + "건"), c(o => o.x.nolink ? null : o.c.건수12 ?? 0)],
+  ];
+  if (BUD) rows.push([`내 예산<br>${eok(BUD)}`, c(o => { const v = o.p ? RM(o.p) : null; return v == null ? "-" : v >= 0 ? `<span class="down">${v ? eok(v) : "딱 맞음"}</span><small>${v ? "현금 여유" : ""}</small>` : `<span class="up">${eok(-v)}</span><small>현금 부족</small>`; })]);
+  const rest = [
     ["대장 시세", c(o => z(o).lead ? eok(z(o).lead.v) : "-"), c(o => z(o).lead ? z(o).lead.v : null)],
     ["대장 대비", c(o => o.lead == null ? "-" : Math.round(o.lead) + "%"), c(o => o.lead)],
     ["전고점", c(o => o.pk ? sm(eok(o.pk), `서울 ${o.rpk.toLocaleString()}위`) : "-"), c(o => o.pk)],
-    ["전고점 대비", c(o => o.up == null ? "-" : sm(`<span class="${cls(o.up)}">${pc(o.up, 1)}</span>`, `서울 ${o.rup.toLocaleString()}위`)), c(o => o.up)],
-    ["전세가율", c(o => o.jr == null ? "-" : sm(Math.round(o.jr) + "%", eok(o.j))), c(o => o.jr)],
     ["1달 거래", c(o => o.x.nolink ? "-" : (o.c.건수1 ?? 0) + "건"), c(o => o.x.nolink ? null : o.c.건수1 ?? 0)],
-    ["1년 거래", c(o => o.x.nolink ? "-" : (o.c.건수12 ?? 0) + "건"), c(o => o.x.nolink ? null : o.c.건수12 ?? 0)],
     ["입주", c(o => o.x.y ? o.x.y + "년" : "-"), c(o => +o.x.y || null)],
     ["세대수", c(o => o.x.h ? o.x.h.toLocaleString() : "-"), c(o => o.x.h || null)],
-  ];
-  if (BUD) rows.push([`내 예산<br>${eok(BUD)}`, c(o => { const v = o.p ? RM(o.p) : null; return v == null ? "-" : v >= 0 ? `<span class="down">${v ? eok(v) : "딱 맞음"}</span><small>${v ? "현금 여유" : ""}</small>` : `<span class="up">${eok(-v)}</span><small>현금 부족</small>`; })]);
-  return (L.length > 3 ? SW : "") + table(L.map(o => `<a href="${aHref(o)}">${no(o)}<span class="n">${esc(o.n)}</span></a>`), rows, "단지별 비교표") + `<p class="hr">초록 글씨는 고른 단지 중 가장 높은 값이에요. <span class="noshot">단지 이름을 누르면 단지 화면이 열려요.</span>${BUD ? "" : ' <span class="noshot"><a href="plan.html" style="color:var(--acc);font-weight:700">1분 PT</a>에 내 돈을 넣으면 여유·부족한 돈도 같이 나와요.</span>'}</p>`;
+  ], nil = L.filter(o => !o.p);
+  return table(L.map(o => `<a href="${aHref(o)}">${no(o)}<span class="n">${esc(o.n)}</span></a>`), MORE ? rows.concat(rest) : rows, "단지별 비교표") +
+    `<div class="tb2"><button class="btn ghost noshot" type="button" id="moreR" aria-expanded="${MORE}">${MORE ? "중요한 항목만 보기" : `나머지 ${rest.length}개 항목 보기`}</button>${SHOT.btn("비교_한눈에")}</div>` +
+    `<p class="hr">${nil.map(o => `${un(o.n)} ${esc(o.why)}. `).join("")}시세는 ${S.a}㎡ 4층 이상 최근 3건의 중간값이에요. 초록 글씨는 고른 단지 중 가장 높은 값이에요. <span class="noshot">단지 이름을 누르면 단지 화면이 열려요.</span>${BUD ? "" : ' <span class="noshot"><a href="plan.html" style="color:var(--acc);font-weight:700">1분 PT</a>에 내 돈을 넣으면 여유·부족한 돈도 같이 나와요.</span>'}</p>`;
 }
 function leadSub(z) {
   return `${esc(z.g)} ${esc(z.z)} 대장<br>` + z.L.map(o => !o.p ? `${un(o.n)} ${S.a}㎡ 시세가 없어요` : o.n === z.lead.n ? `고른 <b>${esc(o.n)}</b>${jo(o.n, "이", "가")} 바로 대장이에요` : `${un(o.n)} 대장의 <b>${Math.round(o.lead)}%</b> (${o.p === z.lead.v ? "같은 값" : (o.p > z.lead.v ? "+" : "−") + eok(Math.abs(o.p - z.lead.v))})`).join("<br>");
@@ -362,7 +374,7 @@ function topCard() {
   if (prev < N - 1) h += `<li class="gap">⋮ ${N - 1 - prev}곳</li>`;
   $("s-top").innerHTML = `<h3>생활권 상단 비교${SHOT.btn("비교_생활권상단")}</h3><p class="cap">그 동네에서 실제로 가장 비싸게 팔린 값이에요. 동네의 가격 천장을 보여 줘요.</p>
     <div class="cs"><div class="seg" id="tWin" role="group" aria-label="상단 기간">${[[12, "최근 1년"], [6, "최근 6개월"]].map(([v, t]) => `<button type="button" data-v="${v}" class="${S.win === v ? "on" : ""}" aria-pressed="${S.win === v}">${t}</button>`).join("")}</div></div>
-    ${bars(Z, z => z.top ? z.top.v : null, eok, z => `서울 <b>${z.rTop}위</b>/${N} · ${esc(z.top.n)}, ${G.ymd(z.top.d)}${z.top.fl ? " " + z.top.fl + "층" : ""}${z.top.kind ? " " + esc(z.top.kind) : ""}<br>${z.L.map(o => o.p ? `${un(o.n)} 상단의 <b>${Math.round(o.p / z.top.v * 100)}%</b>` : `${un(o.n)} ${S.a}㎡ 시세가 없어요`).join("<br>")}`, { name: z => z.z, nil: z => z.z === "생활권 없음" ? "정해진 생활권이 없는 단지예요" : `이 기간 ${S.a}㎡ 대표 단지 거래가 없어요` })}
+    ${bars(Z, z => z.top ? z.top.v : null, eok, z => `서울 <b>${z.rTop}위</b>/${N} · ${esc(z.top.n)}, ${G.ymd(z.top.d)}${z.top.fl ? " " + z.top.fl + "층" : ""}${z.top.kind ? " " + esc(z.top.kind) : ""}<br>${z.L.map(o => o.p ? `${un(o.n)} 상단의 <b>${Math.round(o.p / z.top.v * 100)}%</b> · 동네 안 <b>${o.rz}위</b>/${o.rzN}` : `${un(o.n)} ${S.a}㎡ 시세가 없어요`).join("<br>")}`, { name: z => z.z, nil: z => z.z === "생활권 없음" ? "정해진 생활권이 없는 단지예요" : `이 기간 ${S.a}㎡ 대표 단지 거래가 없어요` })}
     <h3 style="margin:26px 0 8px">서울 상단 순위에서의 자리</h3><ul class="lad">${h}</ul>
     <button class="txb" type="button" id="wide">${WIDE ? "가까운 생활권만 보기" : "상단이 비슷한 생활권 더 보기"}</button>
     <p class="hr">상단 = 생활권 대표 단지 ${S.a}㎡의 최근 ${S.win === 6 ? "6개월" : "1년"} 실제 최고 거래가(분양권·입주권 포함). 한 건이라 높은 층이나 특별한 거래에 튈 수 있어요.</p>`;
@@ -379,7 +391,7 @@ function zoneTable() {
     ...TR.dest.map((d, i) => [esc(d[0]) + "까지", t.map(q => q && q.t[i] != null ? q.t[i] + "분" : "-"), t.map(q => q && q.t[i] != null ? q.t[i] : null), "min"]),
     ["정비사업", J.map(r => r.length ? sm(r.length + "곳", r.some(q => q.new) ? r.reduce((s, q) => s + (q.new || 0), 0).toLocaleString() + "세대" : "") : "없음"), J.map(r => r.length)],
   ];
-  return (Z.length > 3 ? SW : "") + table(Z.map(z => `<a href="${zHref(z)}">${z.nos}<span class="n">${esc(z.z)}</span></a>`), rows, "생활권별 비교표") +
+  return table(Z.map(z => `<a href="${zHref(z)}">${z.nos}<span class="n">${esc(z.z)}</span></a>`), rows, "생활권별 비교표") +
     `<ul class="zi">${Z.map(z => `<li><span>${z.nos}</span><span><b>${esc(z.z)}</b> ${esc(z.note || "")}</span></li>`).join("")}</ul><p class="hr">중간 시세 = 대표 단지 ${S.a}㎡ 시세의 가운데 값. 이동 시간은 기준 역에서 지하철로 가는 대략의 시간이고, 초록 글씨는 가장 짧은 곳이에요.</p>`;
 }
 
@@ -405,7 +417,7 @@ function flowCard() {
   const on = (id, f) => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; f(b.dataset); save(); flowCard(); };
   on("fWho", d => { S.who = d.v; S.off = []; }); on("fMet", d => S.met = d.v); on("fPer", d => S.per = +d.v);
   on("fLg", d => S.off = S.off.includes(d.k) ? S.off.filter(k => k !== d.k) : S.off.concat(d.k));
-  // 원본 자료는 커서 그래프가 보일 때 받음
+  // 원본 자료는 커서 그래프를 펼쳐 보일 때 받음
   if (!seenFlow) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); if (!seenFlow) { seenFlow = true; flowCard(); } } }, { rootMargin: "400px" }); io.observe($("s-flow")); }
 }
 const idx = m => Math.floor(m / 100) * 12 + (m % 100) - 1;
