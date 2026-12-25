@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181b1a">
-<title>서울 시세 지도 — 아파트PT</title>
-<meta name="description" content="서울 25개 구의 시세를 지도로 보고, 2021년부터 재생해요.">
+<title>지금 어디가 오르나? — 아파트PT</title>
+<meta name="description" content="서울 25개 구를 많이 오른 순서로 보고, 지도로도 봐요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="아파트PT">
-<meta property="og:title" content="서울 시세 지도 — 아파트PT">
-<meta property="og:description" content="서울 25개 구의 시세를 지도로 보고, 2021년부터 재생해요.">
+<meta property="og:title" content="지금 어디가 오르나? — 아파트PT">
+<meta property="og:description" content="서울 25개 구를 많이 오른 순서로 보고, 지도로도 봐요.">
 <meta property="og:image" content="https://aptpt.kr/gongryak/img/og.png?v=4">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
@@ -31,66 +31,87 @@
 </head>
 <body>
 <main class="wrap">
-  <h1 class="pg">서울 시세 지도</h1>
-  <p class="lead" id="ld">25개 구를 색으로 비교하고, 2021년부터 어떻게 변했는지 재생해 보세요.</p>
-  <div class="sg" id="a"></div>
-  <div class="stats" id="hd"></div>
+  <h1 class="sr">지금 어디가 오르나?</h1>
+  <div class="big" id="ans" style="margin-top:14px"><div class="skel"></div></div>
+  <div class="fl"><div class="sg half" id="p"></div><div class="sg half" id="a2"></div></div>
+  <h2 class="sec" style="margin-top:20px">많이 오른 순서</h2>
+  <div class="rb" id="up"></div>
+  <button class="btn ghost mr" type="button" id="al" hidden></button>
+  <p class="sm" style="margin-top:0">그때 팔린 집들의 가운데 값이라, 비싼 단지가 많이 팔린 때에는 실제보다 더 오른 것처럼 보일 수 있어요.</p>
+  <h2 class="sec" id="mpT">지도로 보기</h2>
   <div class="sg" id="m"></div>
   <svg id="mp" role="img" aria-label="서울 구별 지도"></svg>
   <div class="lgb" id="lg"></div>
   <div class="pl"><button type="button" id="pl"></button><input type="range" id="tl" min="0" aria-label="달 고르기"><b id="ym"></b></div>
+  <p class="sm" style="margin-top:8px">▶ 를 누르면 2021년부터 시세가 어떻게 변했는지 재생해요.</p>
+  <div class="sg" id="a" aria-label="평형"></div>
+  <div class="stats" id="hd"></div>
   <div id="dt"></div>
-  <h2 class="sec">구별 순위 <span class="mute" id="rt" style="font:500 13px var(--sans)"></span></h2>
-  <div class="rb" id="rb"></div>
+  <div id="rbB"><h2 class="sec">구별 순위 <span class="mute" id="rt" style="font:500 13px var(--sans)"></span></h2>
+  <div class="rb" id="rb"></div></div>
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
 <script src="cap.js?v=2"></script>
 <script src="g.js?v=16"></script>
-<script src="m.js?v=6"></script>
+<script src="m.js?v=7"></script>
 <script>
 M.shell("seoul");
-const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_seoul", AL = { 59: "55~66㎡", 74: "70~80㎡", 84: "80~90㎡", 100: "95㎡ 이상" }, AN = { 59: "59㎡", 74: "74㎡", 84: "84㎡", 100: "대형" };
-const S = Object.assign({ m: "cur", a: "84", gu: null }, G.store.get(K, {})); if (Q.gu) S.gu = Q.gu;
+const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_seoul2", AL = { 59: "55~66㎡", 74: "70~80㎡", 84: "80~90㎡", 100: "95㎡ 이상" }, AN = { 59: "59㎡", 74: "74㎡", 84: "84㎡", 100: "대형" };
+const S = Object.assign({ m: "chg", a: "84", p: "12", gu: null }, G.store.get(K, {})); if (Q.gu) S.gu = Q.gu;
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>', STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 const pc = v => v == null ? "-" : G.pct(v), up = v => v > 0 ? "up" : v < 0 ? "down" : "";
-let MP, GU, Z, MO, CF, BUD, R = [], T = null, tm = null, MET = [["cur", "시세", eok, 0], ["chg", "6개월 변화", pc, 1], ["peak", "전고점 대비", pc, 1], ["jr", "전세가율", v => v == null ? "-" : Math.round(v) + "%", 0]];
+let MP, GU, Z, MO, CF, BUD, R = [], T = null, tm = null, ALL = false, MET = [["chg", "상승률", pc, 1], ["cur", "시세", eok, 0], ["peak", "전고점 대비", pc, 1], ["jr", "전세가율", v => v == null ? "-" : Math.round(v) + "%", 0]];
 Promise.all([G.get("map.json"), G.get("gu.json"), G.get("cx_zones.json"), M.rules()]).then(([m, g, z, ru]) => {
   MP = m; GU = g; Z = z.생활권; MO = g.월; CF = MO.indexOf(g.확정월); if (CF < 0) CF = MO.length - 2; BUD = G.budget(ru);
-  if (BUD) MET.push(["bud", "내 예산", v => v == null ? "-" : (v < 0 ? "−" : "+") + eok(Math.abs(v)), 1]); if (!MET.some(q => q[0] === S.m)) S.m = "cur"; if (!g.구[S.gu]) S.gu = null;
+  if (BUD) MET.push(["bud", "내 예산", v => v == null ? "-" : (v < 0 ? "−" : "+") + eok(Math.abs(v)), 1]); if (!MET.some(q => q[0] === S.m)) S.m = "chg"; if (!g.구[S.gu]) S.gu = null;
   const sv = () => G.store.set(K, S);
-  M.seg("a", Object.keys(AN).map(k => [k, AN[k]]), S.a, v => { stop(); T = null; S.a = v; sv(); build(); }); M.seg("m", MET.map(q => [q[0], q[1]]), S.m, v => { stop(); T = null; S.m = v; sv(); draw(); });
+  const area = v => { stop(); T = null; S.a = v; sv(); segA(); build(); }, segA = () => { M.seg("a", Object.keys(AN).map(k => [k, AN[k]]), S.a, area); M.seg("a2", [["59", "59㎡"], ["84", "84㎡"]], S.a, area); }; segA();
+  M.seg("p", [["12", "1년"], ["6", "6개월"]], S.p, v => { stop(); T = null; S.p = v; sv(); build(); }); $("al").onclick = () => { ALL = !ALL; rise(); };
+  M.seg("m", MET.map(q => [q[0], q[1]]), S.m, v => { stop(); T = null; S.m = v; sv(); draw(); });
   $("mp").setAttribute("viewBox", m.viewBox); Object.assign(m.구.서초구, { cx: 590, cy: 655 });   // 원래 가운데 점이 구 경계 밖에 걸침
   const E = Object.entries(m.구);
   $("mp").innerHTML = E.map(([n, p]) => `<path data-g="${n}" d="${p.d}"><title>${n}</title></path>`).join("") + E.map(([n, p]) => `<g data-t="${n}"><text class="n" x="${p.cx}" y="${p.cy - 3}">${n.replace(/구$/, "")}</text><text class="v" x="${p.cx}" y="${p.cy + 20}"></text></g>`).join("");
-  const pick = n => { S.gu = S.gu === n ? null : n; sv(); draw(); det(); if (S.gu) $("dt").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
-  $("mp").onclick = e => { const p = e.target.closest("path"); if (p) pick(p.dataset.g); }; $("rb").onclick = e => { const b = e.target.closest("button"); if (b) pick(b.dataset.g); };
+  const pick = n => { S.gu = S.gu === n ? null : n; sv(); rise(); draw(); det(); if (S.gu) $("dt").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  $("mp").onclick = e => { const p = e.target.closest("path"); if (p) pick(p.dataset.g); }; $("rb").onclick = $("up").onclick = e => { const b = e.target.closest("button"); if (b) pick(b.dataset.g); };
   $("tl").max = MO.length - 1; $("tl").oninput = e => { stop(); T = +e.target.value === CF ? null : +e.target.value; draw(); };
   $("pl").onclick = () => { if (tm) return stop(); if (T == null || T >= MO.length - 1) T = 2; icon(1); draw(); tm = setInterval(() => { T++; draw(); if (T >= MO.length - 1) stop(); }, 260); }; icon(0);
   $("how").innerHTML = [`숫자는 ${G.ym(g.확정월)} 기준이에요. 마지막 달(${G.ym(g.잠정월)})은 신고가 덜 들어와 잠정으로 봐요.`, "구 시세 = 그 구 전체 거래의 3개월 중간값. 3개월 거래가 5건이 안 되면 비워 둬요.", `평형: ${Object.keys(AL).map(k => `${AN[k]} = ${AL[k]}`).join(", ")}.`, "59·74㎡와 대형은 구에 따라 거래가 적어 값이 크게 튈 수 있어요.", "재생 중 거래가 적은 달은 바로 앞 달 값을 이어서 보여 줘요.", "지도 경계: 통계청 2013년 행정구역."].map(x => `<li>${x}</li>`).join("");
-  build();
-}).catch(M.fail("dt"));
+  build(); if (Q.gu && S.gu) setTimeout(() => $("dt").scrollIntoView({ block: "start" }), 60);   // 다른 화면에서 구를 골라 온 경우
+}).catch(M.fail("ans"));
 function icon(on) { $("pl").innerHTML = on ? STOP : PLAY; $("pl").setAttribute("aria-label", on ? "멈춤" : "2021년부터 재생"); } function stop() { clearInterval(tm); tm = null; icon(0); }
 function build() {
-  R = Object.entries(GU.구).map(([n, g]) => { const d = S.a === "84" ? g : g.평형[S.a]; let i = CF; while (i >= 0 && d.매매[i] == null) i--; const c = d.매매[i], p = d.매매[i - 6]; let l = null; return { n, d, ff: d.매매.map(v => v == null ? l : l = v), cur: c, chg: c && p ? (c / p - 1) * 100 : null, peak: d.고점대비, jr: d.전세가율, bud: BUD && c ? BUD - c : null }; });
-  const md = i => { const v = R.map(r => r.d.매매[i]).filter(x => x != null).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null; }, s = md(CF), s6 = md(CF - 6), ch = s6 ? (s / s6 - 1) * 100 : null;
-  $("hd").innerHTML = `<div class="stat"><small>서울 ${AN[S.a]}</small><b>${eok(s)}</b><em>25개 구의 가운데</em></div><div class="stat"><small>6개월 변화</small><b class="${up(ch)}">${pc(ch)}</b><em>${G.ym(MO[CF - 6])}보다</em></div><div class="stat"><small>전고점 넘은 구</small><b>${R.filter(r => r.peak > 0).length}개</b><em>25개 구 중</em></div>`;
-  draw(); det();
+  R = Object.entries(GU.구).map(([n, g]) => { const d = S.a === "84" ? g : g.평형[S.a]; let i = CF; while (i >= 0 && d.매매[i] == null) i--; const c = d.매매[i], p = d.매매[i - S.p]; let l = null; return { n, d, was: p, ff: d.매매.map(v => v == null ? l : l = v), cur: c, chg: c && p ? (c / p - 1) * 100 : null, peak: d.고점대비, jr: d.전세가율, bud: BUD && c ? BUD - c : null }; });
+  const md = i => { const v = R.map(r => r.d.매매[i]).filter(x => x != null).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null; }, s = md(CF), cs = R.map(r => r.chg).filter(v => v != null).sort((a, b) => a - b), ch = cs.length ? cs[cs.length >> 1] : null;   // 구마다 구한 변화율의 가운데
+  $("hd").innerHTML = `<div class="stat"><small>서울 ${AN[S.a]}</small><b>${eok(s)}</b><em>25개 구의 가운데</em></div><div class="stat"><small>${PN()} 변화</small><b class="${up(ch)}">${pc(ch)}</b><em>25개 구의 가운데</em></div><div class="stat"><small>전고점 넘은 구</small><b>${R.filter(r => r.peak > 0).length}개</b><em>25개 구 중</em></div>`;
+  rise(); draw(); det();
+}
+const PN = () => S.p === "12" ? "1년" : "6개월";
+const bar = (r, k, v, w, dv, sg, t) =>   // dv: 가운데가 0인 막대, sg: 오름 빨강·내림 파랑
+  `<button type="button" data-g="${r.n}" class="${S.gu === r.n ? "on" : ""}"><i>${k + 1}</i><span>${r.n}</span><p><u style="left:${dv ? (v < 0 ? 50 - w : 50) : 0}%;width:${w.toFixed(1)}%;background:${sg ? (v < 0 ? "var(--down)" : "var(--up)") : "var(--acc)"}"></u></p><b class="${sg ? up(v) : ""}">${t}</b></button>`;
+// 질문의 답: 가장 많이 오른 구와 순서
+function rise() {
+  const L = R.filter(r => r.chg != null).sort((a, b) => b.chg - a.chg), t = L[0]; if (!t) { $("ans").innerHTML = "<span>이 평형은 거래가 적어 비교하지 못했어요.</span>"; $("up").innerHTML = ""; $("al").hidden = true; return; }
+  $("ans").innerHTML = `<small>지난 ${PN()} · ${AN[S.a]} · ${+String(MO[CF]).slice(4)}월 기준</small><b style="font-size:clamp(20px,6.9vw,28px)">${t.chg > 0 ? `${t.n}가 가장 많이 올랐어요` : "오른 구가 없어요"}</b><span>${t.chg > 0 ? "" : t.n + " "}${eok(t.was)} → ${eok(t.cur)} <b class="${up(t.chg)}">${pc(t.chg)}</b></span>`;
+  const mx = Math.max(...L.map(r => Math.abs(r.chg))) || 1, V = ALL ? L : L.slice(0, 5), dv = V.some(r => r.chg < 0);
+  $("up").innerHTML = V.map((r, k) => bar(r, k, r.chg, Math.abs(r.chg) / mx * (dv ? 50 : 100), dv, true, pc(r.chg))).join("");
+  $("al").hidden = L.length <= 5; $("al").textContent = ALL ? "5곳만 보기" : `${L.length}개 구 모두 보기`;
 }
 function draw() {
-  const q = T == null ? MET.find(x => x[0] === S.m) : MET[0], val = r => T == null ? r[S.m] : r.ff[T], dv = q[3], all = T == null ? R.map(val).filter(v => v != null) : R.flatMap(r => r.d.매매.filter(v => v != null));
+  const q = T == null ? MET.find(x => x[0] === S.m) : MET[1], val = r => T == null ? r[S.m] : r.ff[T], dv = q[3], all = T == null ? R.map(val).filter(v => v != null) : R.flatMap(r => r.d.매매.filter(v => v != null));
   let lo = Math.min(...all), hi = Math.max(...all); if (dv) { hi = Math.max(-lo, hi, .1); lo = -hi; }
   const col = v => v == null ? "#8f948c" : M.ramp(dv || T == null ? (v - lo) / (hi - lo || 1) : Math.sqrt((v - lo) / (hi - lo || 1)));
   R.forEach(r => { const v = val(r), c = col(v), p = $("mp").querySelector(`path[data-g="${r.n}"]`), g = $("mp").querySelector(`g[data-t="${r.n}"]`); p.style.fill = c; p.classList.toggle("on", S.gu === r.n); if (S.gu === r.n) $("mp").insertBefore(p, $("mp").querySelector("g")); g.setAttribute("fill", M.ink(c)); g.setAttribute("stroke", c); g.lastChild.textContent = q[2](v); });
   $("lg").innerHTML = `${q[2](lo)}<i style="background:linear-gradient(90deg,${[0, .2, .4, .6, .8, 1].map(M.ramp).join()})"></i>${q[2](hi)}`;
   const i = T == null ? CF : T; $("tl").value = i; $("ym").innerHTML = `${G.ym(MO[i])}<small>${i > CF ? "잠정" : i === CF ? "지금 기준" : "그때 시세"}</small>`;
-  const L = R.slice().sort((a, b) => (val(b) ?? -1e9) - (val(a) ?? -1e9)), mx = Math.max(...L.map(r => Math.abs(val(r) || 0))) || 1; $("rt").textContent = T == null ? `${AN[S.a]} ${q[1]}` : `${G.ym(MO[i])} 시세`;
-  $("rb").innerHTML = L.map((r, k) => { const v = val(r), w = Math.abs(v || 0) / mx * (dv ? 50 : 100); return `<button type="button" data-g="${r.n}" class="${S.gu === r.n ? "on" : ""}"><i>${k + 1}</i><span>${r.n}</span><p><u style="left:${dv ? (v < 0 ? 50 - w : 50) : 0}%;width:${w.toFixed(1)}%;background:${dv ? (v < 0 ? "var(--down)" : "var(--up)") : "var(--acc)"}"></u></p><b class="${dv ? up(v) : ""}">${q[2](v)}</b></button>`; }).join("");
+  const L = R.slice().sort((a, b) => (val(b) ?? -1e9) - (val(a) ?? -1e9)), mx = Math.max(...L.map(r => Math.abs(val(r) || 0))) || 1; $("rbB").hidden = T == null && S.m === "chg";   // 상승률 순위는 위에 있음
+  $("rt").textContent = T == null ? `${AN[S.a]} ${q[1]}` : `${G.ym(MO[i])} 시세`;
+  $("rb").innerHTML = L.map((r, k) => bar(r, k, val(r), Math.abs(val(r) || 0) / mx * (dv ? 50 : 100), dv, dv, q[2](val(r)))).join("");
 }
 function det() {
   if (!S.gu) { $("dt").innerHTML = '<p class="sm">지도에서 구를 누르면 매매·전세 흐름과 생활권 순위가 나와요.</p>'; return; }
   const r = R.find(x => x.n === S.gu), d = r.d, u = encodeURIComponent(S.gu), pt = a => a.map((v, i) => [MO[i], v]).filter(p => p[1] != null), L = Z.filter(z => z.구 === S.gu).sort((a, b) => (a.중간순위 || 999) - (b.중간순위 || 999));
   $("dt").innerHTML = `<section class="card"><h3>${S.gu} <span class="mute" style="font:500 13px var(--sans)">${AN[S.a]}</span></h3>
-    <div class="stats" style="margin-top:0"><div class="stat"><small>시세</small><b>${eok(r.cur)}</b><em>전세가율 ${r.jr == null ? "-" : Math.round(r.jr) + "%"}</em></div><div class="stat"><small>6개월 변화</small><b class="${up(r.chg)}">${pc(r.chg)}</b></div><div class="stat"><small>전고점 대비</small><b class="${up(r.peak)}">${pc(r.peak)}</b><em>${eok(d.전고점)}</em></div></div>
+    <div class="stats" style="margin-top:0"><div class="stat"><small>시세</small><b>${eok(r.cur)}</b><em>전세가율 ${r.jr == null ? "-" : Math.round(r.jr) + "%"}</em></div><div class="stat"><small>${PN()} 변화</small><b class="${up(r.chg)}">${pc(r.chg)}</b></div><div class="stat"><small>전고점 대비</small><b class="${up(r.peak)}">${pc(r.peak)}</b><em>${eok(d.전고점)}</em></div></div>
     ${r.bud != null ? `<p class="sm" style="margin-top:0">내 예산 ${eok(BUD)}이면 이 구 중간값보다 <b>${eok(Math.abs(r.bud))} ${r.bud >= 0 ? "높아요" : "낮아요"}</b></p>` : ""}
     <div class="lgd"><span><i style="background:var(--acc)"></i>매매</span><span><i style="background:var(--down)"></i>전세(신규)</span></div>
     <div class="chart">${M.lines([{ n: "매매", c: "var(--acc)", pts: pt(d.매매) }, { n: "전세", c: "var(--down)", pts: pt(d.전세) }], { ref: d.전고점 ? [{ y: d.전고점, t: "전고점 " + eok(d.전고점), c: "var(--warn)" }] : [], label: S.gu + " 매매·전세 흐름" })}</div><p class="tkh">그래프를 누르거나 옆으로 밀면 그 달 값을 볼 수 있어요.</p>

@@ -34,7 +34,7 @@
   <footer class="foot">자료 국토교통부 실거래가 · 참고용이며 투자 권유가 아니에요.</footer>
 </main>
 <script src="g.js?v=16"></script>
-<script src="m.js?v=6"></script>
+<script src="m.js?v=7"></script>
 <script>
 G.shell("home", { back: "index.html" });
 G.$("mk").innerHTML = M.ASK.map(a => `<a class="door ${a.c}${a.w ? " wide" : ""}" href="${a.t[0][0]}.html"><div class="ic"><span>${G.I[a.i]}</span><small>${a.hint}</small><span>${G.I.arrow}</span></div><b>${a.w ? a.q : a.q.replace(/ (?=\S+$)/, "<br>")}</b><span>${a.s || a.t.map(t => t[1]).join("<br>")}</span></a>`).join("");
