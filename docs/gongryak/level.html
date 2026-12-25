@@ -54,19 +54,20 @@
     <li>생활권마다 세대수가 많은 대표 단지만 담았어요.</li><li><b>시세</b> = 4층 이상 최근 3건 중간값(분양권·입주권 포함).</li><li><b>투자금(갭)</b> = 매매 − 전세(신규 계약 최근 중간값). 세금·중개보수는 뺐어요.</li>
     <li><b>생활권 순위</b> = 대표 단지 84㎡ 시세의 중간값 순, 또는 대장 단지 가격 순.</li><li><b>내 호가</b>는 직접 적은 값이고 이 기기에만 저장돼요.</li></ul></div></details>
 </main>
-<script src="cap.js?v=1"></script>
-<script src="g.js?v=14"></script>
+<script src="cap.js?v=2"></script>
+<script src="g.js?v=15"></script>
 <script src="m.js?v=5"></script>
 <script>
 M.shell("level");
 const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_level", HK = "gongryak_hoga";
 const S = Object.assign({ m: "sale", ps: null, pg: 5, t: "10", a: "84", bz: "mid", rk: "중간", v: "ladder", old: false, ex: [], id: null, ca: "84", cv: "sale" }, G.store.get(K, {}));
 if (+Q.p > 0) { S.m = "sale"; S.ps = +Q.p; } if (Q.id) { S.m = "cx"; S.id = Q.id; if (Q.a === "59" || Q.a === "84") S.ca = Q.a; }
-const H = G.store.get(HK, {}); let C, IT = [], OP = new Set(), LIM = 30;
+const H = G.store.get(HK, {}); let BG = null, C, IT = [], OP = new Set(), LIM = 30;
 $("icS").innerHTML = G.I.search;
 const cx = () => S.m === "cx", gap = () => S.m === "gap" || cx() && S.cv === "gap", A = () => cx() ? S.ca : S.a, rk = z => z[S.rk + "순위"] || null, r9 = z => rk(z) || 999, mn = d => Math.floor(d / 100) * 12 + d % 100;
 Promise.all([G.get("cx.json"), M.rules()]).then(([c, R]) => {
-  C = c; if (S.ps == null) { const b = G.budget(R); S.ps = b ? Math.floor(b / 1e3) / 10 : 10; }
+  C = c; const b = G.budget(R); BG = b ? Math.floor(b / 1e3) / 10 : null;
+  if (BG && S.bp !== BG) { S.bp = BG; if (!(+Q.p > 0)) { S.ps = BG; if (!Q.id) S.m = "sale"; } } if (S.ps == null) S.ps = 10;   // 1분 공략의 예산이 바뀌면 새 예산으로 시작
   c.생활권.forEach(z => ((c.단지[z.구] || {})[z.이름] || []).forEach(x => ["59", "84"].forEach(a => { if (x[a] && x[a].시세 && x[a].시세근거) IT.push({ z, x, a, d: x[a], id: `${z.구}|${z.이름}|${x.이름}`, k: `${z.구}|${z.이름}|${x.이름}|${a}` }); })));
   const seen = new Set(), U = IT.filter(o => !seen.has(o.id) && seen.add(o.id));
   M.search("q", "sg", U.map(o => ({ id: o.id, n: o.x.이름, q: o.x.검색명, s: `${o.z.구} ${o.z.이름}` })), id => { S.id = id; if (!IT.some(o => o.k === id + "|" + S.ca)) S.ca = IT.find(o => o.id === id).a; ctl(); });
@@ -82,7 +83,7 @@ Promise.all([G.get("cx.json"), M.rules()]).then(([c, R]) => {
   ex(); $("ex").onclick = e => { const b = e.target.closest("button"); if (!b) return; const g = b.dataset.g; S.ex = S.ex.includes(g) ? S.ex.filter(q => q !== g) : S.ex.concat(g); ex(); go(); };
   ctl();
 }).catch(M.fail("out"));
-function chips() { $("ch").innerHTML = (S.m === "gap" ? [1, 2, 3, 5, 7, 10, 15] : [7, 10, 12, 15, 20, 25, 30]).map(v => `<button type="button" data-v="${v}" class="${v === (S.m === "gap" ? S.pg : S.ps) ? "on" : ""}">${v}억</button>`).join(""); }
+function chips() { $("ch").innerHTML = (S.m === "sale" && BG ? `<button type="button" data-v="${BG}" class="${BG === S.ps ? "on" : ""}">내 예산 ${BG}억</button>` : "") + (S.m === "gap" ? [1, 2, 3, 5, 7, 10, 15] : [7, 10, 12, 15, 20, 25, 30]).filter(v => S.m === "gap" || v !== BG).map(v => `<button type="button" data-v="${v}" class="${v === (S.m === "gap" ? S.pg : S.ps) ? "on" : ""}">${v}억</button>`).join(""); }
 function ctl() {
   $("pBox").hidden = cx(); $("cBox").hidden = !cx(); $("pT").textContent = S.m === "gap" ? "쓸 수 있는 투자금 (매매 − 전세)" : "쓸 수 있는 금액 (매매가)";
   if (!cx()) { $("p").value = S.m === "gap" ? S.pg : S.ps; chips(); }
@@ -111,7 +112,7 @@ function draw() {
   const ups = C.생활권.filter(z => rk(z) && rk(z) < top).map(z => { const L = all.filter(o => o.z === z); if (!L.length) return null; const m = L.reduce((a, b) => b.v < a.v ? b : a); return m.v > hi ? { z, m } : null; }).filter(Boolean).sort((a, b) => rk(b.z) - rk(a.z)).slice(0, 3);
   const at = o => A() === "all" ? ` ${o.a}㎡` : "";
   let h = `<div class="big"><h3>${B ? `${esc(B.x.이름)}과(와) 비슷한 ` : ""}${w} ${rng}으로<br>갈 수 있는 가장 높은 생활권</h3><ul class="ptop">${zs.slice(0, 3).map(z => { const o = R.filter(q => q.z === z).sort((a, b) => b.v - a.v)[0]; return `<li><span class="k">${rk(z) || "-"}위</span><div><b>${esc(z.이름)}</b><small>${esc(z.구)} · ${esc(o.x.이름)}${at(o)}</small></div><em>${eok(o.v)}</em></li>`; }).join("")}</ul></div>`;
-  if (ups.length) h += `<div class="big brown" style="margin-top:10px"><h3>한 단계 위로 가려면</h3><ul class="ptop">${ups.map(({ z, m }) => `<li style="border-color:var(--bl)"><span class="k">${rk(z)}위</span><div><b>${esc(z.이름)}</b><small>${esc(z.구)} · 가장 싼 ${esc(m.x.이름)}${at(m)} ${eok(m.v)}</small></div><em>+${eok(m.v - c)}</em></li>`).join("")}</ul></div>`;
+  if (ups.length) h += `<div class="big brown" style="margin-top:10px"><h3>한 단계 위로 가려면</h3><ul class="ptop">${ups.map(({ z, m }) => `<li style="border-color:var(--bl)"><span class="k">${rk(z)}위</span><div><b>${esc(z.이름)}</b><small>${esc(z.구)} · 대표 단지 중 가장 싼 ${esc(m.x.이름)}${at(m)} ${eok(m.v)}</small></div><em>+${eok(m.v - c)}</em></li>`).join("")}</ul></div>`;
   h += `<p class="sm">범위 안 단지 <b>${new Set(R.map(o => o.id)).size}곳</b> · 생활권 ${zs.length}곳</p><div class="sg" id="v"></div><div id="vb"></div>`;
   $("out").innerHTML = h;
   M.seg("v", [["ladder", "순위 사다리"], ["zone", "생활권별"], ["price", "가격순"]], S.v, v => { S.v = v; G.store.set(K, S); LIM = 30; body(); });

@@ -28,11 +28,12 @@
   .budf{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--txt);font-size:13px;font-weight:600}
   .budf.on{background:var(--gc);border-color:var(--gl);color:var(--gt)}
   .row.over{opacity:.45}
+  .mg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}.mg a,.mg button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--acc);font:600 13px/34px var(--sans)}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <h1 class="pg">아파트 검색</h1>
+  <h1 class="pg" id="h1">아파트 검색</h1>
   <div class="sbox">
     <label class="inp"><span id="icS"></span><span class="sr">단지 검색</span><input id="q" type="search" placeholder="단지 이름, 동, 생활권" enterkeyhint="search"></label>
   </div>
@@ -44,39 +45,39 @@
   </div>
   <div id="list"><div class="skel"></div><div class="skel" style="width:70%"></div></div>
 </main>
-<script src="g.js?v=14"></script>
+<script src="g.js?v=15"></script>
 <script>
-G.shell("find");
+const BMODE = +G.qs().max > 0;   // 1분 공략에서 "이 금액 안 단지만" 보러 온 경우
+G.shell("find", BMODE ? { back: "plan.html" } : {});
 const { $, esc, eok, I } = G;
 $("icS").innerHTML = I.search;
 const Q = G.qs(), FK = "gongryak_find";
 const ST = Object.assign({ g: "강남구", a: "84" }, G.store.get(FK, {}));
-if (Q.g) ST.g = Q.g;
+if (Q.g) ST.g = Q.g; else if (BMODE) ST.g = "";   // "" = 서울 전체
 if (Q.a === "59" || Q.a === "84") ST.a = Q.a;
 const MAX = +Q.max || null;
-let BUD = !!MAX, AP, ZN = [], GUS = [];
+let BUD = !!MAX, AP, ZN = [], GUS = [], ZF = BMODE && Q.z || "", NN = 40;
 
 Promise.all([G.apts(), G.get("cx_zones.json")]).then(([a, z]) => {
   AP = a; ZN = z.생활권;
   GUS = [...new Set(a.단지.map(x => x.g))].sort((x, y) => x.localeCompare(y, "ko"));
-  if (!GUS.includes(ST.g)) ST.g = GUS[0];
-  $("guChips").innerHTML = GUS.map(g => `<button role="tab" data-g="${esc(g)}">${esc(g)}</button>`).join("");
-  $("guChips").onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.g = b.dataset.g; $("q").value = ""; save(); render(); };
-  if (MAX) { $("budf").hidden = false; $("budf").onclick = () => { BUD = !BUD; render(); }; }
-  recent();
+  if (!GUS.includes(ST.g) && !(MAX && !ST.g)) ST.g = GUS[0];
+  $("guChips").innerHTML = (MAX ? '<button role="tab" data-g="">서울 전체</button>' : "") + GUS.map(g => `<button role="tab" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+  $("guChips").onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.g = b.dataset.g; ZF = ""; NN = 40; $("q").value = ""; save(); render(); };
+  if (MAX) { $("budf").hidden = false; $("budf").onclick = () => { BUD = !BUD; NN = 40; render(); }; $("h1").textContent = "살 수 있는 단지"; document.title = "살 수 있는 단지 — 아파트PT"; } else recent();
   render();
-  if (Q.z) { const h = document.querySelector(`[data-z="${CSS.escape(Q.z)}"]`); if (h) { h.classList.add("hl"); setTimeout(() => h.scrollIntoView({ block: "start" }), 60); } }
+  if (Q.z && !MAX) { const h = document.querySelector(`[data-z="${CSS.escape(Q.z)}"]`); if (h) { h.classList.add("hl"); setTimeout(() => h.scrollIntoView({ block: "start" }), 60); } }
 }).catch(() => { $("list").innerHTML = '<p class="empty">자료를 불러오지 못했어요.</p>'; });
 
-$("seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.a = b.dataset.v; save(); render(); };
+$("seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.a = b.dataset.v; NN = 40; save(); render(); };
 let tq; $("q").oninput = () => { clearTimeout(tq); tq = setTimeout(render, 120); };
-const save = () => G.store.set(FK, { g: ST.g, a: ST.a });
+const save = () => MAX || G.store.set(FK, { g: ST.g, a: ST.a });   // 예산으로 보는 동안은 평소 검색 설정을 안 바꿈
 
 function row(x) {
   const A = ST.a, p = x[A] && x[A][0], o = A === "84" ? "59" : "84", op = x[o] && x[o][0];
-  const over = BUD && MAX && (!p || p > MAX);
+  const over = MAX && !BUD && (!p || p > MAX);   // 전체 보기일 때만 예산 밖을 흐리게
   return `<li><a class="row${over ? " over" : ""}" href="apt.html?id=${encodeURIComponent(x.id)}&a=${p ? A : o}">
-    <span class="bd"><b>${esc(x.n)}</b><small>${esc(x.z)} · ${esc(x.d)} · ${x.y ? esc(x.y) + "년" : ""}${x.h ? " · " + x.h.toLocaleString() + "세대" : ""}</small>${x.r ? '<span class="tg">생활권 대표</span>' : ""}</span>
+    <span class="bd"><b>${esc(x.n)}</b><small>${MAX && !ST.g ? esc(x.g) + " " : ""}${esc(x.z)} · ${esc(x.d)} · ${x.y ? esc(x.y) + "년" : ""}${x.h ? " · " + x.h.toLocaleString() + "세대" : ""}</small>${x.r ? '<span class="tg">생활권 대표</span>' : ""}</span>
     <span class="rt">${p ? `<b>${eok(p)}</b><small class="mute">전세 ${eok(x[A][1])}</small>` : `<b class="mute" style="font-size:14px">${A}㎡ 없음</b>`}${op && !p ? `<small class="mute">${o}㎡ ${eok(op)}</small>` : ""}</span></a></li>`;
 }
 
@@ -105,15 +106,27 @@ function render() {
     return;
   }
   [...$("guChips").children].forEach(b => { const on = b.dataset.g === ST.g; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (on) b.scrollIntoView({ inline: "center", block: "nearest" }); });
-  const A = ST.a, zs = ZN.filter(z => z.구 === ST.g);
+  const A = ST.a;
+  if (MAX) return money(A);
+  const zs = ZN.filter(z => z.구 === ST.g);
   const by = {}; AP.단지.filter(x => x.g === ST.g).forEach(x => (by[x.z] = by[x.z] || []).push(x));
   const names = zs.map(z => z.이름).concat(Object.keys(by).filter(n => !zs.some(z => z.이름 === n)));
   $("list").innerHTML = names.map(n => {
     const z = zs.find(q => q.이름 === n), L = (by[n] || []).slice().sort((a, b) => ((b[A] && b[A][0]) || 0) - ((a[A] && a[A][0]) || 0));
     if (!L.length) return "";
-    const okN = MAX ? L.filter(x => x[A] && x[A][0] && x[A][0] <= MAX).length : null;
-    return `<h2 class="zh" data-z="${esc(n)}">${esc(n)}<small>${L.length}곳${okN != null ? ` · 예산 안 ${okN}곳` : ""}</small></h2>${z && z.설명 ? `<p class="zd">${esc(z.설명)}</p>` : ""}<ul class="rows">${L.map(row).join("")}</ul>`;
+    return `<h2 class="zh" data-z="${esc(n)}">${esc(n)}<small>${L.length}곳</small></h2>${z && z.설명 ? `<p class="zd">${esc(z.설명)}</p>` : ""}<ul class="rows">${L.map(row).join("")}</ul>`;
   }).join("") || '<p class="empty">이 구에는 아직 단지 자료가 없어요.</p>';
+}
+
+// 금액 안 단지: 서울 전체·구·생활권 한 곳을 비싼 순으로
+function money(A) {
+  const inG = x => (!ST.g || x.g === ST.g) && (!ZF || x.z === ZF), ok = x => x[A] && x[A][0] && x[A][0] <= MAX, V = AP.단지.filter(x => inG(x) && x[A] && x[A][0]), O = V.filter(ok);
+  const L = (BUD ? O : V).sort((a, b) => b[A][0] - a[A][0] || (b.h || 0) - (a.h || 0)), W = ZF || ST.g || "서울";
+  const lk = ZF ? `<p class="mg"><a href="zone.html?g=${encodeURIComponent(ST.g)}&z=${encodeURIComponent(ZF)}&a=${A}">${esc(ZF)} 생활권 살펴보기</a><button type="button" id="wide">${esc(ST.g)} 전체로 넓히기</button></p>` : "";
+  $("list").innerHTML = `<h2 class="zh">${esc(W)}<small>${eok(MAX)} 이하 ${A}㎡ ${O.length.toLocaleString()}곳${BUD ? " · 비싼 순" : ` / 전체 ${V.length.toLocaleString()}곳`}</small></h2>${lk}<ul class="rows">${L.slice(0, NN).map(row).join("")}</ul>` +
+    (L.length > NN ? `<button type="button" class="btn ghost" id="mr" style="width:100%;margin-top:12px">${Math.min(40, L.length - NN)}곳 더 보기</button>` : "") + (L.length ? "" : `<p class="empty"><b>이 금액에 맞는 ${A}㎡가 없어요</b>${A === "84" ? "59㎡로 바꾸거나 " : ""}다른 구를 골라 보세요.</p>`);
+  if ($("mr")) $("mr").onclick = () => { NN += 40; render(); };
+  if ($("wide")) $("wide").onclick = () => { ZF = ""; NN = 40; render(); };
 }
 
 function recent() {

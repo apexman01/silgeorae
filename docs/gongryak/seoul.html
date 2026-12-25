@@ -44,8 +44,8 @@
   <div class="rb" id="rb"></div>
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
-<script src="cap.js?v=1"></script>
-<script src="g.js?v=14"></script>
+<script src="cap.js?v=2"></script>
+<script src="g.js?v=15"></script>
 <script src="m.js?v=5"></script>
 <script>
 M.shell("seoul");
@@ -91,7 +91,7 @@ function det() {
   const r = R.find(x => x.n === S.gu), d = r.d, u = encodeURIComponent(S.gu), pt = a => a.map((v, i) => [MO[i], v]).filter(p => p[1] != null), L = Z.filter(z => z.구 === S.gu).sort((a, b) => (a.중간순위 || 999) - (b.중간순위 || 999));
   $("dt").innerHTML = `<section class="card"><h3>${S.gu} <span class="mute" style="font:500 13px var(--sans)">${AN[S.a]}</span></h3>
     <div class="stats" style="margin-top:0"><div class="stat"><small>시세</small><b>${eok(r.cur)}</b><em>전세가율 ${r.jr == null ? "-" : Math.round(r.jr) + "%"}</em></div><div class="stat"><small>6개월 변화</small><b class="${up(r.chg)}">${pc(r.chg)}</b></div><div class="stat"><small>전고점 대비</small><b class="${up(r.peak)}">${pc(r.peak)}</b><em>${eok(d.전고점)}</em></div></div>
-    ${r.bud != null ? `<p class="sm" style="margin-top:0">내 예산 ${eok(BUD)}이면 이 구 중간값보다 <b>${eok(Math.abs(r.bud))} ${r.bud >= 0 ? "여유" : "부족"}</b></p>` : ""}
+    ${r.bud != null ? `<p class="sm" style="margin-top:0">내 예산 ${eok(BUD)}이면 이 구 중간값보다 <b>${eok(Math.abs(r.bud))} ${r.bud >= 0 ? "높아요" : "낮아요"}</b></p>` : ""}
     <div class="lgd"><span><i style="background:var(--acc)"></i>매매</span><span><i style="background:var(--down)"></i>전세(신규)</span></div>
     <div class="chart">${M.lines([{ n: "매매", c: "var(--acc)", pts: pt(d.매매) }, { n: "전세", c: "var(--down)", pts: pt(d.전세) }], { ref: d.전고점 ? [{ y: d.전고점, t: "전고점 " + eok(d.전고점), c: "var(--warn)" }] : [], label: S.gu + " 매매·전세 흐름" })}</div><p class="tkh">그래프를 누르거나 옆으로 밀면 그 달 값을 볼 수 있어요.</p>
     ${d.전저점 ? `<p class="sm">저점 ${eok(d.전저점)}(${G.ym(d.전저점월)})에서 지금 ${eok(d.현재)}. 떨어진 폭의 <b>${d.회복률 == null ? "-" : Math.round(d.회복률) + "%"}</b>를 되찾았어요.</p>` : ""}

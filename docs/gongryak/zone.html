@@ -146,11 +146,11 @@
 <script src="../guinfo.js?v=1"></script>
 <script src="../data/gustats.js?v=1"></script>
 <script src="data/jb.js?v=1"></script>
-<script src="cap.js?v=1"></script>
-<script src="g.js?v=14"></script>
+<script src="cap.js?v=2"></script>
+<script src="g.js?v=15"></script>
 <script src="shot.js?v=1"></script>
 <script>
-G.shell("zone");
+G.shell("zone", /[?&](g|z|id)=/.test(location.search) ? { back: "index.html" } : {});   // 다른 화면에서 동네를 골라 왔으면 뒤로 버튼
 const { $, esc, eok, I } = G;
 const Q = G.qs(), SK = "gongryak_zone2";
 const S = Object.assign({ g: "마포구", z: null, a: "84", per: 36, off: [], met: "max" }, G.store.get(SK, {}));
@@ -184,10 +184,10 @@ function render() {
   $("guNm").textContent = g;
   $("region").textContent = gi.region || "";
   const rk = guRank().indexOf(g) + 1;
-  $("guIx").innerHTML = `84㎡ 중간값<br><b style="color:var(--ink);font:700 15px var(--num)">${eok(s.현재)}</b>`;
+  $("guIx").innerHTML = `84㎡ 중간값 · ${+String(s.현재월).slice(4)}월<br><b style="color:var(--ink);font:700 15px var(--num)">${eok(s.현재)}</b>`;
   $("head").innerHTML = gi.head ? `<q>${esc(gi.head)}</q><div class="tags">${(gi.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>` : `<q>${esc(g)}</q>`;
   $("head").hidden = !gi.head;
-  const a = s.매매, y1 = a[a.length - 13], last = a[a.length - 1] ?? s.현재, yoy = y1 ? (last / y1 - 1) * 100 : null;
+  const yoy = G.yoy(GU, s).v;
   $("kpi").innerHTML = `
     <div><small>서울 순위</small><b>${rk}위</b><em>25개 구</em></div>
     <div><small>84㎡ 최고가</small><b>${eok(st.max)}</b><em>최근 6개월</em></div>
