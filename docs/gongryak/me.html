@@ -53,8 +53,8 @@
   <ul class="rows" id="list"><li><div class="skel"></div></li></ul>
   <footer class="foot"><a href="terms.html">이용 안내·개인정보</a></footer>
 </main>
-<script src="cap.js?v=2"></script>
-<script src="g.js?v=17"></script>
+<script src="cap.js?v=3"></script>
+<script src="g.js?v=18"></script>
 <script>
 G.shell("me");
 const { $, esc, eok, I } = G;
@@ -67,7 +67,7 @@ function money() {
   const R = R0, IN = G.store.get("gongryak_cap", null), all = G.budget(R, true);
   IN0 = IN; MAXB = G.budget(R);
   $("bud").innerHTML = all
-    ? `<a class="big" href="plan.html" style="display:block"><small>내 예산 · ${IN.갈 ? "갈아타기 · " : ""}현금 ${Math.round(CAP.cashOf(R, IN) * 100) / 100}억 · 소득 ${(+IN.소득).toLocaleString()}만</small><b>${eok(all)}</b><span>까지 살 수 있어요. 바꾸려면 눌러서 1분 PT로 →</span></a>${G.capSw()}<button class="cclr" type="button">예산 지우기</button>`
+    ? `<a class="big" href="plan.html" style="display:block"><small>내 예산 · ${IN.갈 ? "갈아타기 · " : ""}현금 ${Math.round(CAP.cashOf(R, IN) * 100) / 100}억 · 소득 ${(+IN.소득).toLocaleString()}만</small><b>${eok(all)}</b><span>까지 살 수 있어요. 바꾸려면 눌러서 1분 PT로 →</span></a>${G.capSw()}<button class="cclr" type="button">예산 초기화</button>`
     : `<a class="big brown" href="plan.html" style="display:block"><small>아직 예산이 없어요</small><b>1분 PT</b><span>예산을 넣으면 담은 단지마다 남는 돈·부족한 돈이 나와요 →</span></a>`;
 }
 $("bud").onclick = e => {
@@ -80,7 +80,7 @@ function render() {
   $("cnt").textContent = S.length ? S.length + "곳" : "";
   $("cmp").hidden = S.length < 2;
   $("cmp").innerHTML = `${I.cmp}담은 단지 ${S.length > 5 ? "앞 5곳" : S.length + "곳"} 비교하기`;
-  $("cmp").href = "compare.html?" + S.slice(0, 5).map(o => "c=" + encodeURIComponent(o.x.id)).join("&");
+  $("cmp").href = "compare.html?" + S.slice(0, 5).map(o => "c=" + encodeURIComponent(o.x.id)).join("&") + "&a=" + (S.slice(0, 5).filter(o => o.s.area === "59").length * 2 > Math.min(5, S.length) ? "59" : "84");   // 많이 담은 평형으로 열기
   if (!S.length) {
     $("list").innerHTML = `<li class="empty"><b>아직 담은 단지가 없어요</b>단지 화면에서 ☆ 이 단지 담기를 눌러 보세요.<div style="margin-top:16px"><a class="btn" href="find.html">${I.search}단지 찾으러 가기</a></div></li>`;
     return;

@@ -46,26 +46,26 @@
   <div class="fl"><div class="sg half" id="a"></div><div class="sg half" id="t"></div></div>
   <details class="acc" style="margin-top:12px"><summary>설정 더 보기</summary><div class="in">
     <p class="lb0" style="margin-top:0">가격 기준</p><div class="sg" id="bz"></div>
-    <p class="lb0">생활권 순위 기준</p><div class="sg" id="rk"></div>
     <label class="chk" style="margin-top:12px"><input type="checkbox" id="old">6개월 넘은 거래는 빼기</label>
     <p class="lb0">뺄 구<small>누르면 빠져요</small></p><div class="qk" id="ex"></div></div></details>
   <div id="out" style="margin-top:14px"><div class="skel"></div></div>
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul>
     <li>생활권마다 세대수가 많은 대표 단지만 담았어요.</li><li><b>시세</b> = 4층 이상 최근 3건 중간값(분양권·입주권 포함).</li><li><b>투자금(갭)</b> = 매매 − 전세(신규 계약 최근 중간값). 세금·중개보수는 뺐어요.</li>
-    <li><b>생활권 순위</b> = 대표 단지 84㎡ 시세의 중간값 순, 또는 대장 단지 가격 순.</li><li><b>내 호가</b>는 직접 적은 값이고 이 기기에만 저장돼요.</li></ul></div></details>
+    <li><b>생활권 순위</b> = 최근 6개월 84㎡ 최고 거래가가 높은 순.</li><li><b>내 호가</b>는 직접 적은 값이고 이 기기에만 저장돼요.</li></ul></div></details>
 </main>
-<script src="cap.js?v=2"></script>
-<script src="g.js?v=17"></script>
+<script src="cap.js?v=3"></script>
+<script src="g.js?v=18"></script>
 <script src="m.js?v=8"></script>
 <script>
 M.shell("level");
 const { $, esc, eok } = G, Q = G.qs(), K = "gongryak_level", HK = "gongryak_hoga";
-const S = Object.assign({ m: "sale", ps: null, pg: 5, t: "10", a: "84", bz: "mid", rk: "중간", v: "ladder", old: false, ex: [], id: null, ca: "84", cv: "sale" }, G.store.get(K, {}));
+const S = Object.assign({ m: "sale", ps: null, pg: 5, t: "10", a: "84", bz: "mid", v: "ladder", old: false, ex: [], id: null, ca: "84", cv: "sale" }, G.store.get(K, {}));
 if (+Q.p > 0) { S.m = "sale"; S.ps = +Q.p; } if (Q.id) { S.m = "cx"; S.id = Q.id; if (Q.a === "59" || Q.a === "84") S.ca = Q.a; }
 const H = G.store.get(HK, {}); let BG = null, C, IT = [], OP = new Set(), LIM = 30;
 $("icS").innerHTML = G.I.search;
-const cx = () => S.m === "cx", gap = () => S.m === "gap" || cx() && S.cv === "gap", A = () => cx() ? S.ca : S.a, rk = z => z[S.rk + "순위"] || null, r9 = z => rk(z) || 999, mn = d => Math.floor(d / 100) * 12 + d % 100;
-Promise.all([G.get("cx.json"), M.rules()]).then(([c, R]) => {
+const cx = () => S.m === "cx", gap = () => S.m === "gap" || cx() && S.cv === "gap", A = () => cx() ? S.ca : S.a, rk = z => z.순위 || null, r9 = z => rk(z) || 999, mn = d => Math.floor(d / 100) * 12 + d % 100;
+Promise.all([G.get("cx.json"), M.rules()]).then(async ([c, R]) => {
+  await G.rank(c.생활권);
   C = c; const b = G.budget(R); BG = b ? Math.floor(b / 1e3) / 10 : null;
   if (BG && S.bp !== BG) { S.bp = BG; if (!(+Q.p > 0)) { S.ps = BG; if (!Q.id) S.m = "sale"; } } if (!BG && S.bp) { if (S.ps === S.bp && !(+Q.p > 0)) S.ps = 10; delete S.bp; } if (S.ps == null) S.ps = 10;   // 1분 PT의 예산이 바뀌면 새 예산으로 시작
   c.생활권.forEach(z => ((c.단지[z.구] || {})[z.이름] || []).forEach(x => ["59", "84"].forEach(a => { if (x[a] && x[a].시세 && x[a].시세근거) IT.push({ z, x, a, d: x[a], id: `${z.구}|${z.이름}|${x.이름}`, k: `${z.구}|${z.이름}|${x.이름}|${a}` }); })));
@@ -75,7 +75,6 @@ Promise.all([G.get("cx.json"), M.rules()]).then(([c, R]) => {
   M.seg("t", [["0", "딱"], ["10", "±10%"], ["20", "±20%"]], S.t, v => { S.t = v; go(); });
   M.seg("cv", [["sale", "매매가"], ["gap", "투자금(갭)"]], S.cv, v => { S.cv = v; go(); });
   M.seg("bz", [["mid", "시세"], ["last", "최근 1건"], ["hoga", "내 호가"]], S.bz, v => { S.bz = v; go(); });
-  M.seg("rk", [["중간", "대표 단지 중간값"], ["대장", "대장 단지"]], S.rk, v => { S.rk = v; go(); });
   $("p").oninput = e => { const v = +e.target.value; if (v > 0) { S[S.m === "gap" ? "pg" : "ps"] = v; chips(); go(); } };
   $("ch").onclick = e => { const b = e.target.closest("button"); if (b) { S[S.m === "gap" ? "pg" : "ps"] = +b.dataset.v; ctl(); } };
   $("old").checked = S.old; $("old").onchange = e => { S.old = e.target.checked; go(); };

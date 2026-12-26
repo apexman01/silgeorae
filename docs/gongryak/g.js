@@ -203,9 +203,16 @@ const G = (() => {
   const CAPK = "gongryak_cap", capRaw = () => store.get(CAPK, null) || {}, capHas = () => { const c = capRaw(); return !!(+c.소득 > 0 && (c.갈 ? +c.매도 > 0 : +c.자본 > 0)); };
   const capOff = () => !!capRaw().끔 && capHas(), cap = all => { const c = store.get(CAPK, null); return c && c.끔 && !all ? null : c; };
   function capSet(on) { const c = capRaw(); if (on) delete c.끔; else c.끔 = true; store.set(CAPK, c); capSig = sig(); toast(on ? "내 예산을 다른 화면에도 반영해요" : "다른 화면에는 반영하지 않아요"); }
+  // 서울 생활권 순위: 모든 화면이 같이 쓰는 한 가지 기준(최근 6개월 84㎡ 최고 거래가, 생활권 순위 화면의 처음 값). 거래가 없으면 순위 없음
+  async function rank(Z) {
+    const T = await fetch("data/tops.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null);
+    Z.forEach(z => { z.최고 = T ? (((T.생활권[z.구 + "|" + z.이름] || {})["84"] || {})["6"] || [])[0] || null : null; z.순위 = null; });
+    Z.filter(z => z.최고).sort((a, b) => b.최고 - a.최고).forEach((z, i) => z.순위 = i + 1);
+    return Z;
+  }
   function capClear() {   // 보기 방식·평형만 남기고 금액은 모두 지움
     if (!confirm("넣은 현금·소득·대출 금액을 모두 지울까요?\n다른 화면에 나오던 내 예산도 함께 사라져요.")) return false;
-    const c = capRaw(), n = {}; ["A", "보기"].forEach(k => { if (c[k]) n[k] = c[k]; }); store.set(CAPK, n); capSig = sig(); toast("내 예산을 지웠어요"); return true;
+    const c = capRaw(), n = {}; ["A", "보기"].forEach(k => { if (c[k]) n[k] = c[k]; }); store.set(CAPK, n); capSig = sig(); toast("내 예산을 초기화했어요"); return true;
   }
   const capSw = () => `<button class="csw" type="button" role="switch" aria-checked="${!capOff()}"><span><b>다른 화면에도 반영</b><small>${capOff() ? "꺼짐 · 금액은 남아 있고 이 결과만 볼 수 있어요" : "켜짐 · 지도·단지 비교·담은 단지 등에 나와요"}</small></span><i></i></button>`;
   // 뒤로 가기로 돌아온 화면에 옛 예산이 남아 있으면 새로 그림
@@ -216,5 +223,5 @@ const G = (() => {
   addEventListener("DOMContentLoaded", () => { const ad = (src, f) => { const s = document.createElement("script"); s.src = src; s.onload = f; document.head.append(s); }; ad("firebase-config.js?v=1", () => ad("sync.js?v=3")); });
   // 구 시세 1년 변화: 신고가 끝난 달(현재월)의 값과 열두 달 전 값 (마지막 달은 신고 중이라 안 씀)
   const yoy = (g, s) => { const i = g.월.indexOf(s.현재월), p = i >= 12 ? s.매매[i - 12] : null; return { p, v: p && s.현재 ? (s.현재 / p - 1) * 100 : null }; };
-  return { changed, budget, cap, capOff, capSet, capClear, capSw, yoy, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, trades, priceAt, raw, getM, naver };
+  return { rank, changed, budget, cap, capOff, capSet, capClear, capSw, yoy, EMB, get, $, esc, eok, ym, ymd, pct, qs, store, I, shell, toast, apts, detail, has, defA, saved, isSaved, toggleSave, setArea, seen, recent, spark, chart, track, deals, trades, priceAt, raw, getM, naver };
 })();

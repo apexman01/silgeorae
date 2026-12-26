@@ -132,8 +132,8 @@
 </main>
 <script src="../transit.js?v=1"></script>
 <script src="data/jb.js?v=1"></script>
-<script src="cap.js?v=2"></script>
-<script src="g.js?v=17"></script>
+<script src="cap.js?v=3"></script>
+<script src="g.js?v=18"></script>
 <script src="shot.js?v=1"></script>
 <script>
 G.shell("home", { back: "index.html" });
@@ -141,7 +141,8 @@ const { $, esc, eok, I } = G;
 $("icS").innerHTML = I.search;
 const MAXN = 5, SK = "gongryak_cmp";
 const P = new URLSearchParams(location.search);
-const S = Object.assign({ ids: [], a: "84", met: "max", who: "apt", per: 36, win: 12 }, G.store.get(SK, {}));
+const S = Object.assign({ ids: [], a: "84", met: "max", who: "apt", per: 36, win: 6 }, G.store.get(SK, {}));
+if (!S.w6) { S.win = 6; S.w6 = 1; }   // 생활권 순위 기준을 6개월로 맞춤(예전에 저장된 12개월을 한 번만 바꿈)
 S.off = []; let WIDE = false;
 if (P.has("c")) S.ids = P.getAll("c");
 if (P.get("a") === "59" || P.get("a") === "84") S.a = P.get("a");
@@ -181,7 +182,7 @@ function rawMed(x, A) { const R = (window.DATA_GU || {})[x.id.split("|")[1]]; if
 /* ---------- 고르기 ---------- */
 function save() {
   const o = G.store.get(SK, {}) || {}, nw = JSON.stringify(o.ids || []) !== JSON.stringify(S.ids) || (S.ids.length > 0 && o.a !== S.a);
-  G.store.set(SK, { ids: S.ids, a: S.a, met: S.met, who: S.who, per: S.per, win: S.win, t: nw ? Date.now() : o.t || 0 });
+  G.store.set(SK, { ids: S.ids, a: S.a, met: S.met, who: S.who, per: S.per, win: S.win, w6: 1, t: nw ? Date.now() : o.t || 0 });
   if (nw) G.changed();
   history.replaceState(null, "", S.ids.length ? "?" + S.ids.map(id => "c=" + encodeURIComponent(id)).join("&") + "&a=" + S.a : location.pathname);
 }
@@ -312,7 +313,7 @@ function draw() {
   ${fold("top", "동네 가격", "생활권 상단 " + span(Z.map(z => z.top ? z.top.v : null), eok), '<section class="card sx" id="s-top"></section>')}
   ${fold("lead", "대장 단지와 차이", "대장의 " + span(L.map(o => o.lead), v => Math.round(v) + "%"), card("s-lead", "대장 비교", "비교_대장", `<p class="cap">생활권 대표 단지 중 ${A}㎡ 시세가 가장 높은 곳이 대장이에요.</p>${bars(Z, z => z.lead ? z.lead.v : null, eok, leadSub, { name: z => z.lead ? z.lead.n : z.z, nil: z => z.z === "생활권 없음" ? "정해진 생활권이 없는 단지예요" : `${A}㎡ 시세가 있는 대표 단지가 없어요` })}`))}
   ${fold("peak", "전고점", "전고점보다 " + span(L.map(o => o.up), v => pc(v, 1)), card("s-peak", "전고점 비교", "비교_전고점", `<p class="cap">2021~22년 최고가와 지금 시세의 차이예요. 전고점을 많이 넘은 순서로 놓았어요.</p>${bars(L, o => o.up, v => pc(v, 1), o => `전고점 <b>${eok(o.pk)}</b> (${G.ym(String(o.pkD).slice(0, 6))}) → 지금 <b>${eok(o.p)}</b><br>상승률 서울 <b>${o.rup.toLocaleString()}위</b> · 전고점 가격 서울 <b>${o.rpk.toLocaleString()}위</b> /${o.rkN.toLocaleString()}${o.c.낙폭 != null ? `<br>전고점 뒤 <b>${pc(o.c.낙폭, 1)}</b>까지 내렸다가, 저점 뒤 <b>${pc(o.c.상승률, 1)}</b>` : ""}`, { sign: true })}<p class="hr">서울 순위는 전고점을 잴 수 있는 ${A}㎡ ${L[0].rkN.toLocaleString()}개 단지끼리 매겼어요.</p>`))}
-  ${fold("zone", "교통과 정비사업", "강남역까지 " + span(Z.map(z => { const t = TR.zones[z.key]; return t && t.t[gi] != null ? t.t[gi] : null; }), v => v + "분"), card("s-zone", "생활권 비교", "비교_생활권", zoneTable()))}
+  ${fold("zone", "교통과 정비사업", "역에서 강남역까지 " + span(Z.map(z => { const t = TR.zones[z.key]; return t && t.t[gi] != null ? t.t[gi] : null; }), v => v + "분"), card("s-zone", "생활권 비교", "비교_생활권", zoneTable()))}
   ${fold("jeon", "전세와 거래량", "전세가율 " + span(L.map(o => o.jr), v => Math.round(v) + "%"), card("s-jeon", "전세와 거래량", "비교_전세와거래량", `<p class="cap">전세가율이 높을수록 매매가와 전세가의 차이가 작아요.</p>${bars(L, o => o.jr, v => Math.round(v) + "%", o => `전세 <b>${eok(o.j)}</b> · 매매와 차이 <b>${eok(o.gap)}</b>`, { nil: o => o.p ? "최근 전세 거래가 없어요" : o.why })}${volume()}`))}
   <div class="btns"><button class="btn solid" type="button" id="share">비교 링크 보내기</button><button class="btn ghost" type="button" id="svAll">모두 담기</button></div>`;
   allCard();
@@ -388,11 +389,11 @@ function zoneTable() {
     ["중간 시세", c(z => z.mid ? sm(eok(z.mid), `서울 ${z.rMid}위`) : "-"), c(z => z.mid || null)],
     ["상단", c(z => z.top ? sm(eok(z.top.v), `서울 ${z.rTop}위`) : "-"), c(z => z.top ? z.top.v : null)],
     ["지하철", t.map(q => q ? sm(`<span class="st">${esc(q.st)}</span>`, q.lines.length + "개 노선") : "-"), null],
-    ...TR.dest.map((d, i) => [esc(d[0]) + "까지", t.map(q => q && q.t[i] != null ? q.t[i] + "분" : "-"), t.map(q => q && q.t[i] != null ? q.t[i] : null), "min"]),
+    ...TR.dest.map((d, i) => ["역에서 " + esc(d[0]) + "까지", t.map(q => q && q.t[i] != null ? q.t[i] + "분" : "-"), t.map(q => q && q.t[i] != null ? q.t[i] : null), "min"]),
     ["정비사업", J.map(r => r.length ? sm(r.length + "곳", r.some(q => q.new) ? r.reduce((s, q) => s + (q.new || 0), 0).toLocaleString() + "세대" : "") : "없음"), J.map(r => r.length)],
   ];
   return table(Z.map(z => `<a href="${zHref(z)}">${z.nos}<span class="n">${esc(z.z)}</span></a>`), rows, "생활권별 비교표") +
-    `<ul class="zi">${Z.map(z => `<li><span>${z.nos}</span><span><b>${esc(z.z)}</b> ${esc(z.note || "")}</span></li>`).join("")}</ul><p class="hr">중간 시세 = 대표 단지 ${S.a}㎡ 시세의 가운데 값. 이동 시간은 기준 역에서 지하철로 가는 대략의 시간이고, 초록 글씨는 가장 짧은 곳이에요.</p>`;
+    `<ul class="zi">${Z.map(z => `<li><span>${z.nos}</span><span><b>${esc(z.z)}</b> ${esc(z.note || "")}</span></li>`).join("")}</ul><p class="hr">중간 시세 = 대표 단지 ${S.a}㎡ 시세의 가운데 값. <b>이동 시간은 생활권 기준 역에서 출발할 때이고 단지에서 역까지 가는 시간은 빠져 있어요.</b> 지하철로 가는 대략의 시간이고, 초록 글씨는 가장 짧은 곳이에요.</p>`;
 }
 
 /* ---------- 흐름 그래프 ---------- */

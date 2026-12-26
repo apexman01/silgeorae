@@ -49,6 +49,7 @@
   .rkb b{color:var(--ink);font:700 17px/1.2 var(--num)}.rkb b small{color:var(--sub);font:500 12.5px var(--num)}
   .tk{height:8px;margin-top:6px;border-radius:4px;background:var(--card2);overflow:hidden}
   .tk i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+  .from{margin:12px 0 10px;padding:10px 12px;border-radius:10px;background:var(--bc);color:var(--bt);font-size:14px;line-height:1.6}.from b{color:var(--bt)}
   /* 전저점~전고점 */
   .cy{position:relative;height:88px;margin:4px 10px 0}
   .cy .ln0{position:absolute;left:0;right:0;top:42px;height:6px;border-radius:3px;background:var(--card2)}
@@ -90,8 +91,8 @@
   <div id="body"><div class="skel"></div><div class="skel" style="width:70%"></div></div>
 </main>
 <script src="../transit.js?v=1"></script>
-<script src="cap.js?v=2"></script>
-<script src="g.js?v=17"></script>
+<script src="cap.js?v=3"></script>
+<script src="g.js?v=18"></script>
 <script>
 G.shell("find", { back: "find.html" });
 const { $, esc, eok, I } = G;
@@ -99,7 +100,8 @@ const Q = G.qs(), ID = Q.id;
 let AREA = Q.a, X = null, DT = null, AP = null, RULES = null, CX = null, PX = null, ALTN = 5;
 const DEAL = {};   // 평형 → {월: 월 최고가 거래}
 
-Promise.all([G.apts(), G.detail(ID), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null), G.get("cx.json"), G.get("cx_pool.json").catch(() => null)]).then(([a, d, r, cx, px]) => {
+Promise.all([G.apts(), G.detail(ID), fetch("data/rules.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null), G.get("cx.json"), G.get("cx_pool.json").catch(() => null)]).then(async ([a, d, r, cx, px]) => {
+  await G.rank(cx.생활권);
   CX = cx; PX = px;
   AP = a; X = a.byId[ID]; DT = d; RULES = r;
   if (!X && !d) { $("nm").textContent = "단지를 찾지 못했어요"; $("body").innerHTML = '<p class="empty"><a class="btn ghost" href="find.html">아파트 검색으로</a></p>'; return; }
@@ -149,13 +151,13 @@ function diag(시세, 전세, c) {
   const A = AREA, [g, zn] = ID.split("|"), Z = CX.생활권, z = Z.find(q => q.구 === g && q.이름 === zn) || {}, D = [], N = (X && X.n) || DT.c.이름, el = v => v.toLocaleString();
   const o = { D, chip: {} };
   // 1 입지 서열
-  const zr = z.중간순위, zN = Z.filter(q => q.중간순위).length, gz = Z.filter(q => q.구 === g && q.중간순위).sort((a, b) => a.중간순위 - b.중간순위);
+  const zr = z.순위, zN = Z.filter(q => q.순위).length, gz = Z.filter(q => q.구 === g && q.순위).sort((a, b) => a.순위 - b.순위);
   const all = AP.단지.filter(q => G.has(q, A)), up = l => l.filter(q => q[A][0] > 시세).length + 1, inz = all.filter(q => q.g === g && q.z === zn);
   const bar = (t, n, N2, s) => n ? `<li><div>${t}<b>${el(n)}위 <small>/ ${el(N2)}</small></b></div><div class="tk"><i style="width:${Math.max(2, (N2 - n + 1) / N2 * 100).toFixed(1)}%"></i></div></li>` : "";
   const s4 = 시세 ? up(all) : null;
   o.zr = zr; o.zN = zN; const lc = zr ? `서울 ${zr}위 생활권` : "순위 없음";
   D.push(["loc", "입지 서열", lc, `<ul class="rkb">${bar("서울 생활권 중", zr, zN)}${bar(`${esc(g)} 생활권 중`, gz.indexOf(z) + 1, gz.length)}${시세 ? bar(`${esc(zn)} ${A}㎡ 단지 중`, up(inz), inz.length) + bar(`서울 ${A}㎡ 단지 중`, s4, all.length) : ""}</ul>
-    <p class="cap">막대가 길수록 순위가 높아요. 생활권 순위는 대표 단지 84㎡ 시세의 중간값${z.중간 ? `(${esc(zn)} ${eok(z.중간)})` : ""}, 단지 순위는 ${A}㎡ 시세로 매겼어요.</p>`]);
+    <p class="cap">막대가 길수록 순위가 높아요. 생활권 순위는 최근 6개월 84㎡ 최고 거래가${z.최고 ? `(${esc(zn)} ${eok(z.최고)})` : ""}, 단지 순위는 ${A}㎡ 시세로 매겼어요.</p>`]);
   // 2 사이클 위치
   const pk = c && c.전고점, lo = c && c.전저점, why = c && c.사이클 && c.사이클.이유; let cy, cv;
   if (시세 && pk) {
@@ -173,9 +175,9 @@ function diag(시세, 전세, c) {
   // 3 교통
   const t = TR.zones[g + "|" + zn];
   if (t) { const ts = t.t.filter(v => v != null), near = ts.length ? Math.min(...ts) : null, k = t.t.indexOf(near);
-    D.push(["tr", "교통", near != null ? `${esc(TR.dest[k][0])} ${near}분` : esc(t.st), `<div class="tr"><div class="st">${esc(t.st)}${t.lines.map(l => `<span class="ln" style="background:${TR.colors[l] || "#777"}">${esc(l)}</span>`).join("")}${(t.plan || []).map(p => `<span class="plan">${esc(p[0])} ${esc(p[1])}</span>`).join("")}</div>
-      <div class="dest">${TR.dest.map((d, i) => `<div class="${t.t[i] === near ? "near" : ""}"><small>${esc(d[0])}</small><b>${t.t[i] ?? "-"}<em>분</em></b><i>${esc(d[1])}</i></div>`).join("")}</div></div>
-      <p class="cap"><b>${esc(zn)} 생활권 기준 역</b>에서 지하철로 가는 대략의 시간이에요(환승 포함). 이 단지에서 역까지 걷는 시간은 들어 있지 않아요.${(t.plan || []).length ? " 점선은 아직 다니지 않는 예정 노선이에요." : ""}</p>`]); }
+    D.push(["tr", "교통", near != null ? `역에서 ${esc(TR.dest[k][0])} ${near}분` : esc(t.st), `<div class="tr"><div class="st">${esc(t.st)}${t.lines.map(l => `<span class="ln" style="background:${TR.colors[l] || "#777"}">${esc(l)}</span>`).join("")}${(t.plan || []).map(p => `<span class="plan">${esc(p[0])} ${esc(p[1])}</span>`).join("")}</div>
+      <p class="from"><b>${esc(t.st)}에서 출발할 때</b> 걸리는 시간이에요. <b>이 단지에서 역까지 가는 시간은 빠져 있어요.</b></p><div class="dest">${TR.dest.map((d, i) => `<div class="${t.t[i] === near ? "near" : ""}"><small>${esc(d[0])}</small><b>${t.t[i] ?? "-"}<em>분</em></b><i>${esc(d[1])}</i></div>`).join("")}</div></div>
+      <p class="cap">환승을 포함한 지하철 대략 시간이에요. ${esc(zn)} 생활권의 기준 역이라 이 단지에서 더 가까운 역이 있을 수 있어요.${(t.plan || []).length ? " 점선은 아직 다니지 않는 예정 노선이에요." : ""}</p>`]); }
   // 4 대장 따라잡기
   const h = DT && chase(A);
   if (h) {
@@ -194,7 +196,7 @@ function diag(시세, 전세, c) {
   }
   // 5 같은 돈이면 어디
   if (시세) {
-    const zk = q => (Z.find(y => y.구 === q.g && y.이름 === q.z) || {}).중간순위 || 999, best = {};
+    const zk = q => (Z.find(y => y.구 === q.g && y.이름 === q.z) || {}).순위 || 999, best = {};
     all.filter(q => (q.g !== g || q.z !== zn) && Math.abs(q[A][0] / 시세 - 1) <= .05).forEach(q => { const k = q.g + "|" + q.z; if (!best[k] || Math.abs(q[A][0] - 시세) < Math.abs(best[k][A][0] - 시세)) best[k] = q; });
     const L = Object.values(best).map(q => ({ q, r: zk(q) })).sort((a, b) => a.r - b.r), hi = zr ? L.filter(y => y.r < zr).length : 0;
     D.push(["same", "같은 돈이면 어디", L.length ? `상위 생활권 ${hi}곳` : "없음", L.length ? `<p class="say">${eok(시세 * .95)}~${eok(시세 * 1.05)}이면 다른 생활권 <b>${L.length}곳</b>에도 갈 수 있어요. ${hi ? `그중 <b>${hi}곳</b>은 ${esc(zn)}보다 순위가 높아요.` : `${esc(zn)}보다 순위가 높은 곳은 없어요. 이 가격으로 갈 수 있는 가장 높은 생활권이에요.`}</p>
@@ -203,16 +205,16 @@ function diag(시세, 전세, c) {
   }
   // 6 하락기 성적
   if (c && c.하락기) {
-    const P = zoneAll(g, zn).filter(x => x[A] && x[A].하락기 && x[A].낙폭 != null), dn = c.낙폭, b = c.하락기.거래, r1 = P.filter(x => x[A].낙폭 > dn).length + 1, r2 = P.filter(x => x[A].하락기.거래 > b).length + 1, av = mid(P.map(x => x[A].낙폭));
+    const P = zoneAll(g, zn).filter(x => x[A] && x[A].하락기 && x[A].하락기.낙폭 != null), dn = c.하락기.낙폭, b = c.하락기.거래, r1 = P.filter(x => x[A].하락기.낙폭 > dn).length + 1, r2 = P.filter(x => x[A].하락기.거래 > b).length + 1, av = mid(P.map(x => x[A].하락기.낙폭));
     if (dn != null) { const s = dn - av, w = P.length < 3 ? "" : s >= 3 ? "덜 떨어졌어요" : s <= -3 ? "더 떨어졌어요" : "비슷하게 떨어졌어요";
       o.dn = P.length >= 3 && s >= 3 ? 1 : P.length >= 3 && s <= -3 ? -1 : 0;
-      D.push(["dn", "하락기 성적", `${dn.toFixed(0)}%`.replace("-", "−"), `<p class="say">전고점에서 <b class="down">${String(dn).replace("-", "−")}%</b>까지 떨어졌다가, 저점 뒤 <b class="up">+${c.상승률}%</b> 올랐어요.${w ? ` ${esc(zn)} 단지들의 중간값 ${av.toFixed(1).replace("-", "−")}%${jo("%", "과", "와")} 견주면 <b>${w}</b>.` : ""}</p>
+      D.push(["dn", "하락기 성적", `${dn.toFixed(0)}%`.replace("-", "−"), `<p class="say">하락기(${W2(c.하락기.구간)})에 ${dn < 0 ? `전고점보다 <b class="down">${-dn}%</b> 낮은 <b>${eok(c.하락기.저[0])}</b>까지 내려갔어요` : `도 전고점 아래로 내려가지 않았어요`}(${G.ym(String(c.하락기.저[1]).slice(0, 6))}).${시세 ? ` 지금은 그때보다 <b class="${시세 >= c.하락기.저[0] ? "up" : "down"}">${G.pct((시세 / c.하락기.저[0] - 1) * 100).replace("-", "−")}</b>예요.` : ""}${w ? ` ${esc(zn)} 단지들의 중간값 ${av.toFixed(1).replace("-", "−")}%${jo("%", "과", "와")} 견주면 <b>${w}</b>.` : ""}</p>
         <ul class="kv">${P.length > 1 ? `<li><span>덜 떨어진 순위<small>${esc(zn)} ${A}㎡ 단지 중</small></span><b>${r1}위 / ${P.length}</b></li>` : ""}<li><span>하락기 거래<small>${W2(c.하락기.구간)}</small></span><b>${b}건</b></li>${P.length > 1 ? `<li><span>많이 팔린 순위<small>거래가 많을수록 하락장에도 찾는 사람이 있었어요</small></span><b>${r2}위 / ${P.length}</b></li>` : ""}</ul>`]); }
-    else D.push(["dn", "하락기 성적", "판단 어려움", `<p class="say">${WHY[why] || "비교할 거래가 부족해요."}</p>${b ? `<p class="cap">하락기(${W2(c.하락기.구간)}) 거래는 ${b}건이에요.</p>` : ""}`]);
+    else D.push(["dn", "하락기 성적", "판단 어려움", `<p class="say">${WHY[why] || "하락기에 팔린 집이 적어 얼마나 떨어졌는지 말하기 어려워요."}</p>${b != null ? `<p class="cap">하락기(${W2(c.하락기.구간)}) 거래는 ${b}건이에요.</p>` : ""}`]);
   }
   // 7 내 돈으로 사면
   if (시세 && RULES) {
-    const IN = G.cap() || {}, off = G.capOff(), P = Math.round(시세 / 1e3) / 10, n = v => +v > 0 ? +v : null, cash = CAP.cashOf(RULES, IN), ready = cash > 0 && n(IN.소득), rate = n(IN.금리) ? IN.금리 / 100 : RULES.DSR.기본금리_가정, first = !!IN.첫 && !IN.갈;
+    const IN = G.cap() || {}, off = G.capOff(), P = 시세 / 1e4, n = v => +v > 0 ? +v : null, cash = CAP.cashOf(RULES, IN), ready = cash > 0 && n(IN.소득), rate = n(IN.금리) ? IN.금리 / 100 : RULES.DSR.기본금리_가정, first = !!IN.첫 && !IN.갈;
     const q = CAP.calc(RULES, { 자본: ready ? cash : 1, 연소득: ready ? IN.소득 / 1e4 : null, 기타연상환: (n(IN.기타) || 0) / 1e4, 월상환: ready && n(IN.월) ? IN.월 / 1e4 : null, 금리: rate, 생애최초: ready && first }).at(P), mon = Math.round(q.대출 * 1e4 / CAP.annuity(rate, RULES.DSR.만기년)), left = Math.round((cash - q.필요현금) * 1e4) / 1e4;
     const kind = IN.갈 ? "갈아타기" : first ? "생애 첫 집" : "일반 구입";
     o.chip.buy = ready ? (left >= 0 ? `현금 ${W(left) === "-" ? "딱 맞아요" : W(left) + " 여유"}` : `현금 ${W(-left)} 부족`) : `현금 ${W(q.필요현금)} 필요`;
@@ -254,7 +256,7 @@ function render() {
 
   const on = G.isSaved(ID);
   const more = [G.EMB ? "" : [`map.html?mode=apt&id=${encodeURIComponent(ID)}`, I.map, "지도에서 보기"], [`zone.html?g=${encodeURIComponent(X ? X.g : "")}&z=${encodeURIComponent(X ? X.z : "")}&a=${A}`, I.zone, "이 생활권 보기"],
-    X ? [`compare.html?add=${encodeURIComponent(ID)}`, I.cmp, "단지 비교에 넣기"] : "", X && DT && DT.rep && 시세 ? [`level.html?id=${encodeURIComponent(ID)}&a=${A}`, I.calc, "같은 돈으로 갈 수 있는 곳"] : ""].filter(Boolean);
+    X ? [`compare.html?add=${encodeURIComponent(ID)}&a=${A}`, I.cmp, "단지 비교에 넣기"] : "", X && DT && DT.rep && 시세 ? [`level.html?id=${encodeURIComponent(ID)}&a=${A}`, I.calc, "같은 돈으로 갈 수 있는 곳"] : ""].filter(Boolean);
   $("body").innerHTML = `
     <div class="vw" id="view" role="group" aria-label="보기 방식"><button type="button" data-v="b"><b>핵심만</b><small>시세와 한 줄 진단</small></button><button type="button" data-v="d"><b>자세히</b><small>순위·교통·거래 전부</small></button></div>
     <div class="big">
