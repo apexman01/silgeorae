@@ -100,7 +100,7 @@ const CAP = (() => {
   function room(R, IN, man) {
     const n = v => { const x = parseFloat(v); return x > 0 ? x : null; }, cash = R && IN ? cashOf(R, IN) : 0, 소득 = n(IN && IN.소득);
     if (!man || !(cash > 0) || !소득) return null;
-    const q = calc(R, { 자본: cash, 연소득: 소득 / 1e4, 기타연상환: (n(IN.기타) || 0) / 1e4, 월상환: n(IN.월) ? n(IN.월) / 1e4 : null, 금리: n(IN.금리) ? n(IN.금리) / 100 : R.DSR.기본금리_가정, 생애최초: !!IN.첫 && !IN.갈 }, { maxK: 1 }).at(Math.round(man / 1e3) / 10);
+    const q = calc(R, { 자본: cash, 연소득: 소득 / 1e4, 기타연상환: (n(IN.기타) || 0) / 1e4, 월상환: n(IN.월) ? n(IN.월) / 1e4 : null, 금리: n(IN.금리) ? n(IN.금리) / 100 : R.DSR.기본금리_가정, 생애최초: !!IN.첫 && !IN.갈 }, { maxK: 1 }).at(man / 1e4);
     return Math.round((cash - q.필요현금) * 1e3) * 10;
   }
   return { make, calc, annuity, budget, room, sellNet, cashOf };

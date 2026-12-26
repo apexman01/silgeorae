@@ -61,6 +61,7 @@ const months = INDEX.months, lastYm = months[months.length - 1];
 const idxOf = {}; months.forEach((m, i) => idxOf[m] = i);
 const from6 = months[Math.max(0, months.length - 6)], from12 = months[Math.max(0, months.length - 12)];
 const PEAK_FROM = 202101, PEAK_TO = 202212;
+const MIN_SOLD = 3;   // 하락기 거래가 이보다 적으면 하락기 성적을 매기지 않음 (1~2건으로 순위가 튀는 것 방지)
 const DOWN = [202208, 202312];   // 하락기: 모든 화면이 같이 쓰는 고정 기간(2026-12-24 사용자 확정). 바꿀 때는 여기만 고치면 됨
 // 최근 한 달 = 자료 갱신일까지 30일
 const FROM30 = (() => { const d = new Date(INDEX.updated + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 29); return +d.toISOString().slice(0, 10).replace(/-/g, ""); })();
@@ -169,6 +170,11 @@ function cxArea(sale, jeon, lo, hi, built, win, useYm) {
   out.사이클 = why ? { 판정: "불가", 이유: why } : { 판정: "가능" };
   // 하락기(고정 기간) 거래 건수 — 모든 층, 분양권·입주권까지 모든 매매
   if (win) out.하락기 = { 구간: win, 거래: rs.filter(r => r[2] >= win[0] && r[2] <= win[1]).length };
+  // 하락기 낙폭: 그 기간 안에 실제로 팔린 일반 매매 최저가(가장 싼 1건은 급매로 보고 뺌). 3건이 안 되면 평가하지 않음
+  if (win && out.전고점) {
+    const pkKey = out.전고점[1], dl = gen.filter(r => r[2] >= win[0] && r[2] <= win[1] && r[2] * 100 + r[3] > pkKey).sort((a, b) => a[4] - b[4]);
+    if (dl.length >= MIN_SOLD) { const t = dl[1]; out.하락기.저 = [t[4], t[2] * 100 + t[3], t[5]]; out.하락기.낙폭 = Math.round((t[4] / out.전고점[0] - 1) * 1000) / 10; }
+  }
   if (!why && out.시세) {
     out.낙폭 = Math.round((out.전저점[0] / out.전고점[0] - 1) * 1000) / 10;      // 전고점 → 전저점 (%)
     out.상승률 = Math.round((out.시세 / out.전저점[0] - 1) * 1000) / 10;          // 전저점 → 지금 (%)
@@ -279,7 +285,6 @@ const dk = d => String(d || "").replace(/\d+가$/, "");
 // 생활권 후보 전체(build_master.js → zone_pool.json) — '하락기에도 잘 팔린 단지'를 대표 단지가 아니라 생활권 안 모든 단지에서 고름
 const POOL_FILE = path.join(ROOT, "docs/gongryak/data/master/zone_pool.json");
 const ZPOOL = USE_PATCH && fs.existsSync(POOL_FILE) ? JSON.parse(fs.readFileSync(POOL_FILE, "utf8")).생활권 : {};
-const MIN_SOLD = 3;   // 하락기 거래가 이보다 적으면 '잘 팔린 단지' 후보에서 뺌 (1~2건으로 순위가 튀는 것 방지)
 const cover = (gu, cxs) => { const c = COVER[gu] = COVER[gu] || new Set(); cxs.forEach(x => c.add(x.i)); };
 const POOLCX = {};    // 구 → 생활권 이름 → 비대표 단지 지표 (cx_pool.json)
 const POOLCY = {};    // 생활권 키 → { 범위, 후보수, 84: [...], 59: [...] }

@@ -51,8 +51,8 @@
   <div class="rb" id="rb"></div></div>
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
-<script src="cap.js?v=2"></script>
-<script src="g.js?v=17"></script>
+<script src="cap.js?v=3"></script>
+<script src="g.js?v=18"></script>
 <script src="m.js?v=8"></script>
 <script>
 M.shell("seoul");
@@ -61,7 +61,8 @@ const S = Object.assign({ m: "chg", a: "84", p: "12", gu: null }, G.store.get(K,
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>', STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 const pc = v => v == null ? "-" : G.pct(v), up = v => v > 0 ? "up" : v < 0 ? "down" : "";
 let MP, GU, Z, MO, CF, BUD, R = [], T = null, tm = null, ALL = false, MET = [["chg", "상승률", pc, 1], ["cur", "시세", eok, 0], ["peak", "전고점 대비", pc, 1], ["jr", "전세가율", v => v == null ? "-" : Math.round(v) + "%", 0]];
-Promise.all([G.get("map.json"), G.get("gu.json"), G.get("cx_zones.json"), M.rules()]).then(([m, g, z, ru]) => {
+Promise.all([G.get("map.json"), G.get("gu.json"), G.get("cx_zones.json"), M.rules()]).then(async ([m, g, z, ru]) => {
+  await G.rank(z.생활권);
   MP = m; GU = g; Z = z.생활권; MO = g.월; CF = MO.indexOf(g.확정월); if (CF < 0) CF = MO.length - 2; BUD = G.budget(ru);
   if (BUD) MET.push(["bud", "내 예산", v => v == null ? "-" : (v < 0 ? "−" : "+") + eok(Math.abs(v)), 1]); if (!MET.some(q => q[0] === S.m)) S.m = "chg"; if (!g.구[S.gu]) S.gu = null;
   const sv = () => G.store.set(K, S);
@@ -109,14 +110,14 @@ function draw() {
 }
 function det() {
   if (!S.gu) { $("dt").innerHTML = '<p class="sm">지도에서 구를 누르면 매매·전세 흐름과 생활권 순위가 나와요.</p>'; return; }
-  const r = R.find(x => x.n === S.gu), d = r.d, u = encodeURIComponent(S.gu), pt = a => a.map((v, i) => [MO[i], v]).filter(p => p[1] != null), L = Z.filter(z => z.구 === S.gu).sort((a, b) => (a.중간순위 || 999) - (b.중간순위 || 999));
+  const r = R.find(x => x.n === S.gu), d = r.d, u = encodeURIComponent(S.gu), pt = a => a.map((v, i) => [MO[i], v]).filter(p => p[1] != null), L = Z.filter(z => z.구 === S.gu).sort((a, b) => (a.순위 || 999) - (b.순위 || 999));
   $("dt").innerHTML = `<section class="card"><h3>${S.gu} <span class="mute" style="font:500 13px var(--sans)">${AN[S.a]}</span></h3>
     <div class="stats" style="margin-top:0"><div class="stat"><small>시세</small><b>${eok(r.cur)}</b><em>전세가율 ${r.jr == null ? "-" : Math.round(r.jr) + "%"}</em></div><div class="stat"><small>${PN()} 변화</small><b class="${up(r.chg)}">${pc(r.chg)}</b></div><div class="stat"><small>전고점 대비</small><b class="${up(r.peak)}">${pc(r.peak)}</b><em>${eok(d.전고점)}</em></div></div>
     ${r.bud != null ? `<p class="sm" style="margin-top:0">내 예산 ${eok(BUD)}이면 이 구 중간값보다 <b>${eok(Math.abs(r.bud))} ${r.bud >= 0 ? "높아요" : "낮아요"}</b></p>` : ""}
     <div class="lgd"><span><i style="background:var(--acc)"></i>매매</span><span><i style="background:var(--down)"></i>전세(신규)</span></div>
     <div class="chart">${M.lines([{ n: "매매", c: "var(--acc)", pts: pt(d.매매) }, { n: "전세", c: "var(--down)", pts: pt(d.전세) }], { ref: d.전고점 ? [{ y: d.전고점, t: "전고점 " + eok(d.전고점), c: "var(--warn)" }] : [], label: S.gu + " 매매·전세 흐름" })}</div><p class="tkh">그래프를 누르거나 옆으로 밀면 그 달 값을 볼 수 있어요.</p>
     ${d.전저점 ? `<p class="sm">저점 ${eok(d.전저점)}(${G.ym(d.전저점월)})에서 지금 ${eok(d.현재)}. 떨어진 폭의 <b>${d.회복률 == null ? "-" : Math.round(d.회복률) + "%"}</b>를 되찾았어요.</p>` : ""}
-    <p class="lb0">생활권 순위<small>대표 단지 84㎡ 시세 중간값 기준, 서울 ${Z.length}곳 중</small></p><ul class="rows">${L.map(z => `<li><a class="row" href="${M.zone(S.gu, z.이름)}"><span class="bd"><b>${esc(z.이름)}</b><small>${esc(z.설명)}</small></span><span class="rt"><b>${eok(z.중간)}</b><small class="mute">${z.중간순위 ? z.중간순위 + "위" : "-"}</small></span></a></li>`).join("")}</ul>
+    <p class="lb0">생활권 순위<small>최근 6개월 84㎡ 최고 거래가 기준, 서울 ${Z.filter(z => z.순위).length}곳 중</small></p><ul class="rows">${L.map(z => `<li><a class="row" href="${M.zone(S.gu, z.이름)}"><span class="bd"><b>${esc(z.이름)}</b><small>${esc(z.설명)}</small></span><span class="rt"><b>${eok(z.최고)}</b><small class="mute">${z.순위 ? z.순위 + "위" : "-"}</small></span></a></li>`).join("")}</ul>
     <div class="act"><a href="dong.html?gu=${u}">동별 순위</a><a href="cycle.html?gu=${u}">상승·하락</a><a href="gap.html?gu=${u}">매전갭</a><a href="redev.html?gu=${u}">정비사업</a></div></section>`;
 }
 </script>

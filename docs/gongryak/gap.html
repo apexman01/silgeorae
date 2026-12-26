@@ -51,8 +51,8 @@
   <button class="btn ghost mr" id="more" type="button" hidden></button>
   <details class="acc how"><summary>계산 기준</summary><div class="in"><ul id="how"></ul></div></details>
 </main>
-<script src="cap.js?v=2"></script>
-<script src="g.js?v=17"></script>
+<script src="cap.js?v=3"></script>
+<script src="g.js?v=18"></script>
 <script src="m.js?v=8"></script>
 <script>
 M.shell("gap");
@@ -61,7 +61,8 @@ const S = Object.assign({ m: "today", a: "84", b: "all", gu: "", zn: "", st: { t
 if (Q.a === "59" || Q.a === "84") S.a = Q.a; if (Q.m === "bt" || Q.m === "today") S.m = Q.m; if (Q.gu) { S.gu = Q.gu; S.zn = ""; }
 const SORT = { today: [["gap", "갭 적은 순"], ["ratio", "전세가율 높은 순"], ["mine", "내 현금으로 되는 곳"]], bt: [["mult", "지분 배수 높은 순"], ["gain", "오른 금액 큰 순"], ["gap", "진입 갭 적은 순"]] };
 let D, CASH, N = 20, Z = {};
-Promise.all([G.get("gap.json"), M.rules()]).then(([g, R]) => {
+Promise.all([G.get("gap.json"), M.rules()]).then(async ([g, R]) => {
+  await G.rank(g.생활권);
   D = g; CASH = R && M.cash(R); g.생활권.forEach(z => Z[z.구 + "|" + z.이름] = z);
   const t = R && R.전세끼고매수, [f, to] = g.복기구간;
   $("rule").hidden = false;
