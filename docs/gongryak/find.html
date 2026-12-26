@@ -29,6 +29,10 @@
   .budf.on{background:var(--gc);border-color:var(--gl);color:var(--gt)}
   .row.over{opacity:.45}
   .mg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}.mg a,.mg button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--acc);font:600 13px/34px var(--sans)}
+  .lm{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}.lm:last-child{border-bottom:0}
+  .lm .row{flex:1;min-width:0;border-bottom:0}
+  .tomap{flex:none;width:50px;margin-right:-10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--acc);font-size:11.5px;font-weight:600}
+  .tomap svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -63,22 +67,25 @@ Promise.all([G.apts(), G.get("cx_zones.json")]).then(([a, z]) => {
   GUS = [...new Set(a.단지.map(x => x.g))].sort((x, y) => x.localeCompare(y, "ko"));
   if (!GUS.includes(ST.g) && !(MAX && !ST.g)) ST.g = GUS[0];
   $("guChips").innerHTML = (MAX ? '<button role="tab" data-g="">서울 전체</button>' : "") + GUS.map(g => `<button role="tab" data-g="${esc(g)}">${esc(g)}</button>`).join("");
-  $("guChips").onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.g = b.dataset.g; ZF = ""; NN = 40; $("q").value = ""; save(); render(); };
+  $("guChips").onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.g = b.dataset.g; ZF = ""; NN = 40; $("q").value = ""; keep(); save(); render(); };
   if (MAX) { $("budf").hidden = false; $("budf").onclick = () => { BUD = !BUD; NN = 40; render(); }; $("h1").textContent = "살 수 있는 단지"; document.title = "살 수 있는 단지 — 아파트PT"; } else recent();
+  if (Q.q) $("q").value = Q.q;
   render();
   if (Q.z && !MAX) { const h = document.querySelector(`[data-z="${CSS.escape(Q.z)}"]`); if (h) { h.classList.add("hl"); setTimeout(() => h.scrollIntoView({ block: "start" }), 60); } }
 }).catch(() => { $("list").innerHTML = '<p class="empty">자료를 불러오지 못했어요.</p>'; });
 
 $("seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.a = b.dataset.v; NN = 40; save(); render(); };
-let tq; $("q").oninput = () => { clearTimeout(tq); tq = setTimeout(render, 120); };
+let tq; $("q").oninput = () => { clearTimeout(tq); tq = setTimeout(() => { keep(); render(); }, 120); };
+// 찾던 말을 주소에 남겨, 지도나 단지를 보고 뒤로 와도 그대로
+const keep = () => { const u = new URL(location.href), v = $("q").value.trim(); v ? u.searchParams.set("q", v) : u.searchParams.delete("q"); history.replaceState(history.state, "", u); };
 const save = () => MAX || G.store.set(FK, { g: ST.g, a: ST.a });   // 예산으로 보는 동안은 평소 검색 설정을 안 바꿈
 
 function row(x) {
   const A = ST.a, p = x[A] && x[A][0], o = A === "84" ? "59" : "84", op = x[o] && x[o][0];
   const over = MAX && !BUD && (!p || p > MAX);   // 전체 보기일 때만 예산 밖을 흐리게
-  return `<li><a class="row${over ? " over" : ""}" href="apt.html?id=${encodeURIComponent(x.id)}&a=${p ? A : o}">
+  return `<li class="lm"><a class="row${over ? " over" : ""}" href="apt.html?id=${encodeURIComponent(x.id)}&a=${p ? A : o}">
     <span class="bd"><b>${esc(x.n)}</b><small>${MAX && !ST.g ? esc(x.g) + " " : ""}${esc(x.z)} · ${esc(x.d)} · ${x.y ? esc(x.y) + "년" : ""}${x.h ? " · " + x.h.toLocaleString() + "세대" : ""}</small>${x.r ? '<span class="tg">생활권 대표</span>' : ""}</span>
-    <span class="rt">${p ? `<b>${eok(p)}</b><small class="mute">전세 ${eok(x[A][1])}</small>` : `<b class="mute" style="font-size:14px">${A}㎡ 없음</b>`}${op && !p ? `<small class="mute">${o}㎡ ${eok(op)}</small>` : ""}</span></a></li>`;
+    <span class="rt">${p ? `<b>${eok(p)}</b><small class="mute">전세 ${eok(x[A][1])}</small>` : `<b class="mute" style="font-size:14px">${A}㎡ 없음</b>`}${op && !p ? `<small class="mute">${o}㎡ ${eok(op)}</small>` : ""}</span></a>${x.la ? `<a class="tomap" href="map.html?mode=apt&id=${encodeURIComponent(x.id)}&a=${p ? A : o}" aria-label="${esc(x.n)} 지도에서 보기">${I.map}<span>지도</span></a>` : ""}</li>`;
 }
 
 // 생활권 밖·거래 없는 단지까지(all.json)는 검색할 때만 받음

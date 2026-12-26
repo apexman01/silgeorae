@@ -54,7 +54,18 @@
   /* 단지 지도 */
   #aptV{position:relative;margin:12px -18px 0}
   #nmap{position:relative;z-index:0;width:100%;height:520px;background:var(--card2)}
-  .fl{position:absolute;left:0;right:0;top:10px;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 10px 6px;pointer-events:none}
+  /* 지도 안 단지 검색 */
+  .ms{position:absolute;left:10px;right:10px;top:10px;z-index:6}
+  .ms .inp{height:46px;box-shadow:var(--sh)}
+  .ms .inp input{font:600 16px/1 var(--sans)}
+  .ms ul{list-style:none;margin:6px 0 0;padding:4px 14px;max-height:min(46vh,330px);overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
+  .ms li{border-bottom:1px solid var(--line)}.ms li:last-child{border-bottom:0}
+  .ms li button,.ms li a{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:7px 0;border:0;background:none;color:var(--ink);text-align:left}
+  .ms li span{flex:1;min-width:0}
+  .ms li b{display:block;font-size:15px;line-height:1.4}
+  .ms li small{display:block;color:var(--sub);font-size:12.5px;line-height:1.4}
+  .ms li em{flex:none;font:700 15px/1 var(--num)}
+  .fl{position:absolute;left:0;right:0;top:64px;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 10px 6px;pointer-events:none}
   .fl::-webkit-scrollbar{display:none}
   .fl>*{flex:none}
   .fl>*{pointer-events:auto}
@@ -110,6 +121,7 @@
 
   <section id="aptV" hidden>
     <div id="nmap"></div>
+    <div class="ms" id="ms"><label class="inp"><span id="msI"></span><span class="sr">지도에서 단지 찾기</span><input id="mq" type="search" placeholder="지도에서 단지 찾기" enterkeyhint="search" autocomplete="off"></label><ul id="mr" hidden></ul></div>
     <div class="fl">
       <div class="seg" id="aA" role="group" aria-label="평형"><button type="button" data-v="84">84㎡</button><button type="button" data-v="59">59㎡</button></div>
       <button type="button" class="ch" data-f="bud" id="fBud">내 예산</button>
@@ -273,13 +285,32 @@ function aptInit() {
     D = a.단지.filter(x => x.la);
     BUD = G.budget(R, Q.bud); BUD0 = G.budget(R, true);
     budT();
-    if (Q.id) { const r = a.byId[Q.id]; if (r && r.la) { MAP.setZoom(15, false); MAP.setCenter(LL(r.la, r.lo)); SELID = r.id; } }
+    if (Q.id) { const r = a.byId[Q.id]; if (r && r.la) goApt(r); }
     else if (GOTO) goGu(GOTO);
     else if (Q.bud && BUD) goBud();
-    draw();
+    draw(); find();
   });
 }
 function goGu(g) { const L = D.filter(x => x.g === g); GOTO = null; if (!L.length) return; MAP.setZoom(14, false); MAP.setCenter(LL(L.reduce((s, x) => s + x.la, 0) / L.length, L.reduce((s, x) => s + x.lo, 0) / L.length)); }
+// 단지 하나로 이동: 고른 단지는 필터에 걸려도 보이고, 지금 평형 시세가 없으면 있는 평형으로 바꿈
+function goApt(r) { if (!price(r)) { const o = S.a === "84" ? "59" : "84"; if ((r[o] || [])[0]) S.a = o; } SELID = r.id; MAP.setZoom(16, false); MAP.setCenter(LL(r.la, r.lo)); draw(); }
+$("msI").innerHTML = I.search;
+function find() {
+  const q = $("mq").value.trim().replace(/\s+/g, "").toLowerCase();
+  if (!q || !D) { $("mr").hidden = true; return; }
+  const has = s => s && s.replace(/\s+/g, "").toLowerCase().includes(q);
+  const L = D.map(r => ({ r, s: has(r.n) ? (r.n.replace(/\s+/g, "").toLowerCase().startsWith(q) ? 3 : 2) : has(r.q) ? 2 : has(r.d) || has(r.z) ? 1 : 0 })).filter(o => o.s)
+    .sort((a, b) => b.s - a.s || (b.r.h || 0) - (a.r.h || 0)).slice(0, 20);
+  $("mr").innerHTML = L.map(({ r }) => `<li><button type="button" data-id="${esc(r.id)}"><span><b>${esc(r.n)}</b><small>${esc(r.g)} ${esc(r.d)}${r.h ? " · " + r.h.toLocaleString() + "세대" : ""}</small></span><em>${price(r) ? eok(price(r)) : ""}</em></button></li>`).join("") +
+    (L.length < 20 ? `<li><a href="find.html?q=${encodeURIComponent($("mq").value.trim())}"><span><b>${L.length ? "찾는 단지가 없나요?" : "지도에 없는 단지예요"}</b><small>아파트 검색에서 작은 단지까지 찾기</small></span><em>›</em></a></li>` : "");
+  $("mr").hidden = false;
+}
+$("mq").oninput = find; $("mq").onfocus = find;
+$("mq").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { const b = $("mr").querySelector("button"); if (b && !$("mr").hidden) b.click(); } };
+$("mr").onclick = e => { const b = e.target.closest("button"), r = b && D.find(x => x.id === b.dataset.id); if (!r) return; $("mr").hidden = true; $("mq").value = r.n; $("mq").blur(); goApt(r); save(); };
+document.addEventListener("pointerdown", e => { if (!e.target.closest("#ms")) $("mr").hidden = true; });
+// 지도 화면에서는 위쪽 돋보기도 지도 안 검색 칸으로
+{ const h = document.querySelector('header a[href="find.html"]'); if (h && NV) { h.setAttribute("aria-label", "지도에서 단지 찾기"); h.onclick = e => { e.preventDefault(); if (S.mode !== "apt") setMode("apt"); $("mq").focus(); $("mq").select(); }; } }
 const budT = () => $("fBud").textContent = BUD ? `내 예산 ${eok(BUD)}` : "내 예산";
 function goBud() {   // 예산 안 단지가 가장 많이 모인 곳(반경 약 2km)
   const L = D.filter(r => price(r) && price(r) <= BUD); let best = null, n = 0;
@@ -307,7 +338,7 @@ function draw() {
   document.querySelectorAll(".fl .ch").forEach(b => b.classList.toggle("on", !!S.f[b.dataset.f] && (b.dataset.f !== "bud" || !!BUD)));
   const b = MAP.getBounds(), sw = b.getSW(), ne = b.getNE(), z = MAP.getZoom();
   const inV = r => r.la >= sw.lat() && r.la <= ne.lat() && r.lo >= sw.lng() && r.lo <= ne.lng();
-  const L = D.filter(r => inV(r) && pass(r)).sort((a, b) => (b.id === SELID) - (a.id === SELID) || (b.r || 0) - (a.r || 0) || (b.h || 0) - (a.h || 0));
+  const L = D.filter(r => inV(r) && (r.id === SELID || pass(r))).sort((a, b) => (b.id === SELID) - (a.id === SELID) || (b.r || 0) - (a.r || 0) || (b.h || 0) - (a.h || 0));
   const pj = LAYER.getProjection(), placed = [], W = z >= 15 ? 96 : 60, H = z >= 15 ? 40 : 26;
   LAYER.clear();
   let n = 0;
@@ -317,8 +348,8 @@ function draw() {
     const t = tier(r), sel = r.id === SELID ? " sel" : "";
     if (hit || (z < 13 && !r.r && r.id !== SELID)) { if (z >= 12) LAYER.add(r.la, r.lo, "", "dot " + t, 1, () => sheet(r)); return; }
     placed.push(p); n++;
-    const pr = (Math.round(price(r) / 1000) / 10).toString();
-    LAYER.add(r.la, r.lo, `<div class="pin ${t}${sel}"><b>${pr}억${z >= 15 ? `<small>${esc(r.n)}</small>` : ""}</b><i></i></div>`, "", sel ? 50 : t === "b1" ? 20 : 10, () => sheet(r));
+    const pr = price(r) ? (Math.round(price(r) / 1000) / 10) + "억" : "시세 없음";
+    LAYER.add(r.la, r.lo, `<div class="pin ${t}${sel}"><b>${pr}${z >= 15 ? `<small>${esc(r.n)}</small>` : ""}</b><i></i></div>`, "", sel ? 50 : t === "b1" ? 20 : 10, () => sheet(r));
   });
   LAYER.draw();
   $("hint").textContent = `${S.a}㎡ · 이 화면 ${L.length}곳${BUD ? " · 초록=예산 안, 갈색=예산보다 1억 이내 비쌈" : ""}`;
