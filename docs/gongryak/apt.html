@@ -32,10 +32,6 @@
   .dx h2{margin:0 0 6px;color:var(--acc);font:700 13px/1.4 var(--sans)}
   .dx p{margin:0;color:var(--ink);font:600 18px/1.6 var(--serif);letter-spacing:-.4px;word-break:keep-all}
   .dx p b{font-weight:700;color:var(--acc)}.dx p b.up{color:var(--up)}.dx p b.down{color:var(--down)}
-  .dq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-  .dq button{min-width:0;min-height:58px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card2);text-align:left}
-  .dq small{display:block;color:var(--sub);font-size:12px;line-height:1.4}
-  .dq b{display:block;color:var(--ink);font:700 15.5px/1.35 var(--num);letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 펼치는 진단 */
   .dh{display:flex;align-items:center;justify-content:space-between;margin:28px 0 8px}
   .dh h2{margin:0;color:var(--ink);font:700 19px/1.4 var(--serif);letter-spacing:-.5px}
@@ -76,7 +72,7 @@
   .rkn{flex:none;min-width:44px;color:var(--sub);font:700 13px/1 var(--num)}.rkn.hi{color:var(--acc)}
   .two{display:grid;gap:8px;margin-top:14px}
   /* 핵심만 / 자세히 */
-  body.brief .dq,body.brief .dt,body:not(.brief) .bf{display:none!important}
+  body.brief .dt,body:not(.brief) .bf{display:none!important}
   .mine{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:10px 0 0;padding:13px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-align:left}
   .mine small{display:block;color:var(--sub);font-size:13px}.mine b{color:var(--ink);font:700 17px/1.4 var(--num)}.mine em{flex:none;color:var(--acc);font-size:13.5px;font-style:normal;font-weight:700}
   .do{margin:0;padding:0;list-style:none}
@@ -157,8 +153,8 @@ function diag(시세, 전세, c) {
   const all = AP.단지.filter(q => G.has(q, A)), up = l => l.filter(q => q[A][0] > 시세).length + 1, inz = all.filter(q => q.g === g && q.z === zn);
   const bar = (t, n, N2, s) => n ? `<li><div>${t}<b>${el(n)}위 <small>/ ${el(N2)}</small></b></div><div class="tk"><i style="width:${Math.max(2, (N2 - n + 1) / N2 * 100).toFixed(1)}%"></i></div></li>` : "";
   const s4 = 시세 ? up(all) : null;
-  o.zr = zr; o.zN = zN; o.chip.loc = zr ? `서울 ${zr}위 생활권` : "순위 없음";
-  D.push(["loc", "입지 서열", o.chip.loc, `<ul class="rkb">${bar("서울 생활권 중", zr, zN)}${bar(`${esc(g)} 생활권 중`, gz.indexOf(z) + 1, gz.length)}${시세 ? bar(`${esc(zn)} ${A}㎡ 단지 중`, up(inz), inz.length) + bar(`서울 ${A}㎡ 단지 중`, s4, all.length) : ""}</ul>
+  o.zr = zr; o.zN = zN; const lc = zr ? `서울 ${zr}위 생활권` : "순위 없음";
+  D.push(["loc", "입지 서열", lc, `<ul class="rkb">${bar("서울 생활권 중", zr, zN)}${bar(`${esc(g)} 생활권 중`, gz.indexOf(z) + 1, gz.length)}${시세 ? bar(`${esc(zn)} ${A}㎡ 단지 중`, up(inz), inz.length) + bar(`서울 ${A}㎡ 단지 중`, s4, all.length) : ""}</ul>
     <p class="cap">막대가 길수록 순위가 높아요. 생활권 순위는 대표 단지 84㎡ 시세의 중간값${z.중간 ? `(${esc(zn)} ${eok(z.중간)})` : ""}, 단지 순위는 ${A}㎡ 시세로 매겼어요.</p>`]);
   // 2 사이클 위치
   const pk = c && c.전고점, lo = c && c.전저점, why = c && c.사이클 && c.사이클.이유; let cy, cv;
@@ -173,7 +169,7 @@ function diag(시세, 전세, c) {
     }
     cy = `<p class="say">${say}</p>${g0}<p class="cap">전고점 = 2021~22년 최고 매매가. 전저점 = 그 뒤 최저 매매가(가장 싼 1건은 급매로 보고 뺌).</p>`;
   } else { cv = why === "입주권" ? "정비사업 중" : why === "저≥고" ? "하락 없음" : (why || "").startsWith("신축") ? "신축" : "판단 어려움"; cy = `<p class="say">${WHY[why] || "비교할 거래가 부족해요."}</p><p class="cap">대신 위 가격 흐름과 <a href="zone.html?g=${encodeURIComponent(g)}&z=${encodeURIComponent(zn)}&a=${A}" style="color:var(--acc);font-weight:700">${esc(zn)} 생활권 흐름</a>을 같이 보세요.</p>`; }
-  o.cv = cv; o.chip.cyc = cv; D.push(["cyc", "사이클 위치", cv, cy]);
+  o.cv = cv; D.push(["cyc", "사이클 위치", cv, cy]);
   // 3 교통
   const t = TR.zones[g + "|" + zn];
   if (t) { const ts = t.t.filter(v => v != null), near = ts.length ? Math.min(...ts) : null, k = t.t.indexOf(near);
@@ -194,7 +190,7 @@ function diag(시세, 전세, c) {
           <p class="cap">${bn} 가격을 100으로 봤을 때 이 단지 가격이에요. 최근 1년을 그 전 기간의 중간과 비교했어요.${k < 0 ? " 덜 올랐다고 꼭 저평가는 아니에요. 선호가 옮겨 간 것일 수도 있으니 이유를 확인하세요." : ""}</p>`;
       } else b += `</p><p class="cap">비교할 거래가 적어 차이가 어떻게 변했는지는 보여 드리지 않아요.</p>`;
     }
-    o.chip.lead = v; D.push(["lead", "대장 따라잡기", v, b]);
+    D.push(["lead", "대장 따라잡기", v, b]);
   }
   // 5 같은 돈이면 어디
   if (시세) {
@@ -255,7 +251,6 @@ function render() {
   const rk = peers.findIndex(q => q.id === ID) + 1;
 
   const DX = diag(시세, 전세, c), OP = G.store.get(OK_, []);
-  const CH = [["loc", "입지"], ["cyc", "사이클"], ["lead", "대장"], ["buy", "내 돈"]].filter(([k]) => DX.chip[k]);
 
   const on = G.isSaved(ID);
   const more = [G.EMB ? "" : [`map.html?mode=apt&id=${encodeURIComponent(ID)}`, I.map, "지도에서 보기"], [`zone.html?g=${encodeURIComponent(X ? X.g : "")}&z=${encodeURIComponent(X ? X.z : "")}&a=${A}`, I.zone, "이 생활권 보기"],
@@ -266,8 +261,7 @@ function render() {
       <small>${A}㎡ 시세</small><b>${시세 ? eok(시세) : "거래 없음"}</b>
       <span>${근거 ? `${esc(근거.층조건)} 최근 ${근거.건수}건 중간값 · 마지막 거래 ${G.ymd(근거.최근)}` : "생활권 목록 기준 시세"}</span>
     </div>
-    <section class="dx"><h2>한 줄 진단</h2><p>${dxLine(DX)}</p>
-      <div class="dq" id="dq">${CH.map(([k, t]) => `<button type="button" data-k="${k}"><small>${t}</small><b>${DX.chip[k]}</b></button>`).join("")}</div></section>
+    <section class="dx"><h2>한 줄 진단</h2><p>${dxLine(DX)}</p></section>
     <div class="stats">
       <div class="stat"><small>전세</small><b>${전세 ? eok(전세) : "-"}</b><em>${jr ? "전세가율 " + jr + "%" : "&nbsp;"}</em></div>
       <div class="stat"><small>전고점</small><b>${고점 ? eok(고점[0]) : "-"}</b><em>${고점 ? G.ym(String(고점[1]).slice(0, 6)) : c && c.사이클 && c.사이클.이유 === "신축" ? "신축" : "&nbsp;"}</em></div>
@@ -301,7 +295,6 @@ function render() {
   const keep = () => { G.store.set(OK_, OP.filter(k => !ds.some(d => d.dataset.k === k)).concat(ds.filter(d => d.open).map(d => d.dataset.k))); opT(); };
   opT(); ds.forEach(d => d.ontoggle = keep);
   $("opAll").onclick = () => { const o = !ds.every(d => d.open); ds.forEach(d => d.open = o); };
-  $("dq").onclick = e => { const b = e.target.closest("button"); if (!b) return; const d = $("d-" + b.dataset.k); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); };
   if ($("altM")) $("altM").onclick = () => { ALTN += 10; const y = scrollY; render(); scrollTo(0, y); };
   // 갈아타기: 예상 매도가에 이 단지 시세를 넣고 1분 PT로 (다른 집에 넣었던 남은 대출은 비움)
   if ($("swap")) $("swap").onclick = () => {

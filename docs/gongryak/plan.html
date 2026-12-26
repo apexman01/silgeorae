@@ -403,7 +403,7 @@ function rateChips() {
   $("rateC").onclick = e => { const b = e.target.closest("button"); if (!b) return; IN.금리 = +b.dataset.v === R.DSR.기본금리_가정 * 100 ? null : +b.dataset.v; if (IN.금리 == null) delete IN.금리; $("rt").value = IN.금리 ?? ""; save(); run(false); };
 }
 
-/* 상황별 안내: 갈아타기 순 현금 · 한도 절벽 · 생애최초 · 간단 계산과 비교 */
+/* 상황별 안내: 갈아타기 순 현금 · 한도 절벽 · 생애최초 */
 function notes() {
   const { r, b, sw, cash, ltvP } = RES; let h = "";
   if (sw) h += `<div class="why"><b>갈아타기 가용 현금 ${W(cash)}</b><span class="ex"><br>매도가 ${W(sw.매도)} − 남은 주담대 ${W(sw.잔대)} − 매도 중개보수 ${W(sw.중개)}(부가세 포함)${IN.자본 ? ` + 따로 가진 현금 ${W(IN.자본)}` : ""}</span>${sw.순 < 0 ? `<br><span class="down">팔아도 대출을 다 못 갚아 ${W(-sw.순)} 부족해요(이 부분은 0으로 계산).</span>` : ""}</div>`;
@@ -416,8 +416,6 @@ function notes() {
     h += `<div class="why good"><b>생애 첫 집: 빌릴 수 있는 비율 ${pg}% → ${pa}%</b><span class="ex"><br>다만 대출은 <b>"비율로 계산한 금액"과 "정부 상한 ${cap1}억" 중 작은 쪽</b>이라, 집값이 ${e1}억을 넘으면 ${cap1}억에서 멈춰요. ${edge}억 집부터는 일반 구입과 같아져요.</span>
       <table class="tb ex"><tr><th>집값</th><th>일반 ${pg}%</th><th>첫 집 ${pa}%</th><th>차이</th></tr>${rows}</table></div>`;
   }
-  const diff = b.가격 - r.강의;
-  h += `<div class="why ex">간단 어림셈(현금 ÷ ${+(1 - ltvP / 100).toFixed(2)})으로는 <b>${W(Math.round(r.강의 * 10) / 10)}</b>이지만, 대출 상한·소득 한도·취득세·중개보수까지 넣은 정밀 계산은 <b>${W(b.가격)}</b>이에요(${diff < 0 ? "−" : "+"}${W(Math.abs(Math.round(diff * 10) / 10))}).</div>`;
   $("notes").innerHTML = h;
 }
 
